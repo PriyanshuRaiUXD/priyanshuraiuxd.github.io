@@ -6,22 +6,13 @@ import { useApp } from '../../state/app';
 import { Link } from '../../lib/router';
 import { lockScroll } from '../../lib/scroll';
 import { RevealSeen } from '../ui/Reveal';
-import { Rise } from '../ui/Fx';
 import { Art, artKind } from './Art';
 import { Figure, isWide } from './Figure';
 
-/* The full reconstruction of one project: every prototype and artefact.
-   The page is layout a, the Sheet: everything on one sheet, a plate opens
-   large. Two other layouts stay behind ?lay=b|c until he has picked:
-     b · Stepper  one thing at a time, large, with a step rail
-     c · Read     a long page in reading order, with a line index
-   To change the default, change the last line of layFromUrl(). */
-
-type Lay = 'a' | 'b' | 'c';
-const layFromUrl = (): Lay => {
-  const v = new URLSearchParams(location.search).get('lay');
-  return v === 'a' || v === 'b' || v === 'c' ? v : 'a';
-};
+/* The full reconstruction of one project: every prototype and artefact on
+   one sheet, grouped by phase. A plate opens large. (Two other layouts, a
+   stepper and a long read, were built as options on 2026-12-06 and removed
+   after the pick; they are in the git history at 3c5fb12.) */
 
 const SPRING = { type: 'spring', stiffness: 420, damping: 34, mass: 0.8 } as const;
 const external = (href: string) => /^https?:/.test(href);
@@ -63,7 +54,6 @@ function Detail({ it }: { it: Item }) {
   );
 }
 
-/* ── a · Sheet ───────────────────────────────────────────────────────────── */
 function Sheet({ groups }: { groups: Group[] }) {
   const { t, ui } = useApp();
   const calm = useReducedMotion();
@@ -141,87 +131,11 @@ function Sheet({ groups }: { groups: Group[] }) {
   );
 }
 
-/* ── b · Stepper (kept behind ?lay=b until he has picked) ────────────────── */
-function Stepper({ groups }: { groups: Group[] }) {
-  const { t } = useApp();
-  const flat = useMemo(() => groups.flatMap((g) => g.items.map((it) => ({ g, it }))), [groups]);
-  const start = Math.max(0, Math.min(flat.length - 1, Number(new URLSearchParams(location.search).get('i') ?? 0)));
-  const [i, setI] = useState(start);
-  const cur = flat[i]!;
-  let k = -1;
-  return (
-    <section className="fu-step">
-      <nav className="fu-rail" aria-label={t({ en: 'Steps', de: 'Schritte' })}>
-        {groups.map((g) => (
-          <div key={g.id} className="fu-seg" data-on={g === cur.g}>
-            <span>{t(g.label)}</span>
-            <ol>
-              {g.items.map((it) => {
-                k += 1; const at = k;
-                return <li key={it.title.en}><button type="button" aria-current={at === i ? 'step' : undefined} data-done={at < i} onClick={() => setI(at)} aria-label={t(it.title)}>{at + 1}</button></li>;
-              })}
-            </ol>
-          </div>
-        ))}
-      </nav>
-      <div className="fu-stage" key={i} data-fig={Boolean(cur.it.fig)}><Figure it={cur.it} /></div>
-      <div className="grid12 fu-under">
-        <div className="fu-head">
-          <p className="meta">{String(i + 1).padStart(2, '0')} / {flat.length} · {t(cur.it.tag)}</p>
-          <h2 className="display">{t(cur.it.title)}</h2>
-        </div>
-        <div className="fu-text">
-          <p className="fu-note">{t(cur.it.note)}</p>
-          {cur.it.cost && <p className="fu-cost"><b>{t({ en: 'What was wrong with it', de: 'Was daran nicht stimmte' })}</b> {t(cur.it.cost)}</p>}
-          {cur.it.credit && <p className="fu-credit">{t(cur.it.credit)}</p>}
-          <p className="fu-acts">
-            <button type="button" className="btn" disabled={i === 0} onClick={() => setI(i - 1)}>← {t({ en: 'Back', de: 'Zurück' })}</button>
-            <button type="button" className="btn primary" disabled={i === flat.length - 1} onClick={() => setI(i + 1)}>{t({ en: 'Continue', de: 'Weiter' })} →</button>
-            {cur.it.href && <a className="btn" href={cur.it.href} target="_blank" rel="noreferrer noopener">{opens(cur.it, t)} ↗</a>}
-          </p>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ── c · Read (kept behind ?lay=c until he has picked) ───────────────────── */
-function Read({ groups }: { groups: Group[] }) {
-  const { t } = useApp();
-  return (
-    <div className="grid12 fu-read">
-      <nav className="fu-index" aria-label={t({ en: 'Chapters', de: 'Kapitel' })}>
-        <ol>
-          {groups.map((g, gi) => <li key={g.id}><a href={`#${g.id}`}><i />{String(gi + 1).padStart(2, '0')} {t(g.label)}</a></li>)}
-        </ol>
-      </nav>
-      <div className="fu-chapters">
-        {groups.map((g, gi) => (
-          <section key={g.id} id={g.id} className="fu-ch">
-            <p className="meta">{String(gi + 1).padStart(2, '0')} {t(g.label)}</p>
-            <h2 className="display"><RevealSeen text={t(g.heading)} /></h2>
-            {g.body && <Rise delay={160}><p className="fu-body">{t(g.body)}</p></Rise>}
-            <ol className="fu-list">
-              {g.items.map((it) => (
-                <li key={it.title.en}>
-                  <Frame it={it} />
-                  <Detail it={it} />
-                </li>
-              ))}
-            </ol>
-          </section>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export function FullView({ project }: { project: Project }) {
   const { t, ui } = useApp();
   const full = FULL[project.id];
-  const [lay] = useState(layFromUrl);
   return (
-    <article className="case fu" data-lay={lay}>
+    <article className="case fu">
       <div className="wrap">
         <p className="case-back"><Link href={`/case/${project.slug}`}>← {project.short}</Link> <span className="dim">· <Link href="/#index">{ui('back')}</Link></span></p>
         <header className="grid12 fu-top">
@@ -236,9 +150,7 @@ export function FullView({ project }: { project: Project }) {
             )}
           </div>
         </header>
-        {lay === 'a' && <Sheet groups={full.groups} />}
-        {lay === 'b' && <Stepper groups={full.groups} />}
-        {lay === 'c' && <Read groups={full.groups} />}
+        <Sheet groups={full.groups} />
         <p className="fu-end"><Link className="btn" href={`/case/${project.slug}`}>← {t({ en: 'Back to the case', de: 'Zurück zur Fallstudie' })}</Link></p>
       </div>
     </article>

@@ -98,15 +98,3 @@
 .hud-nav a { position: relative; }
 .nav-pill { position: absolute; inset: -7px -11px; z-index: -1; border-radius: 999px; background: color-mix(in srgb, var(--ink) 7%, transparent); }
 
-/* ── year rail as a ruler that reaches for the pointer [Line Sidebar] ───── */
-@media (min-width: 901px) {
-  .ab-rail { border-left: 0; }
-  .ab-rail li:not(.ab-rail-mark) { position: relative; }
-  .ab-rail li:not(.ab-rail-mark)::before {
-    content: ''; position: absolute; left: 0; top: 50%; height: 1px; width: calc(14px + var(--near, 0) * 22px);
-    background: color-mix(in srgb, var(--ink) calc(24% + var(--near, 0) * 60%), transparent); transition: width 240ms ease-out, background 240ms ease-out;
-  }
-  .ab-rail li:not(.ab-rail-mark):not(:first-child)::after { content: ''; position: absolute; left: 0; top: 0; height: 1px; width: calc(6px + var(--near, 0) * 8px); background: var(--line-strong); transition: width 240ms ease-out; }
-  .ab-rail button { padding-left: 34px; transform: translateX(calc(var(--near, 0) * 12px)); transition: color var(--dur-2) var(--ease-mech), transform 240ms ease-out; }
-  .ab-rail-mark { left: 0; top: calc(var(--row) / 2 - 1px); width: 26px; height: 2px; }
-}

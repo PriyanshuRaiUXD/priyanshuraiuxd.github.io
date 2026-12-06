@@ -1,7 +1,6 @@
 /* ═══ FULL RECONSTRUCTION ═══════════════════════════════════════════════════
    Every prototype and artefact of one project, on one sheet; a plate opens
-   large. Two other layouts stay behind ?lay=b|c until he has picked
-   (data-lay on .fu): b stepper · c read. */
+   large. */
 
 .fu-top { margin-top: var(--space-6); row-gap: var(--space-2); }
 .fu-top > * { grid-column: 1 / -1; }
@@ -79,7 +78,7 @@ html[data-xray='on'] .art .a-cap { fill: #06080b; stroke: var(--line-strong); st
 .fu-detail .btn { margin-top: var(--space-3); }
 .fu-say { margin-top: var(--space-2); max-width: 34ch; font-size: var(--text-sm); line-height: 1.5; color: var(--ink-2); }
 
-/* ── a · sheet ──────────────────────────────────────────────────────────── */
+/* ── the sheet ──────────────────────────────────────────────────────────── */
 .fu-row { margin-top: var(--space-6); padding-top: var(--space-3); border-top: var(--hairline) solid var(--line); row-gap: var(--space-3); align-items: start; }
 .fu-side { grid-column: 1 / span 3; }
 .fu-side h2 { margin-top: var(--space-1); font-size: var(--text-xl); line-height: 1.12; max-width: 14ch; }
@@ -234,49 +233,10 @@ button.fu-plate:hover .fu-art { transform: translateY(-3px); box-shadow: 0 10px 
 .fg-load:hover .fg-play { transform: scale(1.06); }
 @media (prefers-reduced-motion: reduce) { .fg-load:hover .fg-play { transform: none; } }
 
-/* ── b · stepper ────────────────────────────────────────────────────────── */
-.fu-step { margin-top: var(--space-6); }
-.fu-rail { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); padding: var(--space-1) var(--space-2); border: var(--hairline) solid var(--line); border-radius: 999px; width: fit-content; background: var(--surface-1); }
-.fu-seg { display: flex; align-items: center; gap: var(--space-1); font-size: var(--text-xs); color: var(--ink-3); }
-.fu-seg[data-on='true'] > span { color: var(--ink); }
-.fu-seg ol { display: flex; gap: 4px; }
-.fu-seg button { width: 26px; height: 26px; border-radius: 50%; font: 500 12px/1 var(--font-body); color: var(--ink-3); background: var(--surface-2); font-variant-numeric: tabular-nums; transition: background var(--dur-1) var(--ease-mech), color var(--dur-1) var(--ease-mech); }
-.fu-seg button[data-done='true'] { background: var(--surface-3); color: var(--ink); }
-.fu-seg button[aria-current='step'] { background: var(--ink); color: var(--obsidian); }
-.fu-stage { margin-top: var(--space-3); }
-.fu-stage .fu-art { aspect-ratio: auto; height: min(38vh, 380px); border-radius: var(--radius-md); }
-.fu-stage .art { width: auto; height: 82%; }
-.fu-stage .art-img { width: 100%; height: 100%; object-fit: contain; }
-@media (prefers-reduced-motion: no-preference) { .fu-stage { animation: fu-in 420ms var(--ease-mech) both; } }
-@keyframes fu-in { from { opacity: 0; transform: translateY(8px); } }
-.fu-under { margin-top: var(--space-3); row-gap: var(--space-2); align-items: start; }
-.fu-head { grid-column: 1 / span 6; }
-.fu-head h2 { margin-top: var(--space-half); font-size: var(--text-2xl); line-height: 1.08; max-width: 18ch; }
-.fu-text { grid-column: 8 / -1; }
-.fu-acts { margin-top: var(--space-3); display: flex; flex-wrap: wrap; gap: var(--space-1); }
-
-/* ── c · read ───────────────────────────────────────────────────────────── */
-.fu-read { margin-top: var(--space-6); padding-top: var(--space-4); border-top: var(--hairline) solid var(--line); align-items: start; }
-.fu-index { grid-column: 1 / span 3; position: sticky; top: calc(var(--hud-h) + var(--space-5)); }
-.fu-index a { display: flex; align-items: center; gap: var(--space-1); padding-block: 5px; font-size: var(--text-sm); color: var(--ink-3); font-variant-numeric: tabular-nums; transition: color var(--dur-1) var(--ease-mech); }
-.fu-index a i { width: 18px; height: 1px; background: var(--line-strong); transition: width var(--dur-2) var(--ease-mech), background var(--dur-2) var(--ease-mech); }
-.fu-index a:hover { color: var(--ink); }
-.fu-index a:hover i { width: 34px; background: var(--ink); }
-.fu-chapters { grid-column: 4 / -1; }
-.fu-ch + .fu-ch { margin-top: var(--space-16); }
-.fu-ch h2 { margin-top: var(--space-1); font-size: var(--text-2xl); line-height: 1.1; max-width: 22ch; }
-.fu-body { margin-top: var(--space-3); font-size: var(--text-lg); line-height: 1.5; color: var(--ink-2); max-width: 50ch; }
-.fu-list { margin-top: var(--space-5); border-top: var(--hairline) solid var(--line-strong); }
-.fu-list > li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: var(--gutter); align-items: center; padding-block: var(--space-3); border-bottom: var(--hairline) solid var(--line); }
-
 @media (max-width: 900px) {
-  .fu-side, .fu-grid, .fu-head, .fu-text, .fu-index, .fu-chapters, .fu-top h1, .fu-top .fu-intro { grid-column: 1 / -1; }
+  .fu-side, .fu-grid, .fu-top h1, .fu-top .fu-intro { grid-column: 1 / -1; }
   .fu-side h2 { max-width: 20ch; }
   .fu-grid, .fu-grid[data-n='4'] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-2); }
-  .fu-index { position: static; }
-  .fu-list > li { grid-template-columns: 1fr; row-gap: var(--space-2); }
-  .fu-stage .fu-art { aspect-ratio: 260 / 170; }
-  .fu-rail { border-radius: 20px; }
   /* the opened plate comes up from the bottom edge and scrolls */
   .fu-over { padding: 0; place-items: end stretch; }
   .fu-card, .fu-card[data-wide='true'] { width: 100%; max-height: 92svh; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-2) var(--space-2) var(--space-3); border-radius: 24px 24px 0 0; align-items: start; }

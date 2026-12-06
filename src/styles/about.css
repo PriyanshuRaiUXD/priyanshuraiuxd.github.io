@@ -1,13 +1,13 @@
 /* ═══ ABOUT ═════════════════════════════════════════════════════════════════
-   A short story on one pinned screen. The chapter is on top, the earth
-   rises under it, the years run beside the text. */
+   Six chapters on a flat route map: the map in a plate, the years as steps
+   under it, one chapter of text. */
 
-.ab-track { height: calc(100svh + (var(--n) - 1) * 85svh); }
-.ab-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
-
-/* ── earth ──────────────────────────────────────────────────────────────── */
-.ab-earth { position: absolute; inset: 0; pointer-events: none; }
-.ab-earth canvas { display: block; }
+/* ── the map ────────────────────────────────────────────────────────────── */
+.ab-flat { position: relative; aspect-ratio: 2.1 / 1; background: var(--plate); border-radius: var(--radius-md); overflow: hidden; }
+.ab-flat canvas, .ab-flat svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ab-flat path { fill: none; stroke: var(--signal); stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.ab-flat path[data-on='true'] { stroke-dashoffset: 0; }
+.ab-flat .ab-pin { transition: none; }
 
 .ab-pin { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity var(--dur-2) var(--ease-mech); will-change: transform; }
 .ab-pin[data-show='true'] { opacity: 1; }
@@ -27,52 +27,27 @@
 .ab-pin[data-side='below'] span { left: 0; top: 9px; transform: translateX(-50%); }
 .ab-pin[data-here='true'] span { color: var(--ink); }
 
-/* ── text and years ─────────────────────────────────────────────────────── */
-.ab-copy {
-  position: relative; z-index: 2; height: 50%;
-  padding-top: calc(var(--hud-h) + clamp(8px, 5vh, 56px));
-  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-content: start;
-}
 
-.ab-rail { --row: 28px; grid-column: 1 / span 2; position: relative; align-self: start; display: grid; grid-auto-rows: var(--row); border-left: var(--hairline) solid var(--line); }
-.ab-rail button { height: var(--row); padding-left: var(--space-2); font-size: var(--text-sm); font-variant-numeric: tabular-nums; color: var(--ink-3); transition: color var(--dur-2) var(--ease-mech); }
-.ab-rail button:hover, .ab-rail button[aria-current] { color: var(--ink); }
-.ab-rail-mark { position: absolute; left: -1.5px; top: 0; width: 2px; height: var(--row); background: var(--signal); transform: translateY(calc(var(--p, 0) * (var(--n) - 1) * var(--row))); }
-
-.ab-chapters { grid-column: 3 / span 9; position: relative; }
-.ab-ch { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; }
-.ab-ch[data-on='true'] { pointer-events: auto; }
-.ab-ch p {
-  max-width: 25em;
-  font-family: var(--font-display); font-weight: 400;
-  font-size: clamp(1.25rem, min(2.5vw, 4.1vh), 2.375rem);
-  line-height: 1.24; letter-spacing: -0.018em; text-wrap: pretty;
-}
-
+/* ── plate, years, chapter ──────────────────────────────────────────────── */
+.ab-st { padding-top: calc(var(--hud-h) + var(--space-8)); padding-bottom: var(--space-12); }
+.ab-win { position: relative; margin: var(--space-2) 0 0; aspect-ratio: 2.9 / 1; overflow: hidden; border-radius: var(--radius-md); background: var(--plate); }
+.ab-win .ab-flat { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
+.ab-win .ab-flat canvas, .ab-win .ab-flat svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ab-years { margin-top: var(--space-2); display: flex; gap: var(--space-half); padding: var(--space-half); width: fit-content; border: var(--hairline) solid var(--line); border-radius: 999px; background: var(--surface-1); }
+.ab-years button { height: 34px; padding: 0 var(--space-2); border-radius: 999px; font: 500 var(--text-sm)/1 var(--font-body); font-variant-numeric: tabular-nums; color: var(--ink-3); transition: background var(--dur-1) var(--ease-mech), color var(--dur-1) var(--ease-mech); }
+.ab-years button[data-done='true'] { color: var(--ink); }
+.ab-years button[aria-current='step'] { background: var(--ink); color: var(--obsidian); }
+.ab-now { margin-top: var(--space-3); align-items: end; row-gap: var(--space-2); }
+.ab-say { grid-column: 1 / span 9; max-width: 27em; font: 400 clamp(1.25rem, 2.1vw, 2rem)/1.24 var(--font-display); letter-spacing: -0.018em; text-wrap: pretty; }
+.ab-go { grid-column: 10 / -1; display: flex; justify-content: flex-end; gap: var(--space-1); }
 @media (max-width: 900px) {
-  .ab-copy { display: block; padding-top: calc(var(--hud-h) + var(--space-2)); }   /* clear of the header's soft edge */
-  .ab-rail { --row: 44px; display: flex; justify-content: space-between; border-left: 0; border-top: var(--hairline) solid var(--line); margin-bottom: var(--space-2); }
-  .ab-rail li:not(.ab-rail-mark) { width: var(--row); }
-  .ab-rail button { width: 100%; height: var(--space-5); padding: 0; text-align: center; }
-  .ab-rail-mark { left: 0; top: -1.5px; width: var(--row); height: 2px; transform: none; left: calc(var(--p, 0) * (100% - var(--row))); }
-  .ab-ch p { font-size: clamp(1.125rem, min(5.4vw, 2.9vh), 1.5rem); line-height: 1.28; }
-}
-
-/* ── the same story, flat ───────────────────────────────────────────────── */
-.ab-plain { padding-top: calc(var(--hud-h) + var(--space-6)); padding-bottom: var(--space-12); }
-.ab-flat { position: relative; aspect-ratio: 2.1 / 1; background: var(--plate); border-radius: var(--radius-md); overflow: hidden; }
-.ab-flat canvas, .ab-flat svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.ab-flat path { fill: none; stroke: var(--signal); stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; }
-.ab-flat path[data-on='true'] { stroke-dashoffset: 0; }
-@media (prefers-reduced-motion: no-preference) { .ab-flat path { transition: stroke-dashoffset 900ms var(--ease-mech); } }
-.ab-flat .ab-pin { transition: none; }
-.ab-list { margin-top: var(--space-8); display: grid; gap: var(--space-6); }
-.ab-list li { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: baseline; }
-.ab-list h2 { grid-column: 1 / span 2; font: 400 var(--text-sm)/1.5 var(--font-body); color: var(--ink-3); font-variant-numeric: tabular-nums; }
-.ab-list p { grid-column: 3 / span 8; font-family: var(--font-display); font-size: var(--text-xl); line-height: 1.26; letter-spacing: -0.016em; max-width: 26em; text-wrap: pretty; }
-@media (max-width: 900px) {
-  .ab-flat { aspect-ratio: 1.5 / 1; }
-  .ab-list h2, .ab-list p { grid-column: 1 / -1; }
+  .ab-st { padding-top: calc(var(--hud-h) + var(--space-4)); }
+  .ab-say, .ab-go { grid-column: 1 / -1; }
+  .ab-win { aspect-ratio: 1.3 / 1; }
+  .ab-years { width: 100%; justify-content: space-between; overflow-x: auto; }
+  .ab-years li { flex: 1; }
+  .ab-years button { width: 100%; padding: 0; }
+  .ab-go { justify-content: flex-start; }
 }
 
 /* ═══ REVEAL ════════════════════════════════════════════════════════════════
@@ -96,33 +71,4 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .rv > span { opacity: 1; filter: none; transform: none; transition: none; }
-}
-
-/* ── the page (b, the Route) and two other tellings behind ?ab=a|c ───────── */
-.ab-led, .ab-st { padding-top: calc(var(--hud-h) + var(--space-8)); padding-bottom: var(--space-12); }
-.ab-led h1 { margin-top: var(--space-1); font-size: var(--text-3xl); line-height: 1.04; letter-spacing: -0.026em; }
-.ab-rows { margin-top: var(--space-8); border-top: var(--hairline) solid var(--line-strong); }
-.ab-rows > li { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: baseline; padding-block: var(--space-3) var(--space-4); border-bottom: var(--hairline) solid var(--line); }
-.ab-rows b { grid-column: 1 / span 3; font: 380 var(--text-3xl)/1 var(--font-display); letter-spacing: -0.03em; font-variant-numeric: lining-nums tabular-nums; }
-.ab-rows .meta { grid-column: 4 / span 2; }
-.ab-rows p { grid-column: 6 / -1; max-width: 52ch; font-size: var(--text-lg); line-height: 1.45; color: var(--ink); }
-.ab-win { position: relative; margin: var(--space-2) 0 0; aspect-ratio: 2.9 / 1; overflow: hidden; border-radius: var(--radius-md); background: var(--plate); }
-.ab-win .ab-flat { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
-.ab-win .ab-flat canvas, .ab-win .ab-flat svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.ab-years { margin-top: var(--space-2); display: flex; gap: var(--space-half); padding: var(--space-half); width: fit-content; border: var(--hairline) solid var(--line); border-radius: 999px; background: var(--surface-1); }
-.ab-years button { height: 34px; padding: 0 var(--space-2); border-radius: 999px; font: 500 var(--text-sm)/1 var(--font-body); font-variant-numeric: tabular-nums; color: var(--ink-3); transition: background var(--dur-1) var(--ease-mech), color var(--dur-1) var(--ease-mech); }
-.ab-years button[data-done='true'] { color: var(--ink); }
-.ab-years button[aria-current='step'] { background: var(--ink); color: var(--obsidian); }
-.ab-now { margin-top: var(--space-3); align-items: end; row-gap: var(--space-2); }
-.ab-say { grid-column: 1 / span 9; max-width: 27em; font: 400 clamp(1.25rem, 2.1vw, 2rem)/1.24 var(--font-display); letter-spacing: -0.018em; text-wrap: pretty; }
-.ab-go { grid-column: 10 / -1; display: flex; justify-content: flex-end; gap: var(--space-1); }
-@media (max-width: 900px) {
-  .ab-led, .ab-st { padding-top: calc(var(--hud-h) + var(--space-4)); }
-  .ab-rows b, .ab-rows .meta, .ab-rows p, .ab-say, .ab-go { grid-column: 1 / -1; }
-  .ab-rows b { font-size: var(--text-2xl); }
-  .ab-win { aspect-ratio: 1.3 / 1; }
-  .ab-years { width: 100%; justify-content: space-between; overflow-x: auto; }
-  .ab-years li { flex: 1; }
-  .ab-years button { width: 100%; padding: 0; }
-  .ab-go { justify-content: flex-start; }
 }
