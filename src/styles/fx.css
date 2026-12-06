@@ -1,0 +1,112 @@
+/* ═══ SMALL EFFECTS ═════════════════════════════════════════════════════════
+   One block per effect; the components are in components/ui/Fx.tsx. Each is
+   our own build of something watched on React Bits (name in brackets). */
+
+/* ── typed line [Text Type] ─────────────────────────────────────────────── */
+.ty-rest { opacity: 0; }
+.ty-caret { display: inline-block; width: 0; height: 0.95em; margin: 0 0.06em 0 0.04em; vertical-align: -0.12em; border-left: 1.5px solid var(--signal); animation: ty-blink 900ms steps(1) infinite; }
+.ty[data-done='true'] .ty-caret { animation: ty-blink 900ms steps(1) 3, ty-out 400ms ease 2700ms forwards; }
+@keyframes ty-blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
+@keyframes ty-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ty-caret { display: none; } }
+
+/* ── settling label [Decrypted Text] ────────────────────────────────────── */
+.dc { font-variant-numeric: tabular-nums; }
+
+/* ── words sharpened by scroll [Scroll Reveal] ──────────────────────────── */
+.sw > span {
+  --t: clamp(0, calc((var(--p, 1) - var(--a, 0)) * 3.6), 1);
+  opacity: calc(0.14 + 0.86 * var(--t));
+  filter: blur(calc((1 - var(--t)) * 0.07em));
+}
+
+/* ── block that rises in [Animated Content] ─────────────────────────────── */
+.rise { transition: opacity 700ms ease-out var(--rd, 0ms), transform 900ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--rd, 0ms); }
+@media (prefers-reduced-motion: no-preference) { .rise[data-in='false'] { opacity: 0; transform: translateY(18px); } }
+
+/* ── button that leans to the pointer [Magnet] ──────────────────────────── */
+.mg { display: inline-flex; transition: transform 520ms cubic-bezier(0.2, 0.9, 0.2, 1); }
+.mg[data-held] { transition: transform 120ms ease-out; }
+
+/* ── strokes thrown by a press [Click Spark] ────────────────────────────── */
+.spark { position: fixed; z-index: 90; width: 0; height: 0; pointer-events: none; }
+.spark i { position: absolute; left: 0; top: -1px; width: 9px; height: 2px; border-radius: 1px; background: var(--signal); transform-origin: 0 50%; }
+
+/* ── light that runs round a button [Star Border] ───────────────────────── */
+@property --star { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.btn-star { position: relative; }
+.btn-star::before {
+  content: ''; position: absolute; inset: -1px; padding: 1.5px; border-radius: inherit; pointer-events: none;
+  background: conic-gradient(from var(--star), transparent 0 78%, var(--signal) 93%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+@media (prefers-reduced-motion: no-preference) { .btn-star::before { animation: star-run 3800ms linear infinite; } }
+@media (prefers-reduced-motion: reduce) { .btn-star::before { display: none; } }
+@keyframes star-run { to { --star: 360deg; } }
+
+/* ── band of ink that passes over a line [Shiny Text] ───────────────────── */
+.shine {
+  color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(105deg, var(--ink-3) 0 42%, var(--ink) 50%, var(--ink-3) 58% 100%);
+  background-size: 260% 100%; background-position: 100% 0;
+}
+@media (prefers-reduced-motion: no-preference) { .shine { animation: shine-run 5200ms cubic-bezier(0.4, 0, 0.2, 1) 2200ms infinite; } }
+@keyframes shine-run { 0% { background-position: 100% 0; } 55%, 100% { background-position: 0% 0; } }
+
+/* ── line of words that runs with the scroll [Scroll Velocity] ──────────── */
+.drift { overflow: hidden; padding-block: var(--space-6); border-top: var(--hairline) solid var(--line);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.drift-row { display: flex; width: max-content; will-change: transform; }
+.drift-row span { flex: none; padding-right: var(--space-5); font-family: var(--font-display); font-size: var(--text-2xl); line-height: 1.2; letter-spacing: var(--tracking-display); color: var(--ink-3); white-space: nowrap; }
+.drift-row span::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: var(--space-5); border-radius: 50%; background: var(--line-strong); vertical-align: 0.24em; }
+.drift[data-calm='true'] { -webkit-mask-image: none; mask-image: none; }
+.drift[data-calm='true'] .drift-row { width: auto; flex-wrap: wrap; row-gap: var(--space-1); padding-inline: var(--margin); }
+
+/* ── field of dots behind the closing section [Dot Grid] ────────────────── */
+.contact { position: relative; }
+.contact > .wrap { position: relative; z-index: 1; }
+.dotground { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  -webkit-mask-image: linear-gradient(100deg, transparent 34%, #000 78%), linear-gradient(#000, #000); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(100deg, transparent 34%, #000 78%); }
+@media (max-width: 900px) { .dotground { -webkit-mask-image: linear-gradient(160deg, transparent 52%, #000 96%); mask-image: linear-gradient(160deg, transparent 52%, #000 96%); } }
+
+/* ── reading line of a case page [Story Player] ─────────────────────────── */
+.readbar { position: fixed; left: 0; top: 0; z-index: 70; width: 100%; height: 2px; background: var(--signal); transform-origin: left center; transform: scaleX(var(--p, 0)); pointer-events: none; }
+
+/* ── stage that grows to full width as it comes up [Scroll Expand] ──────── */
+.case-stage .thumb { transform-origin: 50% 0; transform: scale(calc(0.92 + 0.08 * var(--e, 1))); }
+
+/* ── live sample beside the pointer [Hover Preview] ─────────────────────── */
+.peek { position: fixed; left: 0; top: 0; z-index: 80; width: 312px; pointer-events: none; }
+.peek-in { border-radius: var(--radius-md); overflow: hidden; background: var(--plate); box-shadow: 0 18px 50px -18px rgba(0, 0, 0, 0.35), 0 0 0 1px var(--line); transform-origin: 20% 100%; animation: peek-in 420ms cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+.peek-in .thumb { aspect-ratio: 1.5 / 1; border-radius: 0; clip-path: none; transform: none; }
+@keyframes peek-in { from { opacity: 0; transform: translateY(14px) rotate(-7deg) scale(0.86); } to { opacity: 1; transform: rotate(-2.5deg); } }
+
+/* ── plate that leans and catches light [Tilted Card, Spotlight Card] ───── */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .plate-link { perspective: 1400px; }
+  .plate .thumb { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: background var(--dur-3) var(--ease-mech), clip-path 1150ms cubic-bezier(0.2, 0, 0, 1) var(--d, 0ms), transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .plate .thumb::after {
+    content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity 400ms ease;
+    background: radial-gradient(460px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.5), transparent 62%);
+  }
+  .plate[data-active='true'] .thumb::after { opacity: 1; }
+}
+
+/* ── header links: a pill that slides to the one under the pointer [Pill Nav] */
+.hud-nav a { position: relative; }
+.nav-pill { position: absolute; inset: -7px -11px; z-index: -1; border-radius: 999px; background: color-mix(in srgb, var(--ink) 7%, transparent); }
+
+/* ── year rail as a ruler that reaches for the pointer [Line Sidebar] ───── */
+@media (min-width: 901px) {
+  .ab-rail { border-left: 0; }
+  .ab-rail li:not(.ab-rail-mark) { position: relative; }
+  .ab-rail li:not(.ab-rail-mark)::before {
+    content: ''; position: absolute; left: 0; top: 50%; height: 1px; width: calc(14px + var(--near, 0) * 22px);
+    background: color-mix(in srgb, var(--ink) calc(24% + var(--near, 0) * 60%), transparent); transition: width 240ms ease-out, background 240ms ease-out;
+  }
+  .ab-rail li:not(.ab-rail-mark):not(:first-child)::after { content: ''; position: absolute; left: 0; top: 0; height: 1px; width: calc(6px + var(--near, 0) * 8px); background: var(--line-strong); transition: width 240ms ease-out; }
+  .ab-rail button { padding-left: 34px; transform: translateX(calc(var(--near, 0) * 12px)); transition: color var(--dur-2) var(--ease-mech), transform 240ms ease-out; }
+  .ab-rail-mark { left: 0; top: calc(var(--row) / 2 - 1px); width: 26px; height: 2px; }
+}

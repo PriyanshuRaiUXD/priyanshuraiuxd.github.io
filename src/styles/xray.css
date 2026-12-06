@@ -1,0 +1,66 @@
+/* ═══ X-RAY ═════════════════════════════════════════════════════════════════
+   The white site is the casing. Switching X-Ray on opens it: the same
+   tokens take their dark values, the 12 columns show, and each work sample
+   states the system under it and the reason for it. */
+
+:where([data-spec]) { position: relative; }
+
+#xr-sweep {
+  position: fixed; top: 0; bottom: 0; left: 0; width: 2px; z-index: 90;
+  background: var(--xray);
+  box-shadow: 0 0 var(--space-3) var(--space-half) color-mix(in srgb, var(--xray) 70%, transparent);
+  transform: translateX(-12vw); opacity: 0; pointer-events: none;
+}
+#xr-sweep.run { animation: xr-sweep 620ms var(--ease-mech) both; }
+@keyframes xr-sweep {
+  0% { transform: translateX(-4vw); opacity: 1; }
+  100% { transform: translateX(104vw); opacity: 1; }
+}
+
+.xr-grid { position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: 0; transition: opacity var(--dur-3) var(--ease-mech); }
+.xr-grid .wrap, .xr-grid .grid12 { height: 100%; }
+.xr-grid .grid12 > i {
+  display: block; height: 100%;
+  background: color-mix(in srgb, var(--xray) 4%, transparent);
+  border-inline: 1px solid color-mix(in srgb, var(--xray) 22%, transparent);
+  font: 500 10px/1 var(--font-mono); font-style: normal; color: var(--xray);
+  padding: calc(var(--hud-h) + var(--space-1)) 0 0 var(--space-half);
+}
+.xr-legend { display: none; }
+
+html[data-xray='on'] {
+  --obsidian: #0a0b0d;
+  --plate: #111317;
+  --surface-1: #15181d;
+  --surface-2: #15181d;
+  --surface-3: #1d2128;
+  --line: rgba(91, 208, 255, 0.2);
+  --line-strong: rgba(91, 208, 255, 0.55);
+  --ink: #eef7fc;
+  --ink-2: #b4c4cd;
+  --ink-3: #8497a2;
+  --signal: #5bd0ff;
+  --signal-ink: #04121a;
+  --ok: #46d39a;
+  --glass: rgba(10, 11, 13, 0.86);
+}
+html[data-xray='on'] .xr-grid { opacity: 1; }
+
+html[data-xray='on'] [data-spec] { outline: 1px dashed color-mix(in srgb, var(--xray) 70%, transparent); outline-offset: var(--space-1); }
+html[data-xray='on'] [data-spec]::before {
+  content: attr(data-spec);
+  position: absolute; left: 0; top: calc(var(--space-1) * -1); z-index: 30;
+  transform: translateY(-50%);
+  padding: 1px 6px; background: var(--xray); color: #04121a;
+  font: 600 10px/var(--space-2) var(--font-mono); white-space: nowrap;
+  pointer-events: none;
+}
+html[data-xray='on'] [data-why]::after {
+  content: attr(data-why);
+  display: block; margin-top: var(--space-2);
+  padding-left: var(--space-2); border-left: 2px solid var(--xray);
+  color: var(--ink-2); font: 400 var(--text-xs)/1.5 var(--font-mono);
+  max-width: 62ch;
+}
+
+@media (prefers-reduced-motion: reduce) { #xr-sweep.run { animation: none; } }

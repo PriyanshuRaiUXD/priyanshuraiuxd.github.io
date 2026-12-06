@@ -1,0 +1,33 @@
+@import 'tailwindcss';
+@import './tokens.css';
+@import './base.css';
+@import './hud.css';
+@import './work.css';
+@import './case.css';
+@import './full.css';
+@import './about.css';
+@import './fx.css';
+@import './sheet.css';
+@import './xray.css';
+
+/* Tailwind reads the same tokens. One spacing step = one 8pt unit, so
+   p-2 is 16px and nothing can land off the grid by accident. */
+@theme inline {
+  --spacing: 8px;
+  --color-obsidian: var(--obsidian);
+  --color-s1: var(--surface-1);
+  --color-s2: var(--surface-2);
+  --color-s3: var(--surface-3);
+  --color-ink: var(--ink);
+  --color-ink2: var(--ink-2);
+  --color-ink3: var(--ink-3);
+  --color-line: var(--line);
+  --color-linestrong: var(--line-strong);
+  --color-signal: var(--signal);
+  --color-xray: var(--xray);
+  --color-ok: var(--ok);
+  --color-err: var(--err);
+  --font-d: var(--font-display);
+  --font-b: var(--font-body);
+  --font-m: var(--font-mono);
+}

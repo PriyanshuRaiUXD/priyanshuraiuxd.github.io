@@ -1,0 +1,102 @@
+/* ═══ HEADER ════════════════════════════════════════════════════════════════
+   A name, three places to go, two switches. Nothing else.
+   On a phone the X-Ray switch gives way to the links. */
+
+.hud {
+  position: fixed; inset: 0 0 auto 0; z-index: 60;
+  height: var(--hud-h);
+}
+/* The page dissolves under the header in four steps: each layer blurs what
+   is behind it a little more and reaches a little less far down, so there is
+   no line where the glass ends. A tint on top keeps the links readable. */
+.hud-glass {
+  position: absolute; inset: 0 0 calc(var(--space-2) * -1) 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(color-mix(in srgb, var(--obsidian) 94%, transparent) 30%, var(--glass) 56%, transparent);
+}
+.hud-glass i { position: absolute; inset: 0; --b: 1px; --a: 80%; --z: 100%;
+  -webkit-backdrop-filter: blur(var(--b)); backdrop-filter: blur(var(--b));
+  -webkit-mask-image: linear-gradient(#000 var(--a), transparent var(--z)); mask-image: linear-gradient(#000 var(--a), transparent var(--z));
+}
+.hud-glass i:nth-child(2) { --b: 3px; --a: 62%; --z: 84%; }
+.hud-glass i:nth-child(3) { --b: 7px; --a: 44%; --z: 68%; }
+.hud-glass i:nth-child(4) { --b: 14px; --a: 26%; --z: 52%; }
+.hud-wrap { height: 100%; }
+.hud-in { position: relative; height: 100%; display: flex; align-items: center; gap: var(--space-5); }
+.hud-lens { display: none; }
+.hud-id { font: 500 var(--text-sm)/1 var(--font-body); color: var(--ink); white-space: nowrap; }
+.hud-nav { display: flex; gap: var(--space-4); margin-left: auto; }
+.hud-nav a { white-space: nowrap; font-size: var(--text-sm); color: var(--ink-3); transition: color var(--dur-1) var(--ease-mech); }
+.hud-nav a:hover, .hud-nav a[aria-current] { color: var(--ink); }
+.hud-right { display: flex; align-items: center; gap: var(--space-3); }
+
+/* ── X-Ray switch ───────────────────────────────────────────────────────── */
+.mech { display: flex; align-items: center; gap: var(--space-1); font-size: var(--text-sm); color: var(--ink-3); transition: color var(--dur-1) var(--ease-mech); }
+.mech:hover, .mech[data-on='true'] { color: var(--ink); }
+.mech-track {
+  display: flex; align-items: center; justify-content: flex-start;
+  width: var(--space-4); height: 18px; padding: 2px;
+  border-radius: 999px; background: var(--line-strong);
+  transition: background var(--dur-2) var(--ease-mech);
+}
+.mech[data-on='true'] .mech-track { justify-content: flex-end; background: var(--signal); }
+.mech-knob { width: 14px; height: 14px; border-radius: 50%; background: var(--surface-1); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); }
+
+/* ── language ───────────────────────────────────────────────────────────── */
+.lang { display: flex; align-items: center; gap: var(--space-half); font-size: var(--text-sm); color: var(--ink-3); }
+.lang button { position: relative; padding: var(--space-1) var(--space-half); color: var(--ink-3); transition: color var(--dur-1) var(--ease-mech); }
+.lang button:hover, .lang button[aria-checked='true'] { color: var(--ink); }
+.lang-mark { position: absolute; left: 4px; right: 4px; bottom: 4px; height: 1px; background: var(--ink); }
+
+/* phone: the three places to go matter more than the X-Ray switch */
+@media (max-width: 760px) {
+  .hud-in { gap: var(--space-2); }
+  .hud-nav { gap: var(--space-2); }
+  .hud-nav a:first-child { display: none; }   /* the name already leads to the work */
+  .hud-right { gap: 0; }
+  .mech { display: none; }
+}
+
+/* ═══ GLASS PILL [Glass Surface] ════════════════════════════════════════════
+   The name, the links and the switches float in one capsule of glass. The
+   capsule is a lens (see Lens in TopHud.tsx): the page behind is bent at the
+   rim and clear in the middle. A thin dark inner line and a soft inner
+   shade give the rim its thickness; three soft shadows lift it off the page.
+   Where the browser cannot bend the backdrop, the capsule is frosted. */
+html[data-hud='pill'] .hud { top: 14px; height: 60px; pointer-events: none; }
+html[data-hud='pill'] .hud-glass { display: none; }
+html[data-hud='pill'] .hud-wrap { display: flex; justify-content: center; }
+html[data-hud='pill'] .hud-in { pointer-events: auto; isolation: isolate; padding: 0 var(--space-4) 0 var(--space-4); gap: var(--space-4); border-radius: 999px; }
+.lens-defs { position: absolute; width: 0; height: 0; pointer-events: none; }
+html[data-hud='pill'] .hud-lens {
+  display: block; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  box-shadow:
+    inset 0 0 2px 1px var(--lens-edge, rgba(17, 17, 17, 0.16)),
+    inset 0 0 10px 4px var(--lens-shade, rgba(17, 17, 17, 0.07)),
+    inset 0 1.5px 0 0 var(--lens-top, rgba(255, 255, 255, 0.9)),
+    0 4px 16px rgba(17, 17, 26, 0.06),
+    0 8px 24px rgba(17, 17, 26, 0.06),
+    0 16px 56px rgba(17, 17, 26, 0.07);
+}
+html[data-hud='pill'] .hud-lens[data-lens='svg'] { overflow: hidden; -webkit-backdrop-filter: url(#pr-lens) saturate(1.4); backdrop-filter: url(#pr-lens) saturate(1.4); }
+/* the rim stays clear glass; the middle is milky so the labels read over anything */
+html[data-hud='pill'] .hud-lens[data-lens='svg']::before { content: ''; position: absolute; inset: 7px; border-radius: inherit; background: color-mix(in srgb, var(--surface-1) 68%, transparent); filter: blur(5px); }
+html[data-hud='pill'] .hud-lens[data-lens='frost'] {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface-1) 84%, transparent), color-mix(in srgb, var(--surface-1) 64%, transparent));
+  -webkit-backdrop-filter: blur(18px) saturate(190%); backdrop-filter: blur(18px) saturate(190%);
+}
+html[data-xray='on'] { --lens-top: rgba(255, 255, 255, 0.22); --lens-edge: rgba(91, 208, 255, 0.35); --lens-shade: rgba(91, 208, 255, 0.1); }
+html[data-hud='pill'] .hud-id { font: 420 1.375rem/1 var(--font-display); letter-spacing: -0.018em; padding-right: var(--space-4); border-right: var(--hairline) solid var(--line); line-height: 24px; }
+html[data-hud='pill'] .hud-nav { margin-left: 0; gap: var(--space-3); }
+html[data-hud='pill'] .hud-nav a, html[data-hud='pill'] .lang, html[data-hud='pill'] .lang button, html[data-hud='pill'] .mech { color: color-mix(in srgb, var(--ink) 78%, transparent); }
+html[data-hud='pill'] .hud-nav a:hover, html[data-hud='pill'] .hud-nav a[aria-current], html[data-hud='pill'] .lang button[aria-checked='true'], html[data-hud='pill'] .mech:hover { color: var(--ink); }
+html[data-hud='pill'] .hud-right { padding-left: var(--space-3); border-left: var(--hairline) solid var(--line); height: 24px; }
+@media (max-width: 760px) {
+  html[data-hud='pill'] .hud { top: 10px; height: 54px; }
+  html[data-hud='pill'] .hud-wrap { padding-inline: 12px; }
+  html[data-hud='pill'] .hud-in { width: 100%; padding: 0 14px 0 20px; gap: 12px; }
+  html[data-hud='pill'] .hud-id { font-size: 1.125rem; padding-right: 0; border-right: 0; }
+  html[data-hud='pill'] .hud-nav a { font-size: 0.875rem; }
+  html[data-hud='pill'] .lang { font-size: 0.8125rem; }
+  html[data-hud='pill'] .hud-nav { margin-left: auto; gap: 14px; }
+  html[data-hud='pill'] .hud-right { padding-left: var(--space-1); border-left: 0; }
+}
