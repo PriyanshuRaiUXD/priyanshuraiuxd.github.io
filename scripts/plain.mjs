@@ -86,19 +86,19 @@ export const PLAIN = {
   '/case/zeiss': { changed: '2026-12-31', body: `
 <h1>One slider for 320 pictures</h1>
 <p>UX internship at ZEISS, 2024</p>
-<p>Ear doctors matched 320 pictures and two charts by eye. In my design one slider moves them together.</p>
+<p>An ear exam plays 320 sounds and takes a picture for each. Doctors matched them to two charts by eye.</p>
 <p>The sound changes. The picture does not. The machine already had this slider. But the 320 pictures did not follow it.</p>
 <p>That is my part: I tied them together. One slider now moves the picture and the mark on the chart.</p>
 <p>A doctor needs four things at once. My screen shows them together.</p>
 <h2>In short</h2>
 <dl>
-<dt>The problem</dt><dd>One ear exam gives 320 pictures and two charts. Doctors matched them by eye.</dd>
+<dt>The problem</dt><dd>An ear exam plays 320 sounds and takes a picture for each. Doctors matched them to two charts by eye.</dd>
 <dt>For whom</dt><dd>Ear doctors. I was a UX intern at ZEISS for six months.</dd>
 <dt>What I made</dt><dd>One slider that moves the picture and the mark on the chart together.</dd>
-<dt>Does it help?</dt><dd>Nobody has measured it. Doctors were asked after each of my six versions.</dd>
+<dt>Does it help?</dt><dd>Nobody has measured it. Doctors were asked after each of the six versions at ZEISS.</dd>
 </dl>
 <h2>Doctors mostly read the charts.</h2>
-<p>That is what I remember from the interviews. I have no recording and no number. But my screen shows the picture largest. So I later made one more version: just one chart.</p>
+<p>That is what I remember from the interviews. I have no recording and no number. But my screen shows the picture largest. So in 2026 I made a seventh version: one large chart.</p>
 <h2>Version 1: four boxes on paper.</h2>
 <p>All look the same. Where do you look first?</p>
 <h2>Version 2: I made the charts big.</h2>
@@ -114,7 +114,7 @@ export const PLAIN = {
 <h2>Version 7: both ears in one chart.</h2>
 <p>I made it on my own in 2026. It was never at ZEISS. Try it with a new patient.</p>
 <h2>Does it help? Nobody has measured it.</h2>
-<p>Doctors were asked after each of my six versions. But I have no number for time or mistakes.</p>` },
+<p>Doctors were asked after each of the six versions at ZEISS. But I have no number for time or mistakes.</p>` },
   '/case/grey-button': { changed: '2026-12-31', body: `
 <h1>You want to send this bill.</h1>
 <p>A button that says why. My own project, 2026</p>
@@ -131,8 +131,8 @@ export const PLAIN = {
 </dl>
 <h2>Who can unblock it?</h2>
 <p>I have not asked people in offices yet. I read 90 cases of a blocked button, in public forums and help pages. In 44 of 90 cases somebody else had to act.</p>
-<p>This changed my design. At first my button could only name a colleague. Now it has an answer for all five.</p>
-<p>From 12 programs, December 2026. 43 cases come from one forum, and many who ask there are administrators themselves. So trust the direction, not the exact number.</p>
+<p>This changed my design. At first my button could only name a colleague. Now it has an answer for each of these five.</p>
+<p>From 12 programs, December 2026. 43 cases come from one forum, and many who ask there are administrators themselves. So the exact numbers can be off.</p>
 <h2>I tried five ways on the same bill.</h2>
 <ol>
 <li>Hide it. Now you know: nothing. You still ask: Where is the button?</li>

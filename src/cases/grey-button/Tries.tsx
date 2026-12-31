@@ -37,7 +37,7 @@ const KNOWS = 'Now you know', ASKS = 'You still ask', MINE = 'Your idea', PRESS 
 const GREY = 'Order 40017 on the screen. The button Send bill is grey.', TWO = 'Order 40017 on the screen. The grey button Send bill carries two more words: 2 open.';
 const WAYS: readonly Way[] = [
   { id: 'hide', name: 'Hide it', knows: 'nothing', asks: 'Where is the button?', moments: [
-    { pic: '1-items', ask: 'Where is it?', alt: 'Order 40017 on the screen. Where the button Send bill stood, there is an empty place.' },
+    { pic: '1-items', ask: 'The button is gone.', alt: 'Order 40017 on the screen. Where the button Send bill stood, there is an empty place.' },
     { pic: '1-items', press: true, alt: 'Order 40017 on the screen. Where the button Send bill stood, there is an empty place.' },
   ] },
   { id: 'error', name: 'Error', knows: 'something is missing', asks: 'What is missing?', moments: [
@@ -63,7 +63,7 @@ const POINTS = [...new Set(WAYS.flatMap((w) => w.moments.flatMap((m) => (m.ask ?
 
 /* ── the stage in numbers ─────────────────────────────────────────────── */
 /** how long the page stays with a moment, in hundredths of a window: one that waits for a press, an answer, and the last answer */
-const REST = 22, ANSWER = 34, LAST = 52;
+const REST = 20, ANSWER = 34, LAST = 78;
 interface Stop { way: number; m: number; /** where on the way through the section it begins, 0 to 1 */ u: number }
 const { STOPS, LEN } = (() => {
   const list: (Stop & { len: number })[] = []; let sum = 0;

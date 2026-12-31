@@ -2,7 +2,6 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { Scale } from '../../phone/Scale';
 import { usePhone } from '../../phone/when';
 import { calmMotion, useLoop, useVisible } from '../../ui/kit';
-import { Chapter, part } from '../kit';
 import { useTries, Way, type Stop } from '../tries';
 import { nano, TONES } from './ear';
 import { PaperBar, Sketch } from './Paper';
@@ -75,9 +74,8 @@ function All({ phone }: { phone: boolean }) {
   const last = (n: number) => { if (n <= N) pick(n); else document.getElementById('seven')?.scrollIntoView({ behavior: calmMotion() ? 'instant' : 'smooth' }); };
   const q = phone ? 1 : 7, ringed = (b: Box): CSSProperties => ({ left: b[0] - q, top: b[1] - q, width: b[2] + 2 * q, height: b[3] + 2 * q }), ask = v === 3 && broke;
   return (
-    <section ref={sec} id="tries" data-part={part(4)} className="z-vers" style={{ height: `${100 + 32 * N}svh` }}>
+    <section ref={sec} id="tries" className="z-vers" style={{ height: `${100 + 32 * N}svh` }}>
       <div ref={(n) => { stage.current = n; see.current = n; }} className="z-vers-s">
-        {!phone && <Chapter n={4} className="z-vers-n" />}
         <Way names={NAMES} at={v} tied={tied} onAt={last} label="All seven versions" />
         <div ref={words}><div className="z-vers-w">{SAY.map(([name, why], i) => <div key={name} data-on={v === i + 1 ? '' : undefined} aria-hidden={v !== i + 1}><h2 className="k-h c-h" data-size="m">{name}</h2><p>{why}</p></div>)}</div>{/* on the phone the screen has no head that could say it */ phone && <Own className="z-vers-own" />}</div>
         <div ref={wrap} className="v-wrap" data-screen={`v${v}`} style={{ aspectRatio: `${S.W} / ${S.H}` }}>

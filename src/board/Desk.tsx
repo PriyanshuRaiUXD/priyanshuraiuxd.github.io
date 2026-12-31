@@ -129,6 +129,7 @@ function InsideBar({ w, onBack }: { w: World; onBack: () => void }) {
   return (
     <div className="b-bar b-bar-in" data-tone={w.tone} role="toolbar" aria-label={`Inside ${w.name}`}>
       <button type="button" className="b-back" onClick={onBack}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.500 4 3 9.500 8.500 15M3.500 9.500H13a4 4 0 0 1 0 8h-1" /></svg>Back to the start page</button>
+      {parts.some((p) => p.mid) && <button type="button" className="b-bar-s" aria-current={parts[now]?.mid ? 'step' : undefined} onClick={() => goTo('short', calmMotion() ? 'auto' : 'smooth')}>In short</button>}
       <div className="b-ticks">{parts.map((p, i) => !p.mid && <button type="button" key={p.id} data-here={i === tick ? '' : undefined} data-done={i < tick ? '' : undefined} data-deep={p.deep ? '' : undefined} aria-label={p.name} aria-current={i === tick ? 'step' : undefined} title={p.name} onClick={() => goTo(p.id, calmMotion() ? 'auto' : 'smooth')} />)}</div>
       {loop ? <button type="button" className="b-bar-t b-short" onClick={() => letGo(loop)}>Back to the short way</button> : <span className="b-bar-t" aria-live="polite"><PartName name={parts[now]?.name} /></span>}
     </div>

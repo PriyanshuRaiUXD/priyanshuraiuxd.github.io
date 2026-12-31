@@ -103,7 +103,7 @@ export const MovePane = memo(function MovePane({ tone, side, fluid, set, plain }
   return (
     <div ref={box} className="v-fill v-chart" {...drag}>{w > 0 && <svg width={w} height={h} aria-hidden="true">
       <MoveBody key={`${side}${fluid}`} side={side} fluid={fluid} w={w} h={h} plain={plain} />
-      <path d={`M${x} ${p.t}V${p.t + H}`} stroke={GOLD} strokeWidth="1.5" /><circle cx={x} cy={y} r={h > 200 ? 5.5 : 4} fill="#12110f" stroke={GOLD} strokeWidth="2" />{p.l > 20 && <Read x={x} y={over} w={w}>{`${nm(v)} nm`}</Read>}
+      <path d={`M${x} ${p.t}V${p.t + H}`} stroke={GOLD} strokeWidth="1.5" /><circle cx={x} cy={y} r={h > 200 ? 5.5 : 4} fill="#12110f" stroke={GOLD} strokeWidth="2" />{p.l > 20 && !plain && <Read x={x} y={over} w={w}>{`${nm(v)} nm`}</Read>}
       <GreyWords w={w} h={h} plain={plain} />
     </svg>}</div>
   );
@@ -114,17 +114,17 @@ export const lineOf = (e: Ear, X: (f: number) => number, Y: (v: number) => numbe
 /** one ear as a line: solid as far as it was measured, dashed above */
 export const EarLine = ({ e, X, Y, hue, wide = 2 }: { e: Ear; X: (f: number) => number; Y: (v: number) => number; hue: string; wide?: number }) => <g className="v-ear" fill="none" stroke={hue} strokeWidth={wide} strokeLinejoin="round"><path d={lineOf(e, X, Y, 0, END)} pathLength={1} className="v-line" /><path d={lineOf(e, X, Y, END, 1)} strokeDasharray="4 4" /></g>;
 /** paper of the mobility chart: grid, axes with their words, and the grey of the normal ears, as lines */
-export const MoveGrid = memo(function MoveGrid({ w, h, plain, easy }: { w: number; h: number; plain?: boolean; /** words at the axis in place of nanometres */ easy?: boolean }) {
+export const MoveGrid = memo(function MoveGrid({ w, h, plain }: { w: number; h: number; /** words at the axis in place of nanometres */ plain?: boolean }) {
   const p = pads(w, h), W = w - p.l - p.r, H = h - p.t - p.b, X = (f: number) => p.l + f * W, Y = (v: number) => p.t + H - v * H, words = p.l > 20, two = W < 440;
   let grey = '', pale = '', mean = ''; const n = Math.max(8, Math.round(W / (words ? 4 : 3.4)));
   for (let i = 0; i <= n; i++) { const f = i / n, [a, b] = normal(f), d = `M${X(f).toFixed(1)} ${Y(level(a)).toFixed(1)}V${Y(level(b)).toFixed(1)}`; if (f > END) pale += d; else { grey += d; mean += `${i ? 'L' : 'M'}${X(f).toFixed(1)} ${Y(level(Math.sqrt(a * b))).toFixed(1)}`; } }
   return <g><path d={grey} className="v-band" /><path d={pale} className="v-band" data-pale="" />{words && <path d={mean} className="v-mean" />}
     {[0, 1, 2, 3].map((k) => <path key={k} d={`M${p.l} ${Y(k / 3)}H${p.l + W}`} className={k ? 'v-grid' : 'v-ax'} />)}{words && TICK.map((t) => <path key={t} d={`M${X(along(t))} ${p.t}V${p.t + H}`} className="v-grid" />)}
-    {words && <g className="v-lab">{plain ? <><text x={p.l} y={h - 8}>low sounds</text><text x={p.l + W} y={h - 8} textAnchor="end">high sounds</text></> : TICK.map((t) => <text key={t} x={X(along(t))} y={h - 8} textAnchor={t === 250 ? 'start' : t === 8000 ? 'end' : 'middle'}>{t === 250 ? (W < 340 ? '250' : '250 Hz') : t === 8000 ? '8 kHz' : name(t)}</text>)}{easy ? <><text x={p.l - 6} y={Y(1) + 11} textAnchor="end">a lot</text><text x={p.l - 6} y={Y(0) + 1} textAnchor="end">little</text></> : [1, 10, 100, 1000].map((v, k) => <text key={v} x={p.l - 9} y={Y(k / 3) + 4.5} textAnchor="end">{v}</text>)}
-      <text x={p.l} y={17}>{plain ? <>how far the eardrum moves{!easy && (w < 362 ? ', in nm' : ', in nanometres')}{two && <tspan x={p.l} dy="18">Grey: 56 normal ears</tspan>}</> : two ? <>how far the eardrum moves, in nm<tspan x={p.l} dy="18">at 100 dB SPL. Grey: 56 normal ears</tspan></> : 'movement in nanometres, peak to peak, at 100 dB SPL'}</text></g>}</g>;
+    {words && <g className="v-lab">{plain ? <><text x={p.l} y={h - 8}>low sounds</text><text x={p.l + W} y={h - 8} textAnchor="end">high sounds</text></> : TICK.map((t) => <text key={t} x={X(along(t))} y={h - 8} textAnchor={t === 250 ? 'start' : t === 8000 ? 'end' : 'middle'}>{t === 250 ? (W < 340 ? '250' : '250 Hz') : t === 8000 ? '8 kHz' : name(t)}</text>)}{plain ? <><text x={p.l - 6} y={Y(1) + 11} textAnchor="end">a lot</text><text x={p.l - 6} y={Y(0) + 1} textAnchor="end">little</text></> : [1, 10, 100, 1000].map((v, k) => <text key={v} x={p.l - 9} y={Y(k / 3) + 4.5} textAnchor="end">{v}</text>)}
+      <text x={p.l} y={17}>{plain ? <>how far the eardrum moves{two && <tspan x={p.l} dy="18">Grey: normal ears</tspan>}</> : two ? <>how far the eardrum moves, in nm<tspan x={p.l} dy="18">at 100 dB SPL. Grey: 56 normal ears</tspan></> : 'movement in nanometres, peak to peak, at 100 dB SPL'}</text></g>}</g>;
 });
 /** what the grey means. Drawn last, so that the golden line passes behind the words. In a narrow chart it stands above, beside the axis, where no line crosses it */
-export const GreyWords = ({ w, h, plain }: { w: number; h: number; plain?: boolean }) => { const p = pads(w, h), H = h - p.t - p.b, x = p.l + 10, two = H > 160 && w > 380 && !plain; return p.l > 20 && w - p.l - p.r >= 440 ? <text className="v-lab" x={x} y={p.t + H - (two ? 29 : 11)}>Grey: 56 normal ears{!plain && ', mean and 1 SD'}{two && <tspan x={x} dy="18">two of three normal ears lie in the grey</tspan>}</text> : null; };
+export const GreyWords = ({ w, h, plain }: { w: number; h: number; plain?: boolean }) => { const p = pads(w, h), H = h - p.t - p.b, x = p.l + 10, two = H > 160 && w > 380 && !plain; return p.l > 20 && w - p.l - p.r >= 440 ? <text className="v-lab" x={x} y={p.t + H - (two ? 29 : 11)}>Grey: {plain ? 'normal ears' : '56 normal ears, mean and 1 SD'}{two && <tspan x={x} dy="18">two of three normal ears lie in the grey</tspan>}</text> : null; };
 const MoveBody = memo(function MoveBody({ side, fluid, w, h, plain }: { side: Side; fluid: boolean; w: number; h: number; plain?: boolean }) {
   const p = pads(w, h), W = w - p.l - p.r, H = h - p.t - p.b;
   return <g><MoveGrid w={w} h={h} plain={plain} /><EarLine e={earOf(side, fluid)} X={(f) => p.l + f * W} Y={(v) => p.t + H - v * H} hue={HUE[side]} /></g>;

@@ -96,8 +96,8 @@ export function Who() {
         {plan && <div className="g-units" aria-hidden="true" style={{ '--uw': `${plan.w}px`, '--uh': `${plan.h}px` } as CSSProperties}>{UNITS.map((u, i) => { const [x, y] = (sorted ? plan.rows : plan.heap)[i]!; return <i key={i} className="g-unit" data-other={ROWS[u.row]!.other ? '' : undefined} style={{ transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`, transitionDelay: sorted && !landed ? `${u.row * 60 + u.nth * 9}ms` : undefined }} />; })}</div>}
       </div>
       <div className="g-who-end">
-        <p>This changed my design. At first my button could only name a colleague. Now it has an answer for all five.</p>
-        <p className="c-small">From 12 programs, December 2026. 43 cases come from one forum, and many who ask there are administrators themselves. So trust the direction, not the exact number.</p>
+        <p>This changed my design. At first my button could only name a colleague. Now it has an answer for each of these five.</p>
+        <p className="c-small">From 12 programs, December 2026. 43 cases come from one forum, and many who ask there are administrators themselves. So the exact numbers can be off.</p>
       </div>
       <p className="k-hide" role="status">{sorted ? `Most often an administrator, rarely a colleague. In ${OTHERS} of ${ALL} cases somebody else had to act. ${ROWS.map((r) => `${r.name}: ${r.count}`).join('. ')}.` : ''}</p>
     </section>

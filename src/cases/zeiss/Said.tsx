@@ -1,7 +1,7 @@
 import { Chapter, part } from '../kit';
 import { WIDE } from './sheets';
 
-/* WHAT PEOPLE SAID. One thing is remembered from the interviews: doctors mostly read the charts. There is no record of
+/* WHAT I FOUND OUT. One thing is remembered from the interviews: doctors mostly read the charts. There is no record of
    the words and no number, and the page says so. The drawing is version 6 as it opens: the picture is the largest thing,
    and what doctors read are the two golden ones. That is where version 7 comes from. */
 const L = WIDE.lay[6]!('scan', 'move'), [X, Y] = [L.scan[0], L.scan[1]], K = 0.42, box = (v: 'scan' | 'move' | 'hear' | 'photo') => { const [x, y, w, h] = L[v]; return { x: (x - X) * K + 2, y: (y - Y) * K + 2, w: w * K, h: h * K }; };
@@ -17,7 +17,7 @@ export function Said() {
       <div>
         <Chapter n={3} />
         <h2 className="k-h c-h" data-size="m">Doctors mostly read the charts.</h2>
-        <p>That is what I remember from the interviews. I have no recording and no number. But my screen shows the picture largest. So I later made one more version: just one chart.</p>
+        <p>That is what I remember from the interviews. I have no recording and no number. But my screen shows the picture largest. So in 2026 I made a seventh version: one large chart.</p>
       </div>
       <svg viewBox={`0 0 ${W} ${HIGH + 30}`} role="img" aria-label="My screen as four boxes: a large one with the picture, and three small ones. The two with the charts are golden.">
         <g fill="none" stroke="currentColor" strokeWidth="1.4">{[S, P].map((b, i) => <rect key={i} x={b.x} y={b.y} width={b.w} height={b.h} rx="4" />)}<path d={run(S, SKIN)} strokeWidth="2.2" /><path d={run(S, SKIN.map(([u, v]) => [u, v + 0.035]))} opacity="0.6" /><circle cx={P.x + P.w / 2} cy={P.y + P.h / 2} r={P.h * 0.36} /><path d={`M${P.x + P.w / 2} ${P.y + P.h * 0.6}l9 -22`} /></g>

@@ -17,7 +17,7 @@ export function useFrame(): [RefObject<HTMLDivElement | null>, boolean] {
 }
 /** which ear, in the signs and colours of the trade */
 export const Ears = ({ side, set, short, className }: { side: Side; set: (s: Side) => void; short?: boolean; className?: string }) => <Seg label="Which ear" value={side} onChange={set} className={className} options={[['R', <><em style={{ color: HUE.R }}>O</em> Right{short ? '' : ' ear'}</>], ['L', <><em style={{ color: HUE.L }}>X</em> Left{short ? '' : ' ear'}</>]] as const} />;
-export const Behind = ({ fluid, set }: { fluid: boolean; set: (f: boolean) => void }) => <Seg label="Behind the eardrum" value={fluid ? 'f' : 'a'} onChange={(s) => set(s === 'f')} options={[['a', 'Air'], ['f', 'Fluid']] as const} />;
+export const Behind = ({ fluid, set }: { fluid: boolean; set: (f: boolean) => void }) => <Seg label="Behind the eardrum" value={fluid ? 'f' : 'a'} onChange={(s) => set(s === 'f')} options={[['a', 'Healthy'], ['f', 'With fluid']] as const} />;
 
 export interface ScreenProps {
   sheet: Sheet; slim: boolean; phone: boolean; /** which of the six versions */ v?: number; main: View; tab?: View; side: Side; fluid: boolean; tone: number; set: (t: number) => void; run: boolean; onRun: () => void;

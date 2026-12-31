@@ -3,6 +3,7 @@ import { Try } from '../figma/Try';
 import { Case, Next, Short } from '../kit';
 import { Loop } from '../loop';
 import { CUT, FINE } from './stage';
+import { Glance } from './Glance';
 import { Measure } from './Measure';
 import { Said } from './Said';
 import { Seven } from './Seven';
@@ -25,13 +26,14 @@ export default function Ent() {
     <Case slug="zeiss" to="#2b2723">
       <Turn />
       <Short rows={{
-        problem: 'One ear exam gives 320 pictures and two charts. Doctors matched them by eye.',
+        problem: 'An ear exam plays 320 sounds and takes a picture for each. Doctors matched them to two charts by eye.',
         who: 'Ear doctors. I was a UX intern at ZEISS for six months.',
         made: 'One slider that moves the picture and the mark on the chart together.',
-        helps: 'Nobody has measured it. Doctors were asked after each of my six versions.',
+        helps: 'Nobody has measured it. Doctors were asked after each of the six versions at ZEISS.',
       }} />
       <Loop id="hear" ask="How does an ear hear?" time="80 seconds" load={hearing} parts={['hear', 'pictures']} />
       <Said />
+      <Glance />
       <Versions />
       <Seven />
       <Measure />

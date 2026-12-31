@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { Link, navigate } from '../../lib/router';
 import { calmMotion } from '../../ui/kit';
 import { Chapter, part } from '../kit';
@@ -45,7 +45,13 @@ function goBack() {
 }
 
 export function Runs() {
-  const from = useSyncExternalStore(listen, () => cameFrom);
+  const from = useSyncExternalStore(listen, () => cameFrom), app = useRef<HTMLDivElement>(null);
+  /* whoever only reads sees the answer, too: the program opens it once by itself, two seconds after it has come into sight. A hand or a key inside it comes first */
+  useEffect(() => {
+    const el = app.current!; let id = 0; const end = () => { window.clearTimeout(id); io.disconnect(); el.removeEventListener('pointerdown', end); el.removeEventListener('keydown', end); };
+    const io = new IntersectionObserver(([e]) => { window.clearTimeout(id); if (e!.isIntersecting) id = window.setTimeout(() => { end(); openOrder('40017', true); }, 2000); }, { rootMargin: '0px 0px -45% 0px' });
+    io.observe(el); el.addEventListener('pointerdown', end); el.addEventListener('keydown', end); return end;
+  }, []);
   return (
     <section id="runs" data-part={part(5)} className="g-runs">
       <div className="g-runs-w">
@@ -53,7 +59,7 @@ export function Runs() {
         <h2 className="k-h c-h">Now the button says why. Press it.</h2>
         <p className="c-small">It stays grey, because the bill can’t go out yet. “2 open” means: two things are missing.</p>
       </div>
-      <div id={APP} className="g-app">
+      <div ref={app} id={APP} className="g-app">
         <div className="g-app-s">
           {/* data-screen: what is read in here belongs to the program, not to the page */}
           <div data-screen="program"><Program /></div>

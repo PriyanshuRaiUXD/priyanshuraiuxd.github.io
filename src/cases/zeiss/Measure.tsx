@@ -20,7 +20,7 @@ export function Measure() {
   const phone = usePhone(), you = useKept<number>('zeiss.mine'), second = useKept<boolean>('zeiss.second'), [box, w] = useBox<HTMLDivElement>();
   return (
     <section id="measure" className="c-sec z-measure">
-      <div><h2 className="k-h c-h" data-size="m">Does it help? Nobody has measured it.</h2><p>Doctors were asked after each of my six versions. But I have no number for time or mistakes.</p></div>
+      <div><h2 className="k-h c-h" data-size="m">Does it help? Nobody has measured it.</h2><p>Doctors were asked after each of the six versions at ZEISS. But I have no number for time or mistakes.</p></div>
       <div ref={box} className="z-m-box">{w > 0 && <Rows w={w} you={you} second={second} phone={phone} />}</div>
     </section>
   );

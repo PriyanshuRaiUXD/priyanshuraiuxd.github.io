@@ -25,7 +25,7 @@ import { FIRST, onTone, setTone, toneNow, turn, turned, useTone, useToneWhile } 
    and is the picture in the real screen, the scale around it is the control
    below, and the number of the picture goes with it. Places and drawing: stage.ts.
    What there is to press: Presses.tsx */
-const W0 = worldOf('zeiss')!, TITLE = W0.question, STOOD = 'The sound changes. The picture does not.', TIED = 'Now every picture follows its sound.', WHY = 'Ear doctors matched 320 pictures and two charts by eye. In my design one slider moves them together.', WHO = 'UX internship at ZEISS, 2024', HAD = 'The machine already had this slider.', EACH = 'But the 320 pictures did not follow it.', MINE = 'That is my part: I tied them together. One slider now moves the picture and the mark on the chart.', ENLARGED = 'Movement drawn much larger.', FIRST_MOVE = 'move the slider';
+const W0 = worldOf('zeiss')!, TITLE = W0.question, STOOD = 'The sound changes. The picture does not.', TIED = 'Now every picture follows its sound.', WHY = 'An ear exam plays 320 sounds and takes a picture for each. Doctors matched them to two charts by eye.', WHO = 'UX internship at ZEISS, 2024', HAD = 'The machine already had this slider.', EACH = 'But the 320 pictures did not follow it.', MINE = 'That is my part: I tied them together. One slider now moves the picture and the mark on the chart.', ENLARGED = 'Movement drawn much larger.', FIRST_MOVE = 'move the slider';
 /** the counter tries some numbers and doesn't know any */
 const GUESS = [217, 64, 305, 118, 291, 33, 176, 252, 89], STEP = 72;
 /** after so many sounds, or as soon as somebody lets go after a few */
