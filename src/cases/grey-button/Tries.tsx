@@ -32,7 +32,7 @@ interface Moment {
 }
 interface Way { id: Id; name: string; /** after the press the clerk knows … */ knows: string; /** … and still has to ask this, in her words */ asks: string | null; moments: readonly Moment[] }
 
-const HEAD = 'I tried five ways on the same bill.', HONEST = 'I thought these through on my own. Nobody who writes bills has tried them yet.';
+const HEAD = 'I tried five ways on the same bill.', HONEST = 'Thought through on one bill. Nobody who writes bills has tried them yet.';
 const KNOWS = 'Now you know', ASKS = 'You still ask', MINE = 'Your idea', PRESS = 'Press it.';
 const GREY = 'Order 40017 on the screen. The button Send bill is grey.', TWO = 'Order 40017 on the screen. The grey button Send bill carries two more words: 2 open.';
 const WAYS: readonly Way[] = [

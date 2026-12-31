@@ -112,7 +112,7 @@ export const PLAIN = {
 <h2>Version 6: all four stay in view.</h2>
 <p>Press a small one and it grows. But you see only one ear at a time.</p>
 <h2>Version 7: both ears in one chart.</h2>
-<p>I made it on my own in 2026. It was never at ZEISS. Try it with a new patient.</p>
+<p>Made in 2026, after the internship. It was never at ZEISS. Try it with a new patient.</p>
 <h2>Does it help? Nobody has measured it.</h2>
 <p>Doctors were asked after each of the six versions at ZEISS. But I have no number for time or mistakes.</p>` },
   '/case/grey-button': { changed: '2026-12-31', body: `
@@ -130,7 +130,7 @@ export const PLAIN = {
 <dt>Does it help?</dt><dd>Nobody knows yet. It runs, but nobody who writes bills has used it.</dd>
 </dl>
 <h2>Who can unblock it?</h2>
-<p>I have not asked people in offices yet. I read 90 cases of a blocked button, in public forums and help pages. In 44 of 90 cases somebody else had to act.</p>
+<p>I have not asked people in offices yet. These are 90 cases of a blocked button, from public forums and help pages. In 44 of 90 cases somebody else had to act.</p>
 <p>This changed my design. At first my button could only name a colleague. Now it has an answer for each of these five.</p>
 <p>From 12 programs, December 2026. 43 cases come from one forum, and many who ask there are administrators themselves. So the exact numbers can be off.</p>
 <h2>I tried five ways on the same bill.</h2>
@@ -141,7 +141,7 @@ export const PLAIN = {
 <li>List. Now you know: both reasons. You still ask: Who can do it?</li>
 <li>Say who can do it. Now you know: everything. You still ask: nothing.</li>
 </ol>
-<p>I thought these through on my own. Nobody who writes bills has tried them yet.</p>
+<p>Thought through on one bill. Nobody who writes bills has tried them yet.</p>
 <h2>Now the button says why. Press it.</h2>
 <p>It stays grey, because the bill can’t go out yet. “2 open” means: two things are missing.</p>
 <h2>Does it help? Nobody knows yet.</h2>

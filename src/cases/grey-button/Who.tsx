@@ -74,7 +74,7 @@ export function Who() {
     <section id="who" data-part={part(3)} className="c-sec g-who" data-sorted={sorted ? '' : undefined} data-lit={lit ? '' : undefined} data-landed={landed ? '' : undefined}>
       <div className="g-who-top">
         <Chapter n={3} />
-        <p className="g-who-what">I have not asked people in offices yet. I read {ALL} cases of a blocked button, in public forums and help pages.</p>
+        <p className="g-who-what">I have not asked people in offices yet. These are {ALL} cases of a blocked button, from public forums and help pages.</p>
         <h2 ref={said} tabIndex={-1} className="k-h c-h g-swap"><span data-on={sorted ? undefined : ''} aria-hidden={sorted}>Who can unblock it?</span><span data-on={sorted ? '' : undefined} aria-hidden={!sorted}>Most often an administrator, rarely a colleague.</span></h2>
         <div ref={ask} className="g-who-ask g-swap">
           <div data-on={sorted ? undefined : ''} inert={sorted} role="group" aria-label="Your guess"><p>What do you think?</p>{GUESSES.map(([key, name]) => <button key={key} type="button" className="k-btn" data-quiet="" data-size="s" onClick={() => sort(key)}>{name}</button>)}</div>

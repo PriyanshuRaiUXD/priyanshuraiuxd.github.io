@@ -44,7 +44,7 @@ export function Seven() {
       <div ref={row}><Way names={NAMES} at={7} tied={six ? 6 : 5} onAt={(n) => { if (n < 7) openVersion(n); }} label="All seven versions" /></div>
       <Chapter n={5} />
       <h2 className="k-h c-h">Version 7: both ears in one chart.</h2>
-      <p className="c-lead">I made it on my own in 2026. It was never at ZEISS. Try it with a new patient.</p>
+      <p className="c-lead">Made in 2026, after the internship. It was never at ZEISS. Try it with a new patient.</p>
       <div ref={see}><div className="s-app">
         <p ref={ask} className="s-say k-h" aria-live="polite" data-told={seen === null ? undefined : ''}>{SAID[seen === null ? 0 : seen === ILL ? 1 : 2]!.map((s) => <span key={s}>{s} </span>)}</p>
         <Here slug="zeiss" at="seven" className="s-here"><div className="s-in">
