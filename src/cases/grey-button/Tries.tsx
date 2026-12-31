@@ -7,7 +7,7 @@ import { SPOTS, type Box, type Spots } from './tries.spots';
 import './tries.css';
 
 /* THE TRIES. "I tried them all on the same order." One stage, order 40017, five ways to answer a press on a
-   button that can't work yet: hide it, an error, a hint, a list, and what, where, who.
+   button that can't work yet: hide it, an error, a hint, a list, and say who can do it.
 
    The picture is the screen of the Figma file (tries.shots.mjs makes it from the same HTML), and its button can
    be pressed: the picture changes to what follows. So every try is really tried, here, without waiting for Figma.
@@ -32,29 +32,27 @@ interface Moment {
 }
 interface Way { id: Id; name: string; /** after the press the clerk knows … */ knows: string; /** … and still has to ask this, in her words */ asks: string | null; moments: readonly Moment[] }
 
-const HEAD = 'Five ways, tried on one order.', HONEST = 'Reasoned through on one order. No clerk has used them yet.';
-const KNOWS = 'Now the clerk knows', ASKS = 'She still has to ask', MINE = 'Your idea', PRESS = 'Press it.';
+const HEAD = 'I tried five ways on the same bill.', HONEST = 'I thought these through on my own. Nobody who writes bills has tried them yet.';
+const KNOWS = 'Now you know', ASKS = 'You still ask', MINE = 'Your idea', PRESS = 'Press it.';
 const GREY = 'Order 40017 on the screen. The button Send bill is grey.', TWO = 'Order 40017 on the screen. The grey button Send bill carries two more words: 2 open.';
 const WAYS: readonly Way[] = [
-  { id: 'hide', name: 'Hide it', knows: 'Nothing', asks: 'Where is the button?', moments: [
-    { pic: '1-items', ask: 'Send the bill.', alt: 'Order 40017 on the screen. Where the button Send bill stood, there is an empty place.' },
+  { id: 'hide', name: 'Hide it', knows: 'nothing', asks: 'Where is the button?', moments: [
+    { pic: '1-items', ask: 'Where is it?', alt: 'Order 40017 on the screen. Where the button Send bill stood, there is an empty place.' },
     { pic: '1-items', press: true, alt: 'Order 40017 on the screen. Where the button Send bill stood, there is an empty place.' },
   ] },
-  { id: 'error', name: 'Error', knows: 'That something is missing', asks: 'Which step?', moments: [
+  { id: 'error', name: 'Error', knows: 'something is missing', asks: 'What is missing?', moments: [
     { pic: '2-items', ask: PRESS, alt: 'Order 40017 on the screen. The button Send bill is blue, as if the bill could go out.' },
     { pic: '2-error', press: true, alt: 'A window lies over the order. It says: Order 40017 can\u2019t be billed. Complete all steps first. Its only button is OK.' },
   ] },
-  { id: 'tip', name: 'Hint', knows: 'The first reason', asks: 'Whose is it? And is that all?', moments: [
+  { id: 'tip', name: 'Hint', knows: 'one reason', asks: 'Is that all?', moments: [
     { pic: '3-items', ask: PRESS, alt: GREY },
     { pic: '3-tip', press: true, alt: 'One line at the grey button: Work report 5002 is not completed.' },
-    { pic: '3-later', ask: 'Later the report is completed. Press again.', alt: 'The same order later. Work report 5002 is completed, and the button Send bill is still grey.' },
-    { pic: '3-later-tip', press: true, knows: 'The next reason', alt: 'One line at the grey button, a new one: Purchase request 3107 is still open.' },
   ] },
-  { id: 'list', name: 'List', knows: 'Both reasons', asks: 'Who can do that?', moments: [
+  { id: 'list', name: 'List', knows: 'both reasons', asks: 'Who can do it?', moments: [
     { pic: '4-items', ask: PRESS, alt: TWO },
     { pic: '4-list', press: true, alt: 'Two lines under the button: Work report 5002 is not completed. Purchase request 3107 is still open.' },
   ] },
-  { id: 'all', name: 'What, where, who', knows: 'Everything', asks: null, moments: [
+  { id: 'all', name: 'Say who can do it', knows: 'everything', asks: null, moments: [
     { pic: '5-items', ask: PRESS, alt: TWO },
     { pic: '5-open', press: true, alt: 'The button has opened. Not yet, 2 steps are open. Work report 5002 is not completed: item 20, the technician can do it. Purchase request 3107 is still open: item 30, purchasing can do it. Each line has two buttons, View and Ask.' },
   ] },
@@ -82,6 +80,14 @@ const STAND = 520;
 const LEAP = 0.16;
 
 const pct = (v: number) => `${(v * 100).toFixed(3)}%`;
+/* THE PLACE THAT CHANGES, LARGE. Only the part of the picture around the button is shown, so that it can be read: about twice as
+   large as the whole screen would be. In px of the picture (tries.spots.ts). On a desk all of them have the same proportions, so the card
+   never changes its size. Where nothing of the picture is left the paper goes on: it is white, too. */
+const CUTS: { pane: Record<string, Box>; phone: Record<string, Box> } = {
+  pane: { '': [640, 50, 480, 205], '1-items': [440, 50, 680, 290.4], '2-error': [290, 50, 830, 354.4], '5-open': [278, 60, 925, 395] },
+  phone: { '': [0, 262, 390, 258], '2-error': [0, 130, 390, 390], '4-list': [0, 214, 390, 306], '5-open': [0, 22, 390, 498] },
+};
+const cutOf = (phone: boolean, pic: string): Box => { const c = CUTS[phone ? 'phone' : 'pane']; return c[pic] ?? c['']!; };
 const src = (phone: boolean, pic: string) => `/cases/grey-button/${phone ? 'phone' : 'pane'}-${pic}.webp`;
 const said = (w: Way, knows = w.knows) => `${w.name}. ${KNOWS}: ${knows}. ${ASKS}: ${w.asks ?? 'nothing.'}`;
 
@@ -164,30 +170,30 @@ function spotsOf(way: Way, m: number, sp: Spots, to: (m: number) => void, ring: 
   if (!mo.ask && at.answer) out.push({ key: 'answer', box: at.answer, name: 'Use this answer in the design below', act: toDesign });
   return out;
 }
-const boxStyle = ([x, y, w, h]: Box, sp: Spots): CSSProperties => ({ left: pct(x / sp.w), top: pct(y / sp.h), width: pct(w / sp.w), height: pct(h / sp.h) });
+const boxStyle = ([x, y, w, h]: Box, [cx, cy, cw, ch]: Box): CSSProperties => ({ left: pct((x - cx) / cw), top: pct((y - cy) / ch), width: pct(w / cw), height: pct(h / ch) });
 
 /** the picture of this moment, and for a blink the one before it below, so that nothing flashes */
 function Pictures({ pic, alt, phone, sp }: { pic: string; alt: string; phone: boolean; sp: Spots }) {
-  const now = src(phone, pic), [old, setOld] = useState<string | null>(null), was = useRef(now);
+  const now = pic, [old, setOld] = useState<string | null>(null), was = useRef(now), show = (p: string) => ({ src: src(phone, p), width: sp.w, height: sp.h, style: boxStyle([0, 0, sp.w, sp.h], cutOf(phone, p)) });
   useEffect(() => { if (was.current === now) return; setOld(was.current); was.current = now; const id = window.setTimeout(() => setOld(null), 300); return () => window.clearTimeout(id); }, [now]);
-  return <>{old && <img src={old} alt="" width={sp.w} height={sp.h} />}<img key={now} className="gt-new" src={now} alt={alt} width={sp.w} height={sp.h} decoding="async" /></>;
+  return <>{old && <img {...show(old)} alt="" />}<img key={now} {...show(now)} className="gt-new" alt={alt} decoding="async" /></>;
 }
 
 /** the screen with everything that can be pressed in it. `ring` = a counter: each new number draws one ring around the button */
 function Card({ way, m, phone, to, ring, onRing, point }: { way: Way; m: number; phone: boolean; to: (m: number) => void; ring: number; onRing: () => void; point?: boolean }) {
-  const sp = phone ? SPOTS.phone : SPOTS.pane, mo = way.moments[m]!, spots = spotsOf(way, m, sp, to, onRing), send = sp.at[mo.pic]?.send;
+  const sp = phone ? SPOTS.phone : SPOTS.pane, mo = way.moments[m]!, spots = spotsOf(way, m, sp, to, onRing), send = sp.at[mo.pic]?.send, cut = cutOf(phone, mo.pic);
   /* the place that was pressed may not be in the next picture (the window of the error has only OK). Then the focus goes to what can be pressed now, never back to the top of the page */
   const card = useRef<HTMLDivElement>(null), held = useRef(false);
   useEffect(() => { if (!held.current) return; held.current = false; if (!card.current!.contains(document.activeElement)) card.current!.querySelector<HTMLElement>('.gt-spot')?.focus({ preventScroll: true }); }, [way.id, m]);
   return (
-    <div ref={card} className="gt-card" style={{ '--pw': sp.w, '--ph': sp.h } as CSSProperties}>
+    <div ref={card} className="gt-card" style={{ '--pw': cut[2], '--ph': cut[3], '--most': phone ? 430 : 1120 } as CSSProperties}>
       <div className="gt-glass"><Pictures pic={mo.pic} alt={mo.alt} phone={phone} sp={sp} /></div>
-      {spots.map((s) => <button key={s.key} type="button" className="gt-spot" data-k={s.key} aria-label={s.name} style={boxStyle(s.box, sp)} onClick={(e) => { held.current = document.activeElement === e.currentTarget; s.act(); }} />)}
-      {send && ring > 0 && <i key={ring} className="gt-ring" aria-hidden="true" style={{ left: pct((send[0] + send[2] / 2) / sp.w), top: pct((send[1] + send[3] / 2) / sp.h) }} />}
+      {spots.map((s) => <button key={s.key} type="button" className="gt-spot" data-k={s.key} aria-label={s.name} style={boxStyle(s.box, cut)} onClick={(e) => { held.current = document.activeElement === e.currentTarget; s.act(); }} />)}
+      {send && ring > 0 && <i key={ring} className="gt-ring" aria-hidden="true" style={{ left: pct((send[0] + send[2] / 2 - cut[0]) / cut[2]), top: pct((send[1] + send[3] / 2 - cut[1]) / cut[3]) }} />}
       {/* the phone has no line that points: while the page asks for a press, the place to press shows itself twice */}
-      {send && mo.ask && !point && <i key={`${way.id} ${m}`} className="gt-here-it" aria-hidden="true" style={boxStyle(send, sp)} />}
+      {send && mo.ask && !point && <i key={`${way.id} ${m}`} className="gt-here-it" aria-hidden="true" style={boxStyle(send, cut)} />}
       {/* on a desk a few words point at the button, with a thin line down to it. On the phone they stand above the picture */}
-      {point && send && <p className="gt-point" aria-hidden="true" data-off={mo.ask ? undefined : ''} style={{ left: pct((send[0] + POINT_AT) / sp.w), '--to': send[1] / sp.h } as CSSProperties}>{POINTS.map((t) => <span key={t} data-on={t === mo.ask ? '' : undefined}>{t}</span>)}<i /></p>}
+      {point && send && <p className="gt-point" aria-hidden="true" data-off={mo.ask ? undefined : ''} style={{ left: pct((send[0] + POINT_AT - cut[0]) / cut[2]), '--to': (send[1] - cut[1]) / cut[3] } as CSSProperties}>{POINTS.map((t) => <span key={t} data-on={t === mo.ask ? '' : undefined}>{t}</span>)}<i /></p>}
     </div>
   );
 }
@@ -196,7 +202,7 @@ function Card({ way, m, phone, to, ring, onRing, point }: { way: Way; m: number;
 const Says = ({ way, knows = way.knows }: { way: Way; knows?: string }) => (
   <>
     <p className="gt-knows"><small>{KNOWS}</small><b>{knows}</b></p>
-    <p className="gt-asks" data-none={way.asks ? undefined : ''}><small>{ASKS}</small><b>{way.asks ? `\u201C${way.asks}\u201D` : 'Nothing'}</b></p>
+    <p className="gt-asks" data-none={way.asks ? undefined : ''}><small>{ASKS}</small><b>{way.asks ?? 'nothing'}</b></p>
   </>
 );
 /** the line: golden as far as the clerk knows, hatched where she still has to ask */
@@ -225,7 +231,7 @@ function Stage({ phone, calm }: { phone: boolean; calm: boolean }) {
   const answered = stop.m > 0, base = FIRST[stop.way]!;
   return (
     <>
-    <section ref={sec} id="tries" data-part="The tries" className="gt-sec" data-slim={phone ? '' : undefined} data-calm={calm ? '' : undefined} style={{ '--len': LEN } as CSSProperties}>
+    <section ref={sec} id="tries" className="gt-sec" data-slim={phone ? '' : undefined} data-calm={calm ? '' : undefined} style={{ '--len': LEN } as CSSProperties}>
       <div ref={stage} className="gt-stage" data-way={way.id} data-answered={answered ? '' : undefined} data-asks={mo.ask ? '' : undefined}>
         <h2 className="k-h">{HEAD}</h2>
         <div className="gt-view"><Card way={way} m={stop.m} phone={phone} to={(m) => go(base + m)} ring={ring} onRing={() => setRing((n) => n + 1)} point={!phone} /></div>
@@ -264,7 +270,7 @@ function Stage({ phone, calm }: { phone: boolean; calm: boolean }) {
 function Flat({ phone }: { phone: boolean }) {
   const mine = usePickedTry();
   return (
-    <section id="tries" data-part="The tries" className="gt-sec gt-flat" data-slim={phone ? '' : undefined}>
+    <section id="tries" className="gt-sec gt-flat" data-slim={phone ? '' : undefined}>
       <h2 className="k-h">{HEAD}</h2>
       <ol className="gt-list">{WAYS.map((w, k) => <FlatTry key={w.id} way={w} k={k} phone={phone} mine={mine === w.id} />)}</ol>
       <p className="gt-honest c-small">{HONEST}</p>

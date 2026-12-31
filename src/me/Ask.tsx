@@ -4,10 +4,10 @@ import { useState } from 'react';
    it comes from. The visitor turns them over. */
 export const ASK: [string, string][] = [
   ['Which screen do you have to explain every time?', 'In 2023 I worked in support for CRM software.'],
-  ['Can I watch somebody use it before I touch it?', 'At ZEISS, doctors were interviewed about each of the six prototypes.'],
+  ['Can I watch somebody use it before I touch it?', 'At ZEISS, doctors were interviewed after each of my six versions.'],
   ['What did people do before this existed?', 'Before I linked them, picture and chart had to be matched by eye.'],
   ['How would we notice that I’m wrong?', 'For the grey button I would count the days until the bill goes out, and the calls to IT.'],
-  ['Who has never been asked?', 'In 44 of 90 public cases of a blocked button, somebody else had to act.'],
+  ['Who has never been asked?', 'In 44 of 90 cases of a blocked button, somebody else had to act.'],
   ['What would you throw out if nobody was looking?', 'Five of my six layouts for ZEISS were dropped.'],
 ];
 export function Ask({ as: H = 'h3', className = '' }: { as?: 'h2' | 'h3'; className?: string }) {

@@ -7,8 +7,8 @@ export function Hello() {
   return (
     <div className="p-hello">
       <h1 className="k-h">Priyanshu Rai, UX designer</h1>
-      <p className="p-hello-s">I find the question people get stuck on, and design the screen that answers it.</p>
-      <p className="p-p">UX intern at ZEISS, 2024. Finishing a master’s in Siegen. Looking for a UX role in Germany: up to 20 hours a week now, full‑time from June 2027.</p>
+      <p className="p-hello-s">I make difficult software easy to use.</p>
+      <p className="p-p">I spent six months at ZEISS on a screen for ear doctors. Now I finish my master’s in Siegen. I’m looking for a UX role in Germany: up to 20 hours a week now, full‑time from June 2027.</p>
     </div>
   );
 }

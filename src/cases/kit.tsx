@@ -35,6 +35,17 @@ export function Cover({ slug, question, line, object, facts, className = '' }: {
   );
 }
 
+export { Chapter, part } from './chapter';
+/** right after the opening: the whole project in four lines. The last one is honest */
+export function Short({ rows }: { rows: { problem: string; who: string; made: string; helps: string } }) {
+  return (
+    <section id="short" data-part="In short" data-between="" className="c-sec c-short">
+      <h2 className="k-h c-h" data-size="m">In short</h2>
+      <dl>{([['The problem', rows.problem], ['For whom', rows.who], ['What I made', rows.made], ['Does it help?', rows.helps]] as const).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    </section>
+  );
+}
+
 /** one part of the story. `part` is its short name in the bar. */
 export function Sec({ id, part, title, lead, children, className = '', size }: { id: string; part?: string; title?: ReactNode; lead?: ReactNode; children?: ReactNode; className?: string; size?: 'l' | 'm' }) {
   return (

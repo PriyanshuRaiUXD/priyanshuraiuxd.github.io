@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties } from 'react';
 import { flushSync } from 'react-dom';
 import { navigate } from '../lib/router';
+import { PartName } from '../cases/chapter';
 import { followGround } from '../cases/ground';
 import { goTo, letGo, loopHere } from '../cases/loop';
 import { calm, calmMotion } from '../ui/kit';
@@ -114,21 +115,22 @@ export default function Desk({ slug }: { slug: string | null }) {
 
 /** inside a project: the way back, and how far along the story is */
 function InsideBar({ w, onBack }: { w: World; onBack: () => void }) {
-  const [parts, setParts] = useState<{ id: string; name: string; /** lies in a loop */ deep: boolean }[]>([]), [now, setNow] = useState(0), [loop, setLoop] = useState<string | null>(null);
+  const [parts, setParts] = useState<{ id: string; name: string; /** lies in a loop */ deep: boolean; /** stands between two chapters: it has a name, but no mark of its own */ mid: boolean }[]>([]), [now, setNow] = useState(0), [loop, setLoop] = useState<string | null>(null);
   useEffect(() => {
     let els: HTMLElement[] = [], id = 0; const g = followGround(20);
-    const find = () => { els = [...document.querySelectorAll<HTMLElement>('.c-case [data-part]')]; setParts(els.map((x) => ({ id: x.id, name: x.dataset.part!, deep: !!x.closest('.c-loop-deep') }))); look(); };
+    const find = () => { els = [...document.querySelectorAll<HTMLElement>('.c-case [data-part]')]; setParts(els.map((x) => ({ id: x.id, name: x.dataset.part!, deep: !!x.closest('.c-loop-deep'), mid: x.dataset.between !== undefined }))); look(); };
     const look = () => { id = 0; let k = 0; els.forEach((x, i) => { if (x.getBoundingClientRect().top < innerHeight * 0.5) k = i; }); setNow(k); setLoop(loopHere()); g.look(); };
     const on = () => { if (!id) id = requestAnimationFrame(look); };
     const t = window.setTimeout(find, 60), mo = new MutationObserver(() => { if (document.querySelectorAll('.c-case [data-part]').length !== els.length) find(); });
     mo.observe(document.getElementById('main')!, { childList: true, subtree: true }); window.addEventListener('scroll', on, { passive: true });
     return () => { window.clearTimeout(t); cancelAnimationFrame(id); mo.disconnect(); window.removeEventListener('scroll', on); g.end(); };
   }, [w]);
+  const tick = parts[now]?.mid ? now - 1 : now;
   return (
     <div className="b-bar b-bar-in" data-tone={w.tone} role="toolbar" aria-label={`Inside ${w.name}`}>
-      <button type="button" className="b-back" onClick={onBack}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.500 4 3 9.500 8.500 15M3.500 9.500H13a4 4 0 0 1 0 8h-1" /></svg>Back to the board</button>
-      <div className="b-ticks">{parts.map((p, i) => <button type="button" key={p.id} data-here={i === now ? '' : undefined} data-done={i < now ? '' : undefined} data-deep={p.deep ? '' : undefined} aria-label={p.name} aria-current={i === now ? 'step' : undefined} title={p.name} onClick={() => goTo(p.id, calmMotion() ? 'auto' : 'smooth')} />)}</div>
-      {loop ? <button type="button" className="b-bar-t b-short" onClick={() => letGo(loop)}>Back to the short way</button> : <span className="b-bar-t" aria-live="polite">{now ? parts[now]?.name : ''}</span>}
+      <button type="button" className="b-back" onClick={onBack}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.500 4 3 9.500 8.500 15M3.500 9.500H13a4 4 0 0 1 0 8h-1" /></svg>Back to the start page</button>
+      <div className="b-ticks">{parts.map((p, i) => !p.mid && <button type="button" key={p.id} data-here={i === tick ? '' : undefined} data-done={i < tick ? '' : undefined} data-deep={p.deep ? '' : undefined} aria-label={p.name} aria-current={i === tick ? 'step' : undefined} title={p.name} onClick={() => goTo(p.id, calmMotion() ? 'auto' : 'smooth')} />)}</div>
+      {loop ? <button type="button" className="b-bar-t b-short" onClick={() => letGo(loop)}>Back to the short way</button> : <span className="b-bar-t" aria-live="polite"><PartName name={parts[now]?.name} /></span>}
     </div>
   );
 }

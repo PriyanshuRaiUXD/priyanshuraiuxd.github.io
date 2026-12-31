@@ -7,15 +7,15 @@ import type { World } from './types';
    stands nowhere on the site. Its address still opens for whoever has it. */
 export const EVERY: World[] = [
   {
-    id: 'zeiss', slug: 'zeiss', kind: 'work', name: 'ENT viewer', Logo: Zeiss, question: 'Which of 320 pictures is this?',
-    proof: 'A viewer for ear doctors: one control moves the picture and the mark on the chart together. Six prototypes in six months, each followed by interviews with doctors and an internal test.', field: 'UX internship at ZEISS, 2024',
+    id: 'zeiss', slug: 'zeiss', kind: 'work', name: 'Ear viewer', Logo: Zeiss, question: 'One slider for 320 pictures',
+    proof: 'Ear doctors matched 320 pictures and two charts by eye. In my design one slider moves them together. Six versions in six months. Doctors were asked after each one.', field: 'UX internship at ZEISS, 2024',
     ground: '#12110f', ink: '#f3efe6', tone: 'dark', ready: true, hold: 320, line: 262, Mini: later(() => import('../../cases/zeiss/Mini').then((m) => m.EarMini)),
     board: () => import('../../cases/zeiss/Board'), inside: () => import('../../cases/zeiss/index'), phone: () => import('../../cases/zeiss/Phone'),
   },
   {
-    id: 'grey-button', slug: 'grey-button', kind: 'concept', name: 'Grey button', Logo: GreyButton, question: 'Why is this button grey?',
-    /* between the first two sentences stands a space that does not break, on purpose: so `plain` below shows both */
-    proof: 'The door is fixed. The bill can’t go out, and the screen doesn’t say why. Five tries on one order, and a button that says it. Nobody who writes bills has used it yet.', field: 'Own project, 2026',
+    id: 'grey-button', slug: 'grey-button', kind: 'concept', name: 'Grey button', Logo: GreyButton, question: 'A button that says why',
+    /* between the first two sentences stands a space that does not break, on purpose, here and above: so `plain` below shows both */
+    proof: 'The button is grey and nobody says why. Mine says what is missing and who can do it. Five tries on one bill. Nobody who writes bills has used it yet.', field: 'My own project, 2026',
     ground: '#ECEEF2', ink: '#1B1F24', tone: 'light', ready: true, hold: 280, line: 262, Mini: later(() => import('../../cases/grey-button/Mini').then((m) => m.Mini)),
     board: () => import('../../cases/grey-button/Board'), inside: () => import('../../cases/grey-button/index'), phone: () => import('../../cases/grey-button/Phone'),
   },

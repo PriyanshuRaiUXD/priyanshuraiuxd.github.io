@@ -19,8 +19,8 @@ export const DEGREE: Record<string, L> = {
 export interface CvProject { cv: boolean; name?: L; kind: L; text: L }
 export const CV_PROJECTS: Record<string, CvProject> = {
   zeiss: {
-    cv: true, name: { en: 'ENT viewer', de: 'HNO-Viewer' }, kind: { en: 'ZEISS Medical Technology, UX internship 2024', de: 'ZEISS Medical Technology, UX-Praktikum 2024' },
-    text: { en: 'One control moves the image and the mark on the chart together. Six prototypes, each followed by interviews with doctors and an internal test.', de: 'Ein Regler bewegt das Bild und die Marke auf der Kurve gemeinsam. Sechs Prototypen, je mit Arztinterviews und einem internen Test.' },
+    cv: true, name: { en: 'Ear viewer', de: 'HNO-Viewer' }, kind: { en: 'ZEISS Medical Technology, UX internship 2024', de: 'ZEISS Medical Technology, UX-Praktikum 2024' },
+    text: { en: 'A screen for ear doctors. One slider moves the image and the mark on the chart together. Six prototypes, each followed by interviews with doctors and an internal test.', de: 'Ein Regler bewegt das Bild und die Marke auf der Kurve gemeinsam. Sechs Prototypen, je mit Arztinterviews und einem internen Test.' },
   },
   'grey-button': {
     cv: true, name: { en: 'Grey button', de: 'Grauer Knopf' }, kind: { en: 'Own project, 2026', de: 'Eigenes Projekt, 2026' },

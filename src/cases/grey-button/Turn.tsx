@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { calmMotion } from '../../ui/kit';
+import { Chapter, part } from '../kit';
 import { pickTry, TRIES, TRIES_AT, usePickedTry, type TryId } from './pick';
 import './stuck.css';
 
@@ -30,8 +31,8 @@ export function Turn() {
     });
   };
   return (
-    <section id="turn" data-part="Your turn" className="s-turn">
-      <h2 className="k-h">How would you fix this button?</h2>
+    <section id="turn" data-part={part(4)} className="s-turn">
+      <div><Chapter n={4} /><h2 className="k-h">How would you fix this button?</h2></div>
       <ul className="s-picks">
         {TRIES.map(([id, name]) => <li key={id}><button type="button" aria-pressed={picked === id} onClick={(e) => pick(id, e.currentTarget)}><span className="s-mini" aria-hidden="true">{MINI[id]}</span><b>{name}</b></button></li>)}
       </ul>

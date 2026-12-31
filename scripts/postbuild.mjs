@@ -24,7 +24,7 @@ const worlds = [...list.matchAll(/\{\s*id: '([^']+)'[\s\S]*?\n  \},/g)].map(([bl
   const get = (k) => new RegExp(`${k}: (['"])((?:(?!\\1).)*)\\1`).exec(block)?.[2]; return { slug: get('slug'), name: get('name'), question: get('question'), proof: get('proof'), ready: /ready: true/.test(block), hidden: /hidden: true/.test(block) };
 }).filter((w) => w.ready && w.slug);
 if (!worlds.length) throw new Error('postbuild: no project found in worlds.ts');
-const PROJECTS = worlds.map((w) => [w.slug, w.name, `${w.question} ${w.proof}`]), HIDDEN = new Set(worlds.filter((w) => w.hidden).map((w) => `/case/${w.slug}`));
+const PROJECTS = worlds.map((w) => [w.slug, w.name, `${w.question.replace(/([^.?!])$/, '$1.')} ${w.proof}`]), HIDDEN = new Set(worlds.filter((w) => w.hidden).map((w) => `/case/${w.slug}`));
 /* programs that run alone in the window: /run/<slug>, with the file that shows them */
 const RUNS = [['grey-button', 'src/cases/grey-button/app/Full.tsx', 'The program of this project, alone in the window: a blocked button that says what is missing, where, and who can do it. It runs in the browser, with example data.']].map(([slug, file, line]) => ({ path: `/run/${slug}`, file, title: worlds.find((w) => w.slug === slug).question, line }));
 /* addresses that people may have: they get the page that took their place, and search engines are told which one counts */

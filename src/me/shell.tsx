@@ -33,7 +33,7 @@ export function Shell({ page, title, from, parts, lang = 'en', children }: { pag
     let id = 0; const look = () => { id = 0; setDeep(scrollY > 40); if (!parts) return; let k = 0; parts.forEach(([p], i) => { const e = document.getElementById(p); if (e && e.getBoundingClientRect().top < innerHeight * 0.5) k = i; }); setNow(k); }, on = () => { if (!id) id = requestAnimationFrame(look); };
     look(); window.addEventListener('scroll', on, { passive: true }); return () => { cancelAnimationFrame(id); window.removeEventListener('scroll', on); };
   }, [parts]);
-  const back = de ? 'Zurück zur Übersicht' : 'Back to the board', write = page === 'about' ? '#write' : '/about#write';
+  const back = de ? 'Zurück zur Übersicht' : 'Back to the start page', write = page === 'about' ? '#write' : '/about#write';
   return (
     <main id="main" lang={lang} className="board me" data-tone="light" data-in="" data-page={page} data-phone={phone ? '' : undefined} data-deep={deep ? '1' : ''} style={{ '--g': PAPER, background: PAPER } as React.CSSProperties}>
       <a className="me-skip" href="#start">{de ? 'Zum Inhalt' : 'Skip to the content'}</a>

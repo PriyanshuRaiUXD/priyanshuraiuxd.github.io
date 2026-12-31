@@ -7,6 +7,7 @@ import { usePhone } from '../../phone/when';
 import { Btn, calm, calmMotion, useLoop, useSticky, useVisible } from '../../ui/kit';
 import { Lines, Loose } from '../../ui/lines';
 import { Here } from '../figma/Here';
+import { part } from '../kit';
 import { Drum, hertz, linesOf, TONES, warm, type DrumHandle } from './ear';
 import { Count, figures, Over, Row, SideWords, told, usePresses, write, type Presses } from './Presses';
 import { Own } from './Own';
@@ -14,8 +15,8 @@ import { Ears, Screen } from './Six';
 import { COUNT, countAt, CUT, FINE, fit, handleAt, HUM, labelAt, LEAD, mix, paintStage, SELF, share, sideAt, sideName, smooth, swingOf, toneAt, UNIT, way, WHEN, type Geo } from './stage';
 import { FIRST, onTone, setTone, toneNow, turn, turned, useTone, useToneWhile } from './tone';
 
-/* THE CONTROL, AND WHAT BECAME OF IT. The first window has the
-   question, why the answer belongs in the viewer, where that was, and one thing to
+/* THE CONTROL, AND WHAT BECAME OF IT. The first window says what the project is, in the
+   words of its card on the start page, for whom, where that was, and has one thing to
    touch. It is what they found in 2024: a control for the sound that is played into the
    ear, and pictures that don't follow it. The golden line comes in as that sound.
    The visitor turns, and closes the gap between the two. For whoever only scrolls
@@ -24,7 +25,7 @@ import { FIRST, onTone, setTone, toneNow, turn, turned, useTone, useToneWhile } 
    and is the picture in the real screen, the scale around it is the control
    below, and the number of the picture goes with it. Places and drawing: stage.ts.
    What there is to press: Presses.tsx */
-const W0 = worldOf('zeiss')!, QUESTION = 'Which of 320 pictures is this?', STOOD = 'The sound changed. The picture didn’t.', TIED = 'So I tied every picture to its sound.', WHY = 'I designed a viewer for ear doctors. They matched 320 pictures and two charts by eye. In it, one control moves both together.', WHO = 'UX internship at ZEISS, 2024', HAD = 'The device already had this control.', EACH = 'One picture for each sound, 320 in all.', MINE = 'What I added is the link: one control moves the picture and the mark on the chart together. It belongs in the viewer, where doctors read the exam.', ENLARGED = 'Movement strongly enlarged.';
+const W0 = worldOf('zeiss')!, TITLE = W0.question, STOOD = 'The sound changes. The picture does not.', TIED = 'Now every picture follows its sound.', WHY = 'Ear doctors matched 320 pictures and two charts by eye. In my design one slider moves them together.', WHO = 'UX internship at ZEISS, 2024', HAD = 'The machine already had this slider.', EACH = 'But the 320 pictures did not follow it.', MINE = 'That is my part: I tied them together. One slider now moves the picture and the mark on the chart.', ENLARGED = 'Movement drawn much larger.', FIRST_MOVE = 'move the slider';
 /** the counter tries some numbers and doesn't know any */
 const GUESS = [217, 64, 305, 118, 291, 33, 176, 252, 89], STEP = 72;
 /** after so many sounds, or as soon as somebody lets go after a few */
@@ -76,7 +77,7 @@ function Stage({ phone, flat }: { phone: boolean; flat: boolean }) {
   /* ── the hand ── */
   /** everything that has to be there in the same moment as the hand: without React */
   const place = () => {
-    const G = geo.current, q = st.current; if (!G) return; const t = toneNow(), show = t - q.nudge, w = way(Math.max(0, q.T - sp.current.lead)), text = turned() || q.spin ? `sound ${t}` : 'sound', l = label.current, k = knob.current;
+    const G = geo.current, q = st.current; if (!G) return; const t = toneNow(), show = t - q.nudge, w = way(Math.max(0, q.T - sp.current.lead)), text = turned() || q.spin ? `sound ${t}` : FIRST_MOVE, l = label.current, k = knob.current;
     const c = num.current; if (c) { const a = countAt(G, w); write(c, figures(q.tied ? t : q.guess > 0 ? GUESS[Math.min(GUESS.length - 1, Math.floor((performance.now() - q.guess) / STEP))]! : null)); c.style.transform = `translate(${(a.x - COUNT.w / 2).toFixed(1)}px,${(a.y - COUNT.h / 2).toFixed(1)}px) scale(${a.k.toFixed(3)})`; }
     if (lying.current) { const T = q.T - sp.current.lead, a = phone ? smooth(0.26, 0.33, T) : smooth(0.34, 0.42, T), n = lying.current.style; n.opacity = a.toFixed(2); n.setProperty('--side', (1 - w.show).toFixed(2)); if (a > 0) { const [x, y] = sideAt(G, w); n.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; } }
     if (l) { if (l.textContent !== text) { if (l.textContent?.length !== text.length) q.wide = 0; l.textContent = text; } if (!q.wide) q.wide = l.offsetWidth; const [x, y] = labelAt(G, show, q.wide, 26); l.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; }
@@ -149,8 +150,8 @@ function Stage({ phone, flat }: { phone: boolean; flat: boolean }) {
   const hang = useCallback((n: HTMLDivElement | null) => { stage.current = n; see.current = n; }, [see]);
   const arc = g && !phone ? `M${g.cx - g.R} ${g.cy}A${g.R} ${g.R} 0 0 1 ${g.cx + g.R} ${g.cy}` : '', box = g ? g.S / UNIT : 0, all = { phone, flat, g, step, press, app, beams, on };
   return (
-    <header ref={sec} id="top" data-part="The control" className="c-cover z-turn" data-flat={flat ? '' : undefined} style={flat ? undefined : { height: `${((1 + span.lead + span.end) * 100).toFixed(1)}svh` }}>
-      <i id="control" className="z-at" />{!flat && <i id="screen" data-part="The screen" className="z-at" style={{ top: `${(span.lead + WHEN.live) * 100 + 4}svh` }} />}
+    <header ref={sec} id="top" data-part={part(1)} className="c-cover z-turn" data-flat={flat ? '' : undefined} style={flat ? undefined : { height: `${((1 + span.lead + span.end) * 100).toFixed(1)}svh` }}>
+      <i id="control" className="z-at" />{!flat && <i id="screen" data-part={part(2)} className="z-at" style={{ top: `${(span.lead + WHEN.live) * 100 + 4}svh` }} />}
       <div ref={hang} className="z-turn-s">
         <div ref={old} className="z-turn-d" style={g ? { left: g.cx - box / 2, top: g.cy - box / 2, width: box } : { visibility: 'hidden' }}><Drum ref={drum} alt="An eardrum, drawn as an engraving" portal="zeiss" unit={UNIT} q={FINE} cut={CUT} ms={ms} on={!!g} onDone={() => { const q = st.current; q.drawn = performance.now(); if (!calmMotion() && !turned() && !q.tied) q.guess = q.drawn; }} /></div>
         {!flat && born && g && <Shown {...all} />}
@@ -158,7 +159,7 @@ function Stage({ phone, flat }: { phone: boolean; flat: boolean }) {
         <div ref={first} className="z-turn-1" inert={gone}>
           <div ref={words} className="z-turn-w">
             {phone ? <p className="z-label">{WHO}</p> : <Lockup w={{ name: WHO, Logo: W0.Logo }} size="l" />}
-            <div className="z-say"><h1 tabIndex={-1} className="k-h" data-on={say === 0 ? '' : undefined}>{QUESTION}</h1><p className="k-h" aria-hidden="true" data-on={say === 1 ? '' : undefined}>{STOOD}</p><p className="k-h" aria-hidden="true" data-on={say === 2 ? '' : undefined}>{TIED}</p></div>
+            <div className="z-say"><h1 tabIndex={-1} className="k-h" data-on={say === 0 ? '' : undefined}>{TITLE}</h1><p className="k-h" aria-hidden="true" data-on={say === 1 ? '' : undefined}>{STOOD}</p><p className="k-h" aria-hidden="true" data-on={say === 2 ? '' : undefined}>{TIED}</p></div>
             {/* the handle stands between headline and button: that is the order of the keyboard */}
             {!phone && <div className="z-turn-h" data-off={step >= 2 && !flat ? '' : undefined}><svg aria-hidden="true"><path d={arc} {...hand} /></svg>
               <div ref={knob} className="z-knob" role="slider" tabIndex={0} aria-label="Sound" aria-valuemin={1} aria-valuemax={TONES} aria-valuenow={200} onKeyDown={key} data-drag-me="" {...hand}><i className="k-grip" /></div></div>}
@@ -170,7 +171,7 @@ function Stage({ phone, flat }: { phone: boolean; flat: boolean }) {
           {g && !linked && <Gap g={g} phone={phone} tie={tie} />}
           {g && phone && say === 1 && <Btn className="z-tie" style={{ top: g.low - 36 }} onClick={() => tie(true)}>Connect them</Btn>}
           {!phone && linked && <p className="z-own-c">{ENLARGED}</p>}
-          {!phone && <p ref={label} className="z-lab" aria-hidden="true" data-on={g ? '' : undefined} data-off={moved ? '' : undefined}>sound</p>}
+          {!phone && <p ref={label} className="z-lab" aria-hidden="true" data-on={g ? '' : undefined} data-off={moved ? '' : undefined}>{FIRST_MOVE}</p>}
           </div>
         </div>
         {/* the number of the picture, on the picture. It goes along into the screen, there Presses.tsx takes it over */}
@@ -182,7 +183,7 @@ function Stage({ phone, flat }: { phone: boolean; flat: boolean }) {
         {!flat && step < 2 && <Btn className="z-on" onClick={on2}>On to the screen</Btn>}
         <p className="k-hide" role="status">{step === 2 ? told(press) : say === 1 ? `${STOOD} ${HAD} ${EACH}` : say === 2 ? TIED : ''}</p>
       </div>
-      {flat && g && <section id="screen" data-part="The screen" className="z-flat">{phone && <Row p={press} />}<Shown {...all} />{phone && <Low linked moved part={2} press={press} />}</section>}
+      {flat && g && <section id="screen" data-part={part(2)} className="z-flat">{phone && <Row p={press} />}<Shown {...all} />{phone && <Low linked moved part={2} press={press} />}</section>}
     </header>
   );
 }
@@ -196,7 +197,7 @@ function Gap({ g, phone, tie }: { g: Geo; phone: boolean; tie: (own: boolean) =>
 /** two small arrows: this goes to both sides. They leave with the first move */
 const Pull = ({ off }: { off: boolean }) => <svg className="z-pull" data-off={off ? '' : undefined} viewBox="-60 -20 120 40" aria-hidden="true"><path d="M-34 -9l-9 9l9 9M34 -9l9 9l-9 9" /></svg>;
 /** only this follows every sound, nothing around it is built again */
-const Wheel = memo(function Wheel({ linked, moved }: { linked: boolean; moved: boolean }) { const tone = useTone(); return <Scale value={tone} count={TONES} onChange={turn} high={linked ? tall : hum} label="Sound" text={`sound ${tone} of ${TONES}, ${Math.round(hertz(tone))} hertz, ${linked ? `picture ${tone}` : 'the picture does not follow'}`}><b>{moved ? `sound ${tone}` : 'sound'}</b></Scale>; });
+const Wheel = memo(function Wheel({ linked, moved }: { linked: boolean; moved: boolean }) { const tone = useTone(); return <Scale value={tone} count={TONES} onChange={turn} high={linked ? tall : hum} label="Sound" text={`sound ${tone} of ${TONES}, ${Math.round(hertz(tone))} hertz, ${linked ? `picture ${tone}` : 'the picture does not follow'}`}><b>{moved ? `sound ${tone}` : FIRST_MOVE}</b></Scale>; });
 /** the golden line goes on from the needle to the other ear, wherever that stands */
 function Down() {
   const me = useRef<SVGSVGElement>(null), [d, set] = useState('');

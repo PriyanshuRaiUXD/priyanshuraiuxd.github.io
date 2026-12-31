@@ -173,3 +173,6 @@
 /* a narrow window on a desk */
 @media (max-width: 899.98px) { .board:not([data-phone]) .s-opts { gap: 8px; } .board:not([data-phone]) .s-opts button { padding-inline: 8px; font-size: 16px; } .board:not([data-phone]) .s-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media print { .s-open { height: auto; } .s-stage { position: static; height: auto; } }
+/* where the second chapter begins, for the bar at the top */
+.s-mark { position: absolute; left: 0; width: 1px; height: 1px; } .s-open { position: relative; }
+.s-far-w .c-part, .s-turn .c-part, .s-flat .c-part { justify-content: center; margin-bottom: 0; } .s-turn .c-part { margin-bottom: 16px; } [data-phone] :is(.s-far-w, .s-turn) .c-part { justify-content: flex-start; }

@@ -125,7 +125,7 @@ export default function Phone({ slug }: { slug: string | null }) {
             {WORLDS.map((x, i) => { const P = PIECE.get(x.slug)!; return [<Ahead key={`${x.slug}-a`} p={PAGES[i + 1]!} i={i + 1} />, <Sheet key={x.slug} id={x.slug} w={x} ground={x.ground} tone={x.tone} label={`${x.name}. ${x.question}`}>{!i || more ? <Suspense fallback={<div className="p-wait-p" />}><P />{!i && <Go strip={strip} then={further} />}</Suspense> : <div className="p-wait-p" />}</Sheet>]; })}
             <Ahead p={PAGES[PAGES.length - 1]!} i={PAGES.length - 1} />
             <Sheet id="me" ground={PAPER} tone="light" label="About me">{more ? <Suspense fallback={<div className="p-wait-p" />}><Me /></Suspense> : <div className="p-wait-p" />}</Sheet>
-            <Sheet id="note" ground={PAPER} tone="light" label="Your question">{more && <Suspense fallback={null}><Note onFold={openFold} /></Suspense>}</Sheet>
+            <Sheet id="note" ground={PAPER} tone="light" label="Write to me">{more && <Suspense fallback={null}><Note onFold={openFold} /></Suspense>}</Sheet>
           </StripCtx.Provider>
         </div>}
         {born && !shown && <nav ref={nav} className="p-foot" hidden={low} aria-label="Main"><button type="button" className="b-bar-o" onClick={openFold}>All projects</button><Link href="/cv">CV</Link><button type="button" onClick={() => go('note')}>Write to me</button></nav>}

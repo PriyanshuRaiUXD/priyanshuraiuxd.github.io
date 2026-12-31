@@ -67,3 +67,6 @@ body { margin: 0; }
 
 /* ── on the phone: 44 px for every thumb, nothing below 16 px ───────────── */
 .board[data-phone] .k-seg button { min-height: 44px; } .board[data-phone] .k-btn[data-size='s'] { min-height: 46px; font-size: 17px; } .board[data-phone] .k-lock small { font-size: 16px; } .board[data-phone] :is(button, a, [role='slider']) { touch-action: manipulation; } .board[data-phone] .p-scale-b { touch-action: pan-x pan-y; }
+
+/* number and name of a chapter, small: in the bar at the top and in the row of the phone (cases/chapter.tsx) */
+.c-part-n { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; } .c-part-n > i { display: grid; place-items: center; flex: none; width: 21px; height: 21px; border-radius: 50%; background: var(--gold); color: #17181b; font-size: 14px; font-weight: 700; font-style: normal; line-height: 1; }

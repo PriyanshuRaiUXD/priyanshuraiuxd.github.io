@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref, type RefObject, type UIEvent } from 'react';
 import { Seg } from '../../ui/kit';
-import { earOf, HearPane, HUE, MARKS, MovePane, PhotoPane, ScanPane, SHORT, TINY, TITLE, VIEWS, type MarkId, type Side, type View } from './panes';
+import { earOf, HearPane, HUE, MARKS, MovePane, PhotoPane, ScanPane, SHORT, TITLE, VIEWS, type MarkId, type Side, type View } from './panes';
 import { Own } from './Own';
 import { isWide, type Box, type Sheet } from './sheets';
 import { Strip } from './Strip';
@@ -33,7 +33,7 @@ export function Screen({ sheet: S, slim, phone, v = 6, main, tab = 'move', side,
   const [marks, setMarks] = useState<MarkId | null>(null), box = S.lay[v]!(main, tab), ear = earOf(side, fluid);
   return (
     <div className="v-app" data-v={v} data-slim={slim ? '' : undefined} data-paper={live ? undefined : ''} data-calm={calm ? '' : undefined} data-tight={tight ? '' : undefined} style={{ width: S.W, height: S.H, '--top': `${S.top}px` } as CSSProperties}>
-      {!phone && <header className="v-head"><b>ENT viewer</b><Own />
+      {!phone && <header className="v-head"><b>Ear viewer</b><Own />
         <div className="v-set" inert={!live}><Ears side={side} set={onSide} />{onFluid && <Behind fluid={fluid} set={onFluid} />}</div>
       </header>}
       <div ref={area} className="v-area" data-long={long ? '' : undefined} style={{ height: S.top + S.h }} onScroll={onScroll}>
@@ -41,7 +41,7 @@ export function Screen({ sheet: S, slim, phone, v = 6, main, tab = 'move', side,
         {VIEWS.map((x) => { const b = box[x], wide = isWide(b, slim), sm = v === 6 && x !== main;
           return (
             <div key={x} className="v-pane" tabIndex={-1} data-view={x} data-small={wide ? undefined : ''} style={{ left: b[0], top: b[1], width: b[2], height: b[3], opacity: b[4] ? 0 : 1, visibility: b[4] ? 'hidden' : 'visible' }}>
-              <p className="v-t"><b>{TITLE[x][0]}</b>{calm ? <span>{/* a pane as narrow as a stamp cuts the longer one off */ slim || b[2] < 280 ? (wide ? SHORT : TINY)[x] : wide && x !== 'scan' ? TITLE[x][1] : SHORT[x]}</span> : wide && <span>{TITLE[x][1]}</span>}{wide && x === 'photo' && live && !calm && <i className="v-marks">{MARKS.map(([id, n]) => <button type="button" key={id} aria-pressed={marks === id} onClick={() => { onTouch?.(); setMarks((k) => (k === id ? null : id)); }}>{n}</button>)}</i>}</p>
+              <p className="v-t"><b>{/* a pane as narrow as a stamp cuts the longer one off */ b[2] < (slim ? 200 : 280) ? SHORT[x] : TITLE[x][0]}</b><span>{TITLE[x][1]}</span>{wide && x === 'photo' && live && !calm && <i className="v-marks">{MARKS.map(([id, n]) => <button type="button" key={id} aria-pressed={marks === id} onClick={() => { onTouch?.(); setMarks((k) => (k === id ? null : id)); }}>{n}</button>)}</i>}</p>
               <div className="v-in" aria-hidden={!live}>
                 {x === 'scan' && <ScanPane tone={t} side={side} fluid={fluid} big={wide} on={on && live} gold={v === 6} plain={calm} still={still} beams={beams} />}
                 {x === 'move' && <MovePane tone={t} side={side} fluid={fluid} set={set} plain={calm} />}

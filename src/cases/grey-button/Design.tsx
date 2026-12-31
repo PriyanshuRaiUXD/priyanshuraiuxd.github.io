@@ -33,7 +33,7 @@ export const VERSIONS = [
   { name: 'An error after the press', wide: 'w-2-items', phone: 'p-2-items' },
   { name: 'A hint', wide: 'w-3-items', phone: 'p-3-items' },
   { name: 'A list', wide: 'w-4-items', phone: 'p-4-items' },
-  { name: 'What, where, who', wide: 'w-5-items', phone: 'p-5-items' },
+  { name: 'Say who can do it', wide: 'w-5-items', phone: 'p-5-items' },
 ] as const;
 /** the row above the prototype begins with the first try: so "3" is the hint here as it was on the stage */
 const FROM = 1;
@@ -65,7 +65,7 @@ function Proto({ p }: { p: FigmaProto }) {
   useEffect(() => { const stop = onOpenOrder((id, withAnswer) => { stop(); openOrder(id, withAnswer); navigate('/run/grey-button'); }); return stop; }, []);
   return (
     <>
-      <Try slug={SLUG} demo={protoFor(p, phone)} still={`/cases/grey-button/use-${phone ? 'p' : 'w'}.webp`} title="So the button says it."
+      <Try slug={SLUG} demo={protoFor(p, phone)} still={`/cases/grey-button/use-${phone ? 'p' : 'w'}.webp`} title="Now the button says why."
         lead="Order 40017 as a prototype in Figma. The numbers open the four tries before it."
         alt="Order 40017 on the screen. The grey button Send bill carries two more words: 2 open."
         tasks={['Press Send bill.', 'Ask the technician. Then be the technician and complete the report.', 'Do the same with purchasing, and send the bill.']} />

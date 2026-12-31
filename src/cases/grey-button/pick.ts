@@ -10,7 +10,7 @@ import { keep, useKept } from '../../ui/kit';
 
 export type TryId = 'hide' | 'error' | 'tip' | 'list';
 /** the four answers, in the order of the tries. "A hint", not "a tip": beside a bill a tip is money */
-export const TRIES: readonly (readonly [TryId, string])[] = [['hide', 'Hide it until it works'], ['error', 'Show an error after the press'], ['tip', 'Add a hint'], ['list', 'List what is missing']];
+export const TRIES: readonly (readonly [TryId, string])[] = [['hide', 'Hide the button'], ['error', 'Show an error'], ['tip', 'Show a hint'], ['list', 'Show a list']];
 const KEY = 'grey.try';
 /** where the tries stand on the page: the pick moves the reader there */
 export const TRIES_AT = 'tries';

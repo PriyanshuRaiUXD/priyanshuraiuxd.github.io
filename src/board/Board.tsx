@@ -58,11 +58,11 @@ function Far({ far }: { far: React.RefObject<HTMLDivElement | null> }) {
   return (
     <div ref={far} className="b-far" data-far={v.far ? '' : undefined}>
       {e.scene.stops.map((s, i) => { const c = e.scene.pos[i]!, w = wide(s), L = worldOf(s.id)?.Logo; return <button type="button" key={s.id} tabIndex={-1} aria-hidden="true" className="b-mini" data-tone={s.tone} data-under={!v.far && v.live & (1 << i) ? '' : undefined} onClick={() => e.go(i)} style={{ left: px(c.x - w / 2), top: px(c.y - H / 2), width: px(w), height: px(H), background: s.ground ?? '#fff', fontSize: px(190) }}>{L && <i><L /></i>}<span>{s.name}</span></button>; })}
-      <div ref={(n) => { e.farDot = n; }} className="b-far-dot" data-under={!v.far && v.live & (1 << e.NOTE) ? '' : undefined} onClick={() => e.go(e.NOTE)} style={{ left: px(dot.x), top: px(dot.y), width: px(NOTE_FAR), height: px(NOTE_FAR), fontSize: px(NOTE_FAR * 0.2) }}>What’s yours?</div>
+      <div ref={(n) => { e.farDot = n; }} className="b-far-dot" data-under={!v.far && v.live & (1 << e.NOTE) ? '' : undefined} onClick={() => e.go(e.NOTE)} style={{ left: px(dot.x), top: px(dot.y), width: px(NOTE_FAR), height: px(NOTE_FAR), fontSize: px(NOTE_FAR * 0.2) }}>Write to me.</div>
     </div>
   );
 }
 function Reveal() {
   const e = useBoard() as Engine, v = useView();
-  return <div className="b-reveal" data-on={v.stop === e.REVEAL && v.arrived ? '' : undefined} aria-hidden={v.stop !== e.REVEAL}><h2 className="k-h">Behind every project is one question.</h2></div>;
+  return <div className="b-reveal" data-on={v.stop === e.REVEAL && v.arrived ? '' : undefined} aria-hidden={v.stop !== e.REVEAL}><h2 className="k-h">Do you have a question?</h2></div>;
 }

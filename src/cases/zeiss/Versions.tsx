@@ -2,11 +2,12 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { Scale } from '../../phone/Scale';
 import { usePhone } from '../../phone/when';
 import { calmMotion, useLoop, useVisible } from '../../ui/kit';
+import { Chapter, part } from '../kit';
 import { useTries, Way, type Stop } from '../tries';
 import { nano, TONES } from './ear';
 import { PaperBar, Sketch } from './Paper';
 import { Own } from './Own';
-import { earOf, frac, TITLE, type Side, type View } from './panes';
+import { earOf, frac, SHORT, type Side, type View } from './panes';
 import { PHONE, phoneSheet, SLIM, WIDE, type Box, type Sheet } from './sheets';
 import { Behind, Ears, Screen, useFrame } from './Six';
 import { setTone, toneNow, turn, useToneWhile } from './tone';
@@ -18,14 +19,14 @@ import './versions.css';
    the thing that was wrong with it, and the line gets its knot. After the third
    one the visitor decides, and both answers are versions that really existed. */
 export const NAMES = ['boxes on paper', 'charts first', 'picture first', 'tabs', 'one long page', 'four panes', 'both ears in one chart'] as const;
-/* what everybody can see on each of them. Nobody's words: there is no record of who said what */
+/* first what I changed, then what was still wrong, the way everybody can see it. Nobody's words: there is no record of who said what */
 const SAY: readonly (readonly [string, string])[] = [
-  ['It began as boxes on paper.', 'Four boxes in the same pencil line. Nothing says where to look first.'],
-  ['Then the charts first.', 'The picture shrinks to a stamp. In this rebuild all four already follow the sound.'],
-  ['Then the picture first.', 'The charts are now too small for their numbers. What would you do?'],
-  ['Then tabs.', 'You never see both charts at once.'],
-  ['Then one long page.', 'The last two views lie below the edge.'],
-  ['The sixth has four panes.', 'Press one and it grows. The price: the small ones only remind you.'],
+  ['Version 1: four boxes on paper.', 'All look the same. Where do you look first?'],
+  ['Version 2: I made the charts big.', 'Now the picture is too small.'],
+  ['Version 3: I made the picture big.', 'Now the charts are too small to read. What would you do?'],
+  ['Version 4: I put the charts behind tabs.', 'Now you see only one chart at a time.'],
+  ['Version 5: I put all four on one long page.', 'Now two of them are hidden below.'],
+  ['Version 6: all four stay in view.', 'Press a small one and it grows. But you see only one ear at a time.'],
 ];
 const N = SAY.length, STOPS: readonly Stop[] = SAY.map((_, i) => ({ u: i / N, n: i + 1 }));
 const TABS = ['move', 'hear', 'photo'] as const, SMALL = ['move', 'hear', 'photo'] as const, ALL: View[] = ['scan', 'move', 'photo', 'hear'];
@@ -74,20 +75,21 @@ function All({ phone }: { phone: boolean }) {
   const last = (n: number) => { if (n <= N) pick(n); else document.getElementById('seven')?.scrollIntoView({ behavior: calmMotion() ? 'instant' : 'smooth' }); };
   const q = phone ? 1 : 7, ringed = (b: Box): CSSProperties => ({ left: b[0] - q, top: b[1] - q, width: b[2] + 2 * q, height: b[3] + 2 * q }), ask = v === 3 && broke;
   return (
-    <section ref={sec} id="tries" data-part="The versions" className="z-vers" style={{ height: `${100 + 32 * N}svh` }}>
+    <section ref={sec} id="tries" data-part={part(4)} className="z-vers" style={{ height: `${100 + 32 * N}svh` }}>
       <div ref={(n) => { stage.current = n; see.current = n; }} className="z-vers-s">
+        {!phone && <Chapter n={4} className="z-vers-n" />}
         <Way names={NAMES} at={v} tied={tied} onAt={last} label="All seven versions" />
         <div ref={words}><div className="z-vers-w">{SAY.map(([name, why], i) => <div key={name} data-on={v === i + 1 ? '' : undefined} aria-hidden={v !== i + 1}><h2 className="k-h c-h" data-size="m">{name}</h2><p>{why}</p></div>)}</div>{/* on the phone the screen has no head that could say it */ phone && <Own className="z-vers-own" />}</div>
         <div ref={wrap} className="v-wrap" data-screen={`v${v}`} style={{ aspectRatio: `${S.W} / ${S.H}` }}>
           <Screen sheet={S} slim={slim} phone={phone} v={v} main={main} tab={tab} side={side} fluid={fluid} tone={tone} set={set} run={run} onRun={() => setRun((r) => !r)} on={on} live={live}
             calm onMain={(x) => { mine.current = true; setMain(x); }} onSide={setSide} onFluid={setFluid} area={area} /* on the phone the thumb moves the page, and the button in it moves this one */ long={v === 5 && !phone} onScroll={(e) => setScroll(v === 5 ? e.currentTarget.scrollTop : 0)}
-            inArea={v === 4 && <div className="v-tabs" role="tablist" aria-label="Second view" style={S.tabs} onKeyDown={tabKey}>{TABS.map((x) => <button type="button" role="tab" key={x} data-tab={x} aria-selected={tab === x} tabIndex={tab === x ? 0 : -1} onClick={() => setTab(x)}>{TITLE[x][0]}</button>)}</div>}
+            inArea={v === 4 && <div className="v-tabs" role="tablist" aria-label="Which chart" style={S.tabs} onKeyDown={tabKey}>{TABS.map((x) => <button type="button" role="tab" key={x} data-tab={x} aria-selected={tab === x} tabIndex={tab === x ? 0 : -1} onClick={() => setTab(x)}>{SHORT[x]}</button>)}</div>}
             inPane={(x, b) => <Sketch view={x} w={b[2]} h={b[3]} on={!live && ever} />}>
             {v === 5 && <div className="v-rail" aria-hidden="true" style={{ top: S.top, height: S.h }}><i style={{ top: `${(scroll / S.long) * 100}%`, height: `${(S.h / S.long) * 100}%` }} /></div>}
-            {v === 5 && <button type="button" className="v-below" style={{ top: S.top + S.h - 52 }} onClick={() => area.current!.scrollTo({ top: scroll < far / 2 ? far : 0, behavior: calmMotion() ? 'auto' : 'smooth' })}>{scroll < far / 2 ? 'Two more views are down here' : 'Back to the top'}</button>}
+            {v === 5 && <button type="button" className="v-below" style={{ top: S.top + S.h - 52 }} onClick={() => area.current!.scrollTo({ top: scroll < far / 2 ? far : 0, behavior: calmMotion() ? 'auto' : 'smooth' })}>{scroll < far / 2 ? 'Two more are down here' : 'Back to the top'}</button>}
             {!phone && <PaperBar w={S.W - 28} on={!live && ever} />}
             {ring && <i className="v-ring" data-soft={ask ? '' : undefined} aria-hidden="true" style={ringed(ring)} />}
-            {ask && ring && <div className="v-ask" role="group" aria-label="What would you do with the three small views?" style={ringed(ring)}><button type="button" className="k-btn" data-size="m" onClick={() => go(3)}>Put them behind tabs</button><button type="button" className="k-btn" data-size="m" onClick={() => go(4)}>Put all on one page</button></div>}
+            {ask && ring && <div className="v-ask" role="group" aria-label="What would you do with the three small ones?" style={ringed(ring)}><button type="button" className="k-btn" data-size="m" onClick={() => go(3)}>Put them behind tabs</button><button type="button" className="k-btn" data-size="m" onClick={() => go(4)}>Put all on one page</button></div>}
           </Screen>
         </div>
         {phone && <div className="z-tp" data-screen="control" inert={!live} data-off={live ? undefined : ''}>

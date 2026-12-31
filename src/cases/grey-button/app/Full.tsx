@@ -9,7 +9,7 @@ export default function Full() {
 
   useEffect(() => {
     const titleBefore = document.title;
-    document.title = 'Why is this button grey? · Priyanshu Rai';
+    document.title = 'A button that says why · Priyanshu Rai';
     return () => {
       document.title = titleBefore;
     };
@@ -26,7 +26,7 @@ export default function Full() {
   return (
     <main id="main" className="gb-window">
       {/* the program has no first heading of its own, because it also stands inside a page that has one */}
-      <h1 className="gb-hide">Why is this button grey? The program</h1>
+      <h1 className="gb-hide">A button that says why. The program</h1>
       <Program full />
     </main>
   );

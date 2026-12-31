@@ -13,7 +13,7 @@ export const PROFILE = {
 };
 
 /** the work of these months: this one quiet line and nothing more, wherever it stands (first screen, strip, "All projects", About) */
-export const THESIS = 'In progress until June 2027: my master’s thesis on human-AI interaction.';
+export const THESIS = 'Until June 2027 I am also writing my master’s thesis. It is about how people work with AI.';
 
 export const LANGUAGES: L[] = [
   { en: 'English C2', de: 'Englisch C2' },

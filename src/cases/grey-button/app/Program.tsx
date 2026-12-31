@@ -17,14 +17,14 @@ import './program.css';
    not part of it: the switch that lets the visitor be one of four people. */
 
 const ROLES: [Role, string][] = [
-  ['clerk', 'Clerk'],
+  ['clerk', 'Office'],
   ['technician', 'Technician'],
   ['purchasing', 'Purchasing'],
   ['administrator', 'Administrator'],
 ];
 /** how a change of the person is read aloud: "You are the technician." */
 const ROLE_SPOKEN: Record<Role, string> = {
-  clerk: 'the clerk',
+  clerk: 'in the office',
   technician: 'the technician',
   purchasing: 'purchasing',
   administrator: 'the administrator',
@@ -86,7 +86,7 @@ export default function Program({ full = false }: { full?: boolean }) {
   );
 }
 
-/** "You are: Clerk, Technician, Purchasing, Administrator". A dot shows who has been asked */
+/** "You are: Office, Technician, Purchasing, Administrator". A dot shows who has been asked */
 function RoleSwitch({ state, dispatch }: { state: State; dispatch: (action: Action) => void }) {
   const labelId = useId();
   const name = useId();

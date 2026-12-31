@@ -6,7 +6,7 @@ import { Ask } from './Ask';
 import { Strip, stripX, type StripX } from './Strip';
 import './board.css';
 
-/* "So who is asking?" The golden line of the board leaves the ground and is
+/* "Who I am". The golden line of the board leaves the ground and is
    the way: cable, flight, crown, mountains, and comes down as a cursor. */
 const TOP = 705 - 236;
 export function Me() {
@@ -16,7 +16,7 @@ export function Me() {
   const cam = e.mode === 'camera';
   return (
     <>
-      <h2 className="k-h b-me-h" {...at(88, 96, 560)}>So who is asking?</h2>
+      <h2 className="k-h b-me-h" {...at(88, 96, 560)}>Who I am</h2>
       <div className="b-p b-me" {...at(88, 176, 520)}>
         <p className="b-lead">In 2023 I was the user myself.</p>
         <p>I had just moved from Pune to Siegen and had to find my way through German paperwork myself. When something stops you and doesn’t say why, you remember it.</p>

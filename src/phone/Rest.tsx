@@ -36,10 +36,10 @@ export function Note({ onFold }: { onFold: () => void }) {
   const href = `mailto:${PROFILE.email}?subject=${encodeURIComponent('A question for you')}&body=${encodeURIComponent(text)}`;
   return (
     <div className="p-note">
-      <h2 className="k-h p-h">Behind every project is one question. What’s yours?</h2>
-      <p className="p-p">What do people at your company keep asking? Write it on the line.</p>
-      <label className="k-hide" htmlFor="b-q">Your question</label>
-      <textarea ref={area} id="b-q" rows={1} value={text} placeholder="Your question" enterKeyHint="done" onChange={(e) => { st.current.push = 9; keep('question', e.target.value.replace(/\n/g, ' ')); }} />
+      <h2 className="k-h p-h">Write to me.</h2>
+      <p className="p-p">Ask me anything, or tell me about a job. Write it on the line.</p>
+      <label className="k-hide" htmlFor="b-q">Your words</label>
+      <textarea ref={area} id="b-q" rows={1} value={text} placeholder="Your words" enterKeyHint="done" onChange={(e) => { st.current.push = 9; keep('question', e.target.value.replace(/\n/g, ' ')); }} />
       <div className="p-hand" aria-hidden="true" />
       <p ref={foot} className="p-soft" aria-live="polite">{sent ? 'No mail window? Write to the address below.' : 'It opens your email, so I can write back.'}</p>
       <div className="p-btns"><a className="k-btn" href={href} onClick={() => setSent(true)}>Send it to me</a><Link className="k-btn" data-quiet="" href="/cv">CV</Link><a className="k-btn" data-quiet="" href={PROFILE.linkedin} target="_blank" rel="noreferrer">LinkedIn</a></div>

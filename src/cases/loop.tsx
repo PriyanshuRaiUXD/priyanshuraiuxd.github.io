@@ -126,7 +126,7 @@ export function Loop({ id, ask, time, load, parts = [] }: {
       <div ref={row} className="c-loop-row"><i ref={edge} className="c-loop-x" aria-hidden="true" />
         <svg ref={svg} className="c-loop-line" height="100" aria-hidden="true"><path className="c-loop-in" /><path ref={line} className="c-loop-s" /><path ref={turn} className="c-loop-t" /></svg>
         <button ref={btn} type="button" className="c-loop-b" aria-expanded={open} aria-controls={open ? `${name}-in` : undefined} onClick={press} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerEnter={(e) => { if (e.pointerType === 'mouse' && !open && !hand.current && !calmMotion()) swing(undefined, 150); }}>
-          <i ref={knot} aria-hidden="true" /><span className="k-h">{ask}</span><small>{open ? 'Close' : time}</small>
+          <i ref={knot} aria-hidden="true" /><span className="k-h">{ask}</span><small>{open ? 'Close' : `Open (${time})`}</small>
         </button>
       </div>
       {open && Deep && <div ref={deep} id={`${name}-in`} className="c-loop-deep" data-loop={name} role="region" aria-label={typeof ask === 'string' ? ask : undefined}>

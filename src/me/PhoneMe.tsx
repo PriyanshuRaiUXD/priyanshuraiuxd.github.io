@@ -17,7 +17,7 @@ interface X { L?: Pt[]; crown?: Pt; ridge?: Pt[]; tips?: Pt[] }
 /** which point of the plate stands in the middle of the window, how large, and how high its picture is */
 const VIEW: Record<Town, { c: Pt; z: number; h: number }> = { pune: { c: [500, 440], z: 0.53, h: 300 }, siegen: { c: [470, 408], z: 0.5, h: 330 }, munich: { c: [742, 424], z: 0.5, h: 290 } };
 const got: Partial<Record<Town, { q: ReturnType<typeof pieces>; x: X }>> = {};
-const TOWNS: [Town, string, string][] = [['pune', 'Pune', 'I studied computer science. While I was still a student I began to work as a freelance UX designer.'], ['siegen', 'Siegen, 2023', 'A master’s in Human‑Computer Interaction.'], ['munich', 'Munich, 2024', 'Six months as a UX intern at ZEISS. Six prototypes, and interviews with doctors after each.']];
+const TOWNS: [Town, string, string][] = [['pune', 'Pune', 'I studied computer science. While I was still a student I began to work as a freelance UX designer.'], ['siegen', 'Siegen, 2023', 'A master’s in Human‑Computer Interaction.'], ['munich', 'Munich, 2024', 'Six months as a UX intern at ZEISS. Six versions, and interviews with doctors after each one.']];
 const INK = rgb('#17181b');
 
 export function Me() {
@@ -45,7 +45,7 @@ export function Me() {
   return (
     <div className="p-me">
       <p className="p-soft p-next">{THESIS}</p>
-      <h2 className="k-h p-h">So who is asking?</h2>
+      <h2 className="k-h p-h">Who I am</h2>
       <p className="p-lead">In 2023 I was the user myself.</p>
       <p className="p-p">I had just moved from Pune to Siegen and had to find my way through German paperwork myself. When something stops you and doesn’t say why, you remember it.</p>
       <ol className="p-towns">{TOWNS.map(([n, a, b], i) => <li key={n} data-side={i === 1 ? 'r' : 'l'}><div ref={(e) => { pics.current[n] = e; }} aria-hidden="true" style={{ height: `calc(${VIEW[n].h} * var(--u))` }} /><p><b>{a}</b><span>{b}</span></p></li>)}</ol>

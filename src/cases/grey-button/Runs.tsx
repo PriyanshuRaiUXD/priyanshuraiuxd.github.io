@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { Link, navigate } from '../../lib/router';
 import { calmMotion } from '../../ui/kit';
+import { Chapter, part } from '../kit';
 import { openOrder } from './app/api';
 import Program from './app/Program';
 
@@ -46,11 +47,11 @@ function goBack() {
 export function Runs() {
   const from = useSyncExternalStore(listen, () => cameFrom);
   return (
-    <section id="runs" data-part="The program" className="g-runs">
+    <section id="runs" data-part={part(5)} className="g-runs">
       <div className="g-runs-w">
-        <h2 className="k-h c-h">So the button says it.</h2>
-        <p>The same order, the same grey button. Press it.</p>
-        <p className="c-small">It stays grey, because blue would promise that the bill goes out now. The price: nobody expects grey to answer. So it says “2 open”.</p>
+        <Chapter n={5} />
+        <h2 className="k-h c-h">Now the button says why. Press it.</h2>
+        <p className="c-small">It stays grey, because the bill can’t go out yet. “2 open” means: two things are missing.</p>
       </div>
       <div id={APP} className="g-app">
         <div className="g-app-s">

@@ -105,13 +105,13 @@ export default function EntStrip() {
       <svg className="p-ground z-ph-head" viewBox="0 -80 390 100" preserveAspectRatio="none" aria-hidden="true"><path d={HEAD} fill={DARK} /></svg>
       <div className="z-ph-ear" role="img" aria-label="A right ear in section, turned so that the ear canal runs down the page. Sound falls in, moves the eardrum and the three small bones, and a wave runs through the cochlea." />
       <Say x={24} y={Y(585)} ground={DARK}><b>eardrum</b></Say><Say x={24} y={Y(745)} ground={DARK}><b>cochlea</b><span>sorts the sounds</span></Say>
-      <div className="z-ph-q"><Who line="UX internship, 2024" /><h2 className="k-h p-h">Which of 320 pictures is this?</h2><p className="p-p">{plain(useWorld())}</p></div>
+      <div className="z-ph-q"><Who line="UX internship, 2024" /><h2 className="k-h p-h">{useWorld().question}</h2><p className="p-p">{plain(useWorld())}</p></div>
       <div className="z-ph-t">
         <div className="z-ph-w" aria-live="polite"><h3 className="k-h p-h">{!done ? 'One ear has a problem. Which one?' : pick === ILL ? 'Yes, the left one.' : 'It was the left one.'}</h3>
-          <p className="p-p">{pick === null ? <>In a photo they look the same. Tap one.<br />Both ears are simulated.</> : !done ? <span aria-hidden="true">Playing 320 sounds into both ears.<br /><b ref={num} className="k-num">1</b></span> : 'There is fluid behind it. A photo can look normal, so the doctor has to see the eardrum move.'}</p></div>
+          <p className="p-p">{pick === null ? <>In a photo they look the same. Tap one.<br />Both ears are made up.</> : !done ? <span aria-hidden="true">Playing 320 sounds into both ears.<br /><b ref={num} className="k-num">1</b></span> : 'There is fluid behind it. A photo can look normal, so the doctor has to see the eardrum move.'}</p></div>
         {SIDE.map((n, i) => <div key={n} className="z-ph-b"><button ref={bands[i]} type="button" onClick={() => test(i)} aria-label={done ? `Play the sounds again. ${n}: ${i ? 'hardly moves' : 'swings'}` : n}><b>{n}</b>{done && <span>{i ? 'hardly moves' : 'swings'}</span>}</button>{i === 1 && <Unfold quiet={!done} />}</div>)}
       </div>
-      <Own className="z-ph-own">Movement strongly enlarged.</Own>
+      <Own className="z-ph-own">Movement drawn much larger.</Own>
     </div>
   );
 }

@@ -10,9 +10,9 @@
 
 /* ── the screen ── as large as the room allows, never larger than it was drawn. 44 px above it belong to the words that point at the button */
 .gt-view { container-type: size; display: grid; place-items: center; width: 100%; min-height: 0; padding-top: 44px; }
-.gt-card { position: relative; width: min(100cqw, 100cqh * var(--pw) / var(--ph), var(--pw) * 1px); aspect-ratio: var(--pw) / var(--ph); }
+.gt-card { position: relative; width: min(100cqw, 100cqh * var(--pw) / var(--ph), var(--most) * 1px); aspect-ratio: var(--pw) / var(--ph); }
 .gt-glass { position: absolute; inset: 0; overflow: clip; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px #dde1e7, 0 18px 40px -28px rgb(23 27 33 / 0.35); }
-.gt-glass > img { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
+.gt-glass > img { position: absolute; user-select: none; -webkit-user-drag: none; }
 .gt-new { animation: gt-new 200ms ease both; } @keyframes gt-new { from { opacity: 0; } }
 /* what can be pressed in the picture: a real button without a face of its own, the picture is its face. It gives under the finger */
 .board .gt-spot { position: absolute; z-index: 2; border-radius: 8px; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background-color 110ms ease-out; }
@@ -65,7 +65,7 @@
 .gt-flat { display: grid; justify-items: center; gap: 30px; height: auto; padding: calc(var(--gap) / 2) var(--pad); scroll-margin-top: 64px; }
 .gt-list { display: grid; gap: 54px; width: min(100%, 1120px); } .gt-list > li { display: grid; gap: 10px; }
 .gt-list h3 { display: flex; align-items: baseline; gap: 12px; font-size: 20px; line-height: 1.3; } .gt-list h3 b { font-weight: 660; } .gt-list h3 span { font-size: 16px; color: var(--soft); }
-.gt-flat .gt-card { width: min(100%, var(--pw) * 1px); justify-self: center; margin-bottom: 8px; } .gt-flat .gt-honest { margin-top: 0; }
+.gt-flat .gt-card { width: min(100%, var(--most) * 1px); justify-self: center; margin-bottom: 8px; } .gt-flat .gt-honest { margin-top: 0; }
 
 /* ── ON THE PHONE, and in any window too narrow for the desk screen ([data-slim], Tries.tsx) ── the line and the answer
    stand above the screen, the screen is the one of the phone and fills what is left. Five names have no room there:
@@ -74,7 +74,7 @@
 [data-slim] .gt-stage { grid-template-rows: auto auto minmax(0, 1fr); justify-items: stretch; }
 .board [data-slim] .gt-stage > h2, .board .gt-flat[data-slim] > h2 { font-size: 31px; line-height: 1.1; letter-spacing: -0.02em; text-align: left; }
 [data-slim] .gt-rail { grid-row: 2; width: auto; margin-top: 16px; }
-[data-slim] .gt-view { grid-row: 3; align-items: start; padding-top: 12px; }
+[data-slim] .gt-view { grid-row: 3; align-items: start; justify-self: center; width: calc(100% + 28px); margin-inline: -14px; padding-top: 12px; }
 [data-slim] .gt-glass { border-radius: 12px; }
 [data-slim] .gt-here { display: flex; align-items: baseline; gap: 10px; font-size: 19px; line-height: 26px; } .gt-here b { font-weight: 660; letter-spacing: -0.008em; } .gt-here span, .gt-here i { font-size: 16px; font-style: normal; color: var(--soft); } .gt-here i { margin-left: auto; font-variant-numeric: tabular-nums; }
 [data-slim] .gt-names { z-index: 2; height: 0; }

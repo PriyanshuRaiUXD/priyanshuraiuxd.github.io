@@ -3,6 +3,7 @@ import { Lockup } from '../../board/core/parts';
 import { worldOf } from '../../board/core/worlds';
 import { usePhone } from '../../phone/when';
 import { calmMotion, useSticky } from '../../ui/kit';
+import { Chapter, part } from '../kit';
 import { Desks, type Cam } from './Desks';
 import { DESKS_TALL, DESKS_WIDE, type DesksGeo } from './geo.desks';
 import { Screen, STUCK, TABS, type Tab } from './Screen';
@@ -26,17 +27,17 @@ import './stuck.css';
    Words that are not said yet are only clear as glass, never hidden: a screen reader gets all of them, in order. */
 
 const W0 = worldOf('grey-button')!;
-const SEND = 'The door is fixed. Send the bill.', OWES = 'You work in the office. The customer owes 1,840 euros.';
-const WHY = 'Why is this button grey?', LOOK = 'Look around. Everything here opens.';
+const SEND = 'You want to send this bill.', OWES = 'You work in an office. The job is done, and the customer owes 1,840 euros.';
+const WHY = 'The button is grey. Nobody says why.', LOOK = 'Look around. Everything here opens.';
 const NOW = 'What would you do now?';
 const DO: readonly (readonly [string, string])[] = [['Press it again', 'Still grey.'], ['Call IT', 'They ask for the error message. There is none.'], ['Ask a colleague', 'Which one? The screen doesn\u2019t tell.'], ['Leave it for tomorrow', 'Then 1,840 euros wait until tomorrow.']];
-const LAY = 'The reason lay on two other desks.', KNEW = 'The program knew both and said neither.';
+const LAY = 'Two other people have to finish first.', KNEW = 'The program knew both and said nothing.';
 /** the three places, in the order of the golden line */
-const PLACES: readonly (readonly [string, string])[] = [['The office', 'Your screen. The button is grey.'], ['The technician\u2019s van', 'Work report 5002, not signed off.'], ['Purchasing', 'Request 3107, still open on the pile.']];
+const PLACES: readonly (readonly [string, string])[] = [['You, in the office', 'Your button is grey.'], ['The technician, in the van', 'The work report is not signed.'], ['Purchasing', 'The order for a part is still open.']];
 const ALT = 'An engraving of three places. An office desk with a screen and an empty chair. A technician\u2019s van, with a box and a clipboard behind it: work report 5002, the field for the signature is empty. A table in purchasing with letter trays and a purchase request, number 3107, stamped OPEN. A golden line runs from the button on the screen to both papers.';
 /** on a desk the words of a place stand in one line: the longest is about this wide (px) */
 const LONGEST = 296;
-const counted = (n: number) => `${n} ${n === 1 ? 'place' : 'places'} opened. The button is still grey.`;
+const counted = (n: number) => `You opened ${n} ${n === 1 ? 'place' : 'places'}. The button is still grey.`;
 
 /* ── the stage in numbers: how far the page has been scrolled, in hundredths of a window ── */
 /** the stage is this long */
@@ -95,16 +96,12 @@ export function Stuck() {
   return (
     <>
       {flat ? <Flat key="flat" /> : <Stage key={`${phone} ${calm}`} phone={phone} calm={calm} />}
-      <section className="s-size" data-part="How often">
-        <p><b>90 public cases</b> of a blocked button: in <b>44</b>, somebody else had to act.</p>
-        <p className="c-small">Buttons, fields and menu entries from forums and help pages of 12 programs, December 2026. 43 come from one forum, so the direction counts, not the exact number.</p>
-      </section>
     </>
   );
 }
 
 /** who and what kind of project: on a desk the logo with two lines, on the phone one line (logo and name stand in the row above) */
-const Who = () => <><Lockup w={W0} line={W0.field} /><p className="s-own">{W0.field}</p></>;
+const Who = () => <><Lockup w={{ name: W0.question, Logo: W0.Logo }} line={W0.field} /><p className="s-own">{W0.question}</p></>;
 /** the four things to tap. `on` = the sentences that are said, `now` = the one that was said last */
 function Options({ on, now, onPick, inert, onFocus }: { on: readonly boolean[]; now: number | null; onPick: (i: number) => void; inert?: boolean; onFocus?: () => void }) {
   return (
@@ -213,11 +210,12 @@ function Stage({ phone, calm }: { phone: boolean; calm: boolean }) {
   const grow = { office: smooth(0.02, 0.4, e0), glass: smooth(0.2, 0.46, e0), car: smooth(0.34, 0.64, e0), van: smooth(0.4, 0.7, e0), table: smooth(0.56, 0.82, e0), desk: smooth(0.62, 0.88, e0) };
   const gold = e0 < 0.74 ? line(0.42, 0.7, e0) : 1 + line(0.76, 0.92, e0), rings: [number, number] = [smooth(0.7, 0.78, e0), smooth(0.92, 0.99, e0)];
   const shown = [smooth(0.62, 0.76, e0), smooth(0.76, 0.86, e0), smooth(0.93, 1, e0)], away = e0 > 0.02;
-  /* the question comes back when the picture starts to move, and stays: the headline below it is its answer */
+  /* the name of the chapter comes when the picture starts to move, and stays above the headline */
   const again = smooth(0.03, 0.14, e0), answer = smooth(0.44, 0.58, e0);
 
   return (
-    <header ref={sec} id="top" data-part="The grey button" className="s-open" data-phone={phone ? '' : undefined} data-calm={calm ? '' : undefined} style={{ '--len': LEN } as CSSProperties}>
+    <header ref={sec} id="top" data-part={part(1)} className="s-open" data-phone={phone ? '' : undefined} data-calm={calm ? '' : undefined} style={{ '--len': LEN } as CSSProperties}>
+      <i id="why" data-part={part(2)} className="s-mark" style={{ top: `${AT.far + 47}svh` }} />
       <div ref={stage} className="s-stage" style={{ '--s-low': `${low}px` } as CSSProperties}>
         <div className="s-words" data-off={think || away ? '' : undefined}>
           <Who />
@@ -243,8 +241,7 @@ function Stage({ phone, calm }: { phone: boolean; calm: boolean }) {
         <div className="s-far" style={{ visibility: e0 > 0 ? 'visible' : 'hidden' }}>
           {ready && <Desks geo={geo} cam={cam} grow={grow} gold={gold} rings={rings} alt={ALT} />}
           <div ref={farW} className="s-far-w" style={{ transform: `translateY(${lift.toFixed(1)}px)` }}>
-            {/* it has been asked and read before: here it only shows what the headline answers */}
-            <p className="s-again" aria-hidden="true" style={{ opacity: again }}>{WHY}</p>
+            <div style={{ opacity: again }}><Chapter n={2} /></div>
             <h2 className="k-h" style={{ opacity: answer, transform: `translateY(${((1 - answer) * 10).toFixed(1)}px)` }}>{LAY}</h2>
             {/* the phone has no paper left below the drawing: there the sentence stands with the headline */}
             {phone && <p className="s-sub" style={{ opacity: smooth(0.93, 1, e0) }}><b>{KNEW}</b></p>}
@@ -265,7 +262,7 @@ function Flat() {
   useLayoutEffect(() => { const el = pic.current!, f = () => setW(el.clientWidth); f(); const ro = new ResizeObserver(f); ro.observe(el); return () => ro.disconnect(); }, []);
   const z = w / geo.w, cam: Cam = { z, x: 0, y: 0 };
   return (
-    <header id="top" data-part="The grey button" className="s-open s-flat">
+    <header id="top" data-part={part(1)} className="s-open s-flat">
       <div className="s-words"><Who /><h1 tabIndex={-1} className="k-h">{SEND}</h1><p className="s-sub">{OWES}</p></div>
       <div className="s-screen"><Screen phone={false} tab={tab} onTab={setTab} onPlace={(k) => setPlaces((p) => (p.includes(k) ? p : [...p, k]))} onPress={() => {}} ghost={ghost} /></div>
       <section>
@@ -277,7 +274,7 @@ function Flat() {
         <Options on={DO.map((_, i) => tapped.includes(i))} now={tapped.length ? tapped[tapped.length - 1]! : null} onPick={(i) => { setTapped((t) => [...t.filter((k) => k !== i), i]); if (i === 0) setGhost((n) => n + 1); }} />
       </section>
       <section>
-        <p className="s-again" aria-hidden="true">{WHY}</p>
+        <Chapter n={2} />
         <h2 className="k-h">{LAY}</h2>
         <div ref={pic} className="s-desks" style={{ aspectRatio: `${geo.w} / ${geo.h}` }}>
           {w > 0 && <Desks geo={geo} cam={cam} alt={ALT} />}

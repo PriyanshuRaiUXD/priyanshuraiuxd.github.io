@@ -26,24 +26,24 @@ export function usePresses(live: boolean, /** everything has been seen: the stag
 export type Presses = ReturnType<typeof usePresses>;
 
 export const SAY = {
-  six: ['This is my sixth prototype.', 'Doctors were asked each time.'], fluid: ['There is fluid behind this eardrum.', 'It hardly moves at any sound'], drops: ', so the line drops', left: 'Press the left ear.',
+  six: ['A doctor needs four things at once.', 'My screen shows them together.'], fluid: ['This ear has a problem: fluid behind the eardrum.', 'It hardly moves, so its line is low.'], /* the phone has two short lines */ low: ['There is fluid behind this eardrum.', 'It hardly moves.'], left: 'Press the left ear.',
 } as const;
 /** what the visitor is told right now. The ear with fluid hardly moves, whatever sound one turns to: that has to be said, or the picture looks broken */
-const words = (p: Presses, phone?: boolean) => (p.side === 'L' ? [SAY.fluid[0], `${SAY.fluid[1]}${phone ? '' : SAY.drops}.`] : SAY.six);
+const words = (p: Presses, phone?: boolean) => (p.side === 'L' ? (phone ? SAY.low : SAY.fluid) : SAY.six);
 export const told = (p: Presses) => words(p).join(' ');
 /** the one sentence above the screen: what version 6 begins with, or what the other ear shows. On the phone always in the same row */
 export const Line = ({ p, phone }: { p: Presses; phone?: boolean }) => <h2 key={p.side} className="k-h" data-long={p.side === 'L' ? '' : undefined}>{words(p, phone).map((s) => <span key={s}>{s} </span>)}</h2>;
-/** The sentence stands in one line above the screen and is never cut by the header: as wide as the screen, or, above a narrow screen, as wide as the window lets it. Only when that is too small to read does it take two lines. `long` = its width in letters' sizes (measured: 31.5 and 21.8) */
-const above = (g: Geo, long: boolean): CSSProperties => { const own = g.sheet.W * g.z, room = Math.max(own, g.W - g.ax - 24), em = long ? 31.8 : 22.1, one = own / em >= 20 ? own / em : room / em >= 20 ? Math.min(25, room / em) : 22; return { width: 'max-content', maxWidth: room, '--fit': `${one.toFixed(2)}px` } as CSSProperties; };
+/** The sentence stands in one line above the screen and is never cut by the header: as wide as the screen, or, above a narrow screen, as wide as the window lets it. Only when that is too small to read does it take two lines. `long` = its width in letters' sizes (measured: 31.7 and 25.7) */
+const above = (g: Geo, long: boolean): CSSProperties => { const own = g.sheet.W * g.z, room = Math.max(own, g.W - g.ax - 24), em = long ? 32 : 26, one = own / em >= 20 ? own / em : room / em >= 20 ? Math.min(25, room / em) : 22; return { width: 'max-content', maxWidth: room, '--fit': `${one.toFixed(2)}px` } as CSSProperties; };
 export const Row = forwardRef<HTMLDivElement, { p: Presses }>(function Row({ p }, ref) { return <div ref={ref} className="z-row"><Line p={p} phone /></div>; });
 
 /* ── the number of the picture ─────────────────────────────────────────── */
-/** three figures as in a counter: nobody knows them until picture and sound are connected */
-export const figures = (t: number | null) => (t === null ? '???' : String(t).padStart(3, '0'));
+/** three figures as in a counter: nobody knows them until picture and sound are connected. An empty place stays empty: 97, not 097 */
+export const figures = (t: number | null) => (t === null ? '???' : String(t).padStart(3, '\u2007'));
 export const write = (el: HTMLElement | null, s: string) => { if (el && el.dataset.s !== s) { el.dataset.s = s; [...el.querySelectorAll('b')].forEach((b, i) => { b.textContent = s[i]!; }); } };
 export const Count = forwardRef<HTMLButtonElement, { t: number | null; tied: boolean; style?: CSSProperties; className?: string; onPress?: () => void }>(function Count({ t, tied, style, className = '', onPress }, ref) {
   const [s] = useState(() => figures(t));
-  return <button ref={ref} type="button" tabIndex={-1} disabled={!onPress} aria-label={tied ? 'Number of the picture' : 'Number of the picture: nobody knows it yet'} className={`z-count ${className}`} data-tied={tied ? '' : undefined} data-s={s} style={{ width: COUNT.w, height: COUNT.h, ...style }} onClick={onPress}>{[0, 1, 2].map((i) => <b key={i}>{s[i]}</b>)}</button>;
+  return <button ref={ref} type="button" tabIndex={-1} disabled={!onPress} aria-label={tied ? 'Number of the picture' : 'Number of the picture: nobody knows it yet'} className={`z-count ${className}`} data-tied={tied ? '' : undefined} data-s={s} style={{ width: COUNT.w, height: COUNT.h, ...style }} onClick={onPress}><small aria-hidden="true">picture</small>{[0, 1, 2].map((i) => <b key={i}>{s[i]}</b>)}</button>;
 });
 
 const F = (v: number) => v.toFixed(1);

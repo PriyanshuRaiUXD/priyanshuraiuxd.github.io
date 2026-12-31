@@ -31,8 +31,8 @@ export default function EntBoard() {
     <>
       <Lockup w={w} line="UX internship, Munich, 2024" className="z-lock-b" {...at(88, 88)} />
       <div className="z-top" {...at(320, 118, 800)}>
-        <h2 className="k-h b-q">{!done ? 'One ear has a problem. Which one?' : pick === ILL ? 'Yes, the left one.' : 'It was the left one.'}</h2>
-        <p className="b-p">{pick === null ? 'In a photo they look the same.' : !done ? <>Playing 320 sounds into both ears. <b ref={num} className="k-num">1</b></> : 'There is fluid behind it. A photo can look normal, so the doctor has to see the eardrum move.'}</p>
+        <h2 className="k-h b-q">{pick === null ? w.question : !done ? 'One ear has a problem. Which one?' : pick === ILL ? 'Yes, the left one.' : 'It was the left one.'}</h2>
+        <p className="b-p">{pick === null ? 'Try it: one of these ears has a problem. Which one? In a photo they look the same.' : !done ? <>Playing 320 sounds into both ears. <b ref={num} className="k-num">1</b></> : 'There is fluid behind it. A photo can look normal, so the doctor has to see the eardrum move.'}</p>
       </div>
       {SIDE.map((s, i) => (
         <div key={s} className="z-ear" {...at(i ? 742 : 298, 208, 400)}>
@@ -42,7 +42,7 @@ export default function EntBoard() {
       ))}
       {SIDE.map((s, i) => <p key={s} className="z-cap" data-on={pick !== null ? '' : undefined} {...at(i ? 756 : 312, 682, 372)}><small>low</small><span>{done ? (i === ILL ? 'Left ear: hardly moves' : 'Right ear: swings') : s}</span><small>high</small></p>)}
       <Into slug="zeiss" {...at(88, 700)} />
-      <Own className="z-own-b" {...at(952, 702, 400)}>Movement strongly enlarged.</Own>
+      <Own className="z-own-b" {...at(952, 702, 400)}>Movement drawn much larger.</Own>
     </>
   );
 }

@@ -28,7 +28,7 @@ const CHAIR = (
 );
 const LIST: [string, string, ReactNode][] = [
   ['German.', 'I’m at A1 and working towards B1. For now I work in English.', STAIRS],
-  ['If the ENT viewer made reading faster.', 'The time to a correct reading was not measured. The project page says how I would do it.', WATCH],
+  ['If the ear viewer made reading faster.', 'The time to a correct reading was not measured. The project page says how I would do it.', WATCH],
   ['If the grey button helps.', 'It runs, but nobody who writes bills has sat down and used it yet. So it may be wrong.', CHAIR],
 ];
 export function Open() {

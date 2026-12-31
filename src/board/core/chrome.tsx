@@ -53,7 +53,7 @@ export function Map({ here, onClose, onStop }: { here: string | null; onClose: (
   }, [onClose]);
   return (
     <div ref={ref} className="b-map" role="dialog" aria-modal="true" aria-label="All projects" data-scroll="">
-      <header><h2 className="k-h">Behind every project is one question.</h2><button type="button" className="k-btn" onClick={onClose}>Close</button></header>
+      <header><h2 className="k-h">All projects</h2><button type="button" className="k-btn" onClick={onClose}>Close</button></header>
       <div className="b-map-g">
         {GROUPS.map((g) => { const list = g.list(); return list.length > 0 && (
           <section key={g.kind} aria-label={g.words} style={{ '--c': Math.ceil(list.length / 2) } as CSSProperties}>
@@ -68,7 +68,7 @@ export function Map({ here, onClose, onStop }: { here: string | null; onClose: (
         ); })}
       </div>
       <p className="b-map-t">{THESIS}</p>
-      <footer><button type="button" className="k-link" onClick={() => onStop('hello')}>Start</button><button type="button" className="k-link" onClick={() => onStop('me')}>About me</button><Link className="k-link" href="/cv">CV</Link><button type="button" className="k-link" onClick={() => onStop('note')}>Your question</button><Motion /></footer>
+      <footer><button type="button" className="k-link" onClick={() => onStop('hello')}>Start</button><button type="button" className="k-link" onClick={() => onStop('me')}>About me</button><Link className="k-link" href="/cv">CV</Link><button type="button" className="k-link" onClick={() => onStop('note')}>Write to me</button><Motion /></footer>
     </div>
   );
 }

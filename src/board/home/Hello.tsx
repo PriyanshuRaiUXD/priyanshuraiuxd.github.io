@@ -3,7 +3,7 @@ import { at, Lockup, useBoard, useOpen } from '../core/parts';
 import { THESIS } from '../../data/profile';
 import { plain, WORLDS } from '../core/worlds';
 
-/* The first screen answers within five seconds: who, what, which questions. The
+/* The first screen answers within five seconds: who, what, which projects. The
    golden line runs in once and every project is drawn as it passes. Two
    projects share the whole width: each large drawing stands on the line, and
    right beside it, on the same line, its question and what the thing is. In a
@@ -22,8 +22,8 @@ export function Hello() {
   return (
     <>
       <h1 className="k-h b-hello-h" {...at(LEFT, 84, 1264)}>Priyanshu Rai, UX designer</h1>
-      <p className="b-hello-s" {...at(LEFT, 154, 1264)}>I find the question people get stuck on, and design the screen that answers it.</p>
-      <p className="b-p b-hello-p" {...at(LEFT, 198, 1264)}>Looking for a UX role in Germany: up to 20 hours a week now, full-time from June 2027.</p>
+      <p className="b-hello-s" {...at(LEFT, 154, 1264)}>I make difficult software easy to use.</p>
+      <p className="b-p b-hello-p" {...at(LEFT, 198, 1264)}>I spent six months at ZEISS on a screen for ear doctors. Now I finish my master’s in Siegen.<br />I’m looking for a UX role in Germany: up to 20 hours a week now, full-time from June 2027.</p>
       {WORLDS.map((w, i) => (
         <button type="button" key={w.id} className="b-door" {...at(LEFT + i * step, FLOOR + 3 - BIG, step - GAP, BIG, undefined, { '--big': `min(${BIG}px, 638px - 16.5 * var(--type, 13px))` } as CSSProperties)} onClick={(v) => open(w.slug, v.currentTarget.querySelector('canvas'))}>
           <i className="b-door-p"><Late ms={go ? 300 + (i / WORLDS.length) * LINE_MS : -1}>{(on) => <w.Mini done={on} />}</Late></i>

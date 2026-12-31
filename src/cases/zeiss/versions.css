@@ -20,3 +20,5 @@
 /* a small phone: one line for the name of the version, and the drawing keeps its height */ @media (max-width: 374px) { .board[data-phone] .z-vers .c-h { font-size: 26px; } [data-phone] .z-vers-w { margin-bottom: 5px; } [data-phone] .z-vers-w p { font-size: 16px; margin-top: 3px; } .z-vers-own { line-height: 1.2; } .z-vers-own span { display: block; } }
 [data-phone] .v-ask { gap: 8px; } .board[data-phone] .v-ask .k-btn { min-height: 50px; font-size: 17px; }
 @media print { .z-vers { height: auto !important; } .z-vers-s { position: relative; height: auto; } }
+/* the chapter stands at the left edge, beside the numbers of the versions */
+.z-vers-s > .z-vers-n { position: absolute; left: var(--pad); top: 136px; margin: 0; } @media (min-width: 820px) and (max-height: 720px) { .z-vers-s > .z-vers-n { top: 116px; } } @media (max-width: 1099px) { .z-vers-s > .z-vers-n { display: none; } }

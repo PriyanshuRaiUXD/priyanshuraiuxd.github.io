@@ -17,7 +17,7 @@ function Plate({ of, tone = 0.55, children }: { of: number; tone?: number; child
 const at = (h: Box): [number, number, number] => [h[0], h[1], h[2]];
 
 export const HEIGHTS: Height[] = [
-  { far: '30 cm', line: <>Four views on one screen. The price: the small ones only remind you.<Own /></>, draw: <Plate of={0}><text x="60" y="41">ENT viewer</text><text x="93" y="595" fontSize="20">sound 142</text></Plate> },
+  { far: '30 cm', line: <>Four things on one screen. The small ones are only reminders.<Own /></>, draw: <Plate of={0}><text x="60" y="41">Ear viewer</text><text x="93" y="595" fontSize="20">sound 142</text></Plate> },
   { hole: at(HOLE2), far: '3 m', line: 'The patient is still in the room. Whoever reads can ask.', draw: <Plate of={1}><text x="629" y="427" textAnchor="middle">1.01</text><text x="655" y="646">3 m</text></Plate> },
   { hole: at(HOLE3), far: '30 m', line: 'Later it may be read in another room. So the screen says which ear, which sound.', draw: <Plate of={2}><text x="128" y="231">1.01</text><text x="1006" y="231">1.08</text><text x="370" y="632">10 m</text></Plate> },
 ];

@@ -11,10 +11,10 @@ import { drawScan, HAMMER, skin } from './scan';
 export type Side = 'R' | 'L';
 export type View = 'scan' | 'move' | 'hear' | 'photo';
 export const VIEWS: View[] = ['scan', 'move', 'hear', 'photo'];
-export const TITLE: Record<View, [string, string]> = { scan: ['OCT section', 'a cut through the ear, made with light'], move: ['Mobility', 'how far the centre of the eardrum moves at each sound'], hear: ['Audiogram', 'how quiet a sound can be and still be heard'], photo: ['Otoscopy', 'the eardrum from outside'] };
-/** the same in a few words, for the short way: every view has its plain name beside the one of the trade. A pane of the phone is as wide as two of them */
-export const SHORT: Record<View, string> = { scan: 'the eardrum from the side', move: 'how far it moves', hear: 'what the ear hears', photo: 'a photo of the eardrum' };
-export const TINY: Record<View, string> = { scan: 'from the side', move: 'how it moves', hear: 'what it hears', photo: 'a photo' };
+/** every view has its plain name first, and the word of the trade small behind it */
+export const TITLE: Record<View, [string, string]> = { scan: ['The eardrum from the side', 'OCT scan'], move: ['How far it moves', 'mobility'], hear: ['What the ear hears', 'audiogram'], photo: ['A photo of the eardrum', 'otoscopy'] };
+/** the plain name in one word: for the tabs, and for a pane that is as narrow as a third of the phone */
+export const SHORT: Record<View, string> = { scan: 'From the side', move: 'Movement', hear: 'Hearing', photo: 'Photo' };
 export const LEFT: Ear = { off: -1.8, hill: [0.29, 0.1, 4.2], dip: [0.72, 0.06, 4], fluid: 0 };
 export const LEFT_STUCK: Ear = { ...LEFT, fluid: 25 };
 export const earOf = (side: Side, fluid: boolean): Ear => (side === 'R' ? (fluid ? STUCK : HEALTHY) : fluid ? LEFT_STUCK : LEFT);
@@ -68,7 +68,7 @@ export const ScanPane = memo(function ScanPane({ tone, side, fluid, big, on, gol
   return (
     <div ref={box} className="v-fill"><canvas ref={cv} role="img" aria-label={`OCT section through the ${side === 'R' ? 'right' : 'left'} ear, ${fluid ? 'fluid' : 'air'} behind the eardrum`} />
       {big && w > 420 && !plain && <ol className="v-tags">{([['ear canal', 0.30, 0.28], ['eardrum', 0.63, skin(0.63) - 0.105], ['hammer', HAMMER + 0.085, skin(HAMMER) + 0.10], [fluid ? 'middle ear, full of fluid (effusion)' : 'middle ear, full of air', 0.64, 0.80]] as const).map(([t, x, y]) => <li key={t} style={{ left: `${X(x) * 100}%`, top: `${y * 100}%` }}>{t}</li>)}</ol>}
-      {big && (w > 420 || plain) && <small className="v-note">movement strongly enlarged</small>}
+      {big && (w > 420 || plain) && <small className="v-note">movement drawn much larger</small>}
     </div>
   );
 });
@@ -83,7 +83,7 @@ export const PhotoPane = memo(function PhotoPane({ tone, side, fluid, big, on, m
   return (
     <div className="v-fill v-photo"><div className="v-disc"><Drum ref={d} mirror={side === 'L'} ms={0} unit={0.345} q={big ? 1.2 : 0.7} alt={`Eardrum of the ${side === 'R' ? 'right' : 'left'} ear from outside, drawn`} />
       {marks && <svg viewBox="-145 -145 290 290" aria-hidden="true"><g transform={`scale(${s} 1)`} fill="none" stroke={GOLD} strokeWidth="2.4" strokeLinecap="round">{marks === 'umbo' && <circle cx="5" cy="22" r="11" />}{marks === 'handle' && <path d="M2 24 L36 -52" strokeWidth="13" strokeOpacity="0.4" />}{marks === 'light' && <path d="M8 29 L22 82 M12 27 L56 62" />}{marks === 'rim' && <ellipse rx="101" ry="99" />}</g></svg>}</div>
-      {big && <small className="v-note">movement strongly enlarged</small>}{big && marks && <p className="v-means"><b>{MARKS.find((x) => x[0] === marks)![1]}</b> {MARKS.find((x) => x[0] === marks)![2]}</p>}</div>
+      {big && <small className="v-note">movement drawn much larger</small>}{big && marks && <p className="v-means"><b>{MARKS.find((x) => x[0] === marks)![1]}</b> {MARKS.find((x) => x[0] === marks)![2]}</p>}</div>
   );
 });
 
@@ -114,14 +114,14 @@ export const lineOf = (e: Ear, X: (f: number) => number, Y: (v: number) => numbe
 /** one ear as a line: solid as far as it was measured, dashed above */
 export const EarLine = ({ e, X, Y, hue, wide = 2 }: { e: Ear; X: (f: number) => number; Y: (v: number) => number; hue: string; wide?: number }) => <g className="v-ear" fill="none" stroke={hue} strokeWidth={wide} strokeLinejoin="round"><path d={lineOf(e, X, Y, 0, END)} pathLength={1} className="v-line" /><path d={lineOf(e, X, Y, END, 1)} strokeDasharray="4 4" /></g>;
 /** paper of the mobility chart: grid, axes with their words, and the grey of the normal ears, as lines */
-export const MoveGrid = memo(function MoveGrid({ w, h, plain }: { w: number; h: number; plain?: boolean }) {
+export const MoveGrid = memo(function MoveGrid({ w, h, plain, easy }: { w: number; h: number; plain?: boolean; /** words at the axis in place of nanometres */ easy?: boolean }) {
   const p = pads(w, h), W = w - p.l - p.r, H = h - p.t - p.b, X = (f: number) => p.l + f * W, Y = (v: number) => p.t + H - v * H, words = p.l > 20, two = W < 440;
   let grey = '', pale = '', mean = ''; const n = Math.max(8, Math.round(W / (words ? 4 : 3.4)));
   for (let i = 0; i <= n; i++) { const f = i / n, [a, b] = normal(f), d = `M${X(f).toFixed(1)} ${Y(level(a)).toFixed(1)}V${Y(level(b)).toFixed(1)}`; if (f > END) pale += d; else { grey += d; mean += `${i ? 'L' : 'M'}${X(f).toFixed(1)} ${Y(level(Math.sqrt(a * b))).toFixed(1)}`; } }
   return <g><path d={grey} className="v-band" /><path d={pale} className="v-band" data-pale="" />{words && <path d={mean} className="v-mean" />}
     {[0, 1, 2, 3].map((k) => <path key={k} d={`M${p.l} ${Y(k / 3)}H${p.l + W}`} className={k ? 'v-grid' : 'v-ax'} />)}{words && TICK.map((t) => <path key={t} d={`M${X(along(t))} ${p.t}V${p.t + H}`} className="v-grid" />)}
-    {words && <g className="v-lab">{plain ? <><text x={p.l} y={h - 8}>low sounds</text><text x={p.l + W} y={h - 8} textAnchor="end">high sounds</text></> : TICK.map((t) => <text key={t} x={X(along(t))} y={h - 8} textAnchor={t === 250 ? 'start' : t === 8000 ? 'end' : 'middle'}>{t === 250 ? (W < 340 ? '250' : '250 Hz') : t === 8000 ? '8 kHz' : name(t)}</text>)}{[1, 10, 100, 1000].map((v, k) => <text key={v} x={p.l - 9} y={Y(k / 3) + 4.5} textAnchor="end">{v}</text>)}
-      <text x={p.l} y={17}>{plain ? <>how far the eardrum moves, in {w < 362 ? 'nm' : 'nanometres'}{two && <tspan x={p.l} dy="18">Grey: 56 normal ears</tspan>}</> : two ? <>how far the eardrum moves, in nm<tspan x={p.l} dy="18">at 100 dB SPL. Grey: 56 normal ears</tspan></> : 'movement in nanometres, peak to peak, at 100 dB SPL'}</text></g>}</g>;
+    {words && <g className="v-lab">{plain ? <><text x={p.l} y={h - 8}>low sounds</text><text x={p.l + W} y={h - 8} textAnchor="end">high sounds</text></> : TICK.map((t) => <text key={t} x={X(along(t))} y={h - 8} textAnchor={t === 250 ? 'start' : t === 8000 ? 'end' : 'middle'}>{t === 250 ? (W < 340 ? '250' : '250 Hz') : t === 8000 ? '8 kHz' : name(t)}</text>)}{easy ? <><text x={p.l - 6} y={Y(1) + 11} textAnchor="end">a lot</text><text x={p.l - 6} y={Y(0) + 1} textAnchor="end">little</text></> : [1, 10, 100, 1000].map((v, k) => <text key={v} x={p.l - 9} y={Y(k / 3) + 4.5} textAnchor="end">{v}</text>)}
+      <text x={p.l} y={17}>{plain ? <>how far the eardrum moves{!easy && (w < 362 ? ', in nm' : ', in nanometres')}{two && <tspan x={p.l} dy="18">Grey: 56 normal ears</tspan>}</> : two ? <>how far the eardrum moves, in nm<tspan x={p.l} dy="18">at 100 dB SPL. Grey: 56 normal ears</tspan></> : 'movement in nanometres, peak to peak, at 100 dB SPL'}</text></g>}</g>;
 });
 /** what the grey means. Drawn last, so that the golden line passes behind the words. In a narrow chart it stands above, beside the axis, where no line crosses it */
 export const GreyWords = ({ w, h, plain }: { w: number; h: number; plain?: boolean }) => { const p = pads(w, h), H = h - p.t - p.b, x = p.l + 10, two = H > 160 && w > 380 && !plain; return p.l > 20 && w - p.l - p.r >= 440 ? <text className="v-lab" x={x} y={p.t + H - (two ? 29 : 11)}>Grey: 56 normal ears{!plain && ', mean and 1 SD'}{two && <tspan x={x} dy="18">two of three normal ears lie in the grey</tspan>}</text> : null; };

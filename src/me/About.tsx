@@ -21,9 +21,9 @@ function Write() {
   const href = `mailto:${PROFILE.email}?subject=${encodeURIComponent('A question for you')}&body=${encodeURIComponent(text + tickedText(ticks))}`, with_ = ticks.length ? `${ticks.length === 1 ? 'The question' : `The ${ticks.length} questions`} you ticked ${ticks.length === 1 ? 'goes' : 'go'} with it. ` : '';
   return (
     <section id="write" className="me-sec me-write">
-      <h2 className="k-h c-h">What do people at your company keep asking?</h2>
-      <label className="k-hide" htmlFor="me-q">Your question</label>
-      <textarea ref={area} id="me-q" rows={1} value={text} placeholder="Write it on the line" onChange={(e) => keep('question', e.target.value)} />
+      <h2 className="k-h c-h">Write to me.</h2>
+      <label className="k-hide" htmlFor="me-q">Your words</label>
+      <textarea ref={area} id="me-q" rows={1} value={text} placeholder="Ask me anything, or tell me about a job." onChange={(e) => keep('question', e.target.value)} />
       <div className="me-write-b"><a className="k-btn" data-size="l" href={href} onClick={() => setSent(true)}>Send it to Priyanshu</a><p className="me-soft" aria-live="polite">{sent ? 'No mail window? Write to the address below.' : `${with_}It opens your email, so I can write back.`}</p></div>
       <p className="me-links"><a className="k-link" href={`mailto:${PROFILE.email}`}>{PROFILE.email}</a><button type="button" className="k-link" onClick={() => { void navigator.clipboard?.writeText(PROFILE.email).then(() => setCopied(true)).catch(() => {}); }}>{copied ? 'Copied' : 'Copy'}</button><a className="k-link" href={PROFILE.linkedin} target="_blank" rel="noreferrer">LinkedIn</a><Link className="k-link" href="/cv">CV</Link></p>
     </section>
@@ -42,7 +42,7 @@ export default function About({ from }: { from: string | null }) {
         <dl className="me-facts">
           <div><dt>Looking for</dt><dd>{LOOKING.en}</dd></div>
           <div><dt>Now</dt><dd>Master’s in Human-Computer Interaction, Universität Siegen. Thesis until June 2027.</dd></div>
-          <div><dt>Before</dt><dd>UX design intern at ZEISS Medical Technology in Munich, 2024: an ear exam viewer and a livestream platform for microscopes. Computer science in Pune.</dd></div>
+          <div><dt>Before</dt><dd>UX design intern at ZEISS Medical Technology in Munich, 2024: a screen for ear doctors and a livestream platform for microscopes. Computer science in Pune.</dd></div>
           <div><dt>Languages</dt><dd>English C2, Hindi native, German A1 and learning.</dd></div>
         </dl>
       </header>

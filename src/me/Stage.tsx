@@ -131,7 +131,7 @@ export function Stage({ full, onFull, onArrive }: { /** the screen is no longer 
     [<>First I learned how software is built.</>, <>I studied computer science in <b>Pune</b>. While I was still a student I began to work as a freelance UX designer. Later I led a design team, and I worked in support for CRM software.</>],
     [<><span ref={km} className="k-num me-km" aria-hidden="true">0</span><span className="k-hide">6,735</span> kilometres later</>, <>In 2023 I flew to Germany. In October I began a master’s in <b>Human-Computer Interaction</b>, the study of how people and software get along.</>],
     [<>In Siegen I was the user myself.</>, <>I had just moved, and had to find my way through German paperwork myself. Look at a house in <b>Siegen</b> long enough, and even that is a form.</>],
-    [<>Then 320 pictures of one ear.</>, <><b>Munich</b>, 2024: six months as a UX intern at ZEISS. In my design one control moves the picture and the mark on the chart together. I built six prototypes, each followed by interviews with doctors. <Link className="k-link" href="/case/zeiss">See the ENT viewer</Link></>],
+    [<>Then 320 pictures of one ear.</>, <><b>Munich</b>, 2024: six months as a UX intern at ZEISS. In my design one slider moves the picture and the mark on the chart together. I built six versions, and doctors were interviewed after each one. <Link className="k-link" href="/case/zeiss">See the ear viewer</Link></>],
     [<>Then back to Siegen.</>, <>{THESIS}</>],
     [<>Today: an empty screen.</>, <>I want to work as a UX designer in Germany: up to 20 hours a week now, full-time from June 2027. This is what could stand on it.</>],
   ];
