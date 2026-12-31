@@ -1,0 +1,7 @@
+/* ═══ DRAWINGS ══════════════════════════════════════════════════════════════ */
+.ink { position: relative; } .ink > canvas { display: block; width: 100%; height: auto; }
+.ink > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; } .ink > svg path { fill: none; stroke: currentColor; stroke-width: 1px; vector-effect: non-scaling-stroke; opacity: 0; transition: opacity 360ms ease; } .ink > svg path[data-on] { opacity: 0.55; }
+.ink-l { position: absolute; inset: 0; } .ink-l li { position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); translate: 0 -0.68em; font-size: 16px; line-height: 1.3; opacity: 0; transition: opacity 420ms ease; white-space: nowrap; } .ink-l li[data-a='r'] { translate: -100% -0.68em; text-align: right; } .ink-l li[data-on] { opacity: 1; }
+.ink-l i { display: none; font-style: normal; } .ink-l b { display: block; font-weight: 600; } .ink-l span { display: block; color: var(--soft, var(--ink-2)); }
+/* too narrow for words around the drawing: numbers in it, the words below */
+@container ink (max-width: 760px) { .ink-l { position: static; display: grid; gap: 10px; margin-top: 18px !important; } .ink-l li, .ink-l li[data-a='r'] { position: static; translate: none; white-space: normal; text-align: left; display: grid; grid-template-columns: 26px 1fr; } .ink-l i { display: grid; place-items: center; position: absolute; left: calc(var(--px) * 100%); } }

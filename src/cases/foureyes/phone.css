@@ -1,0 +1,5 @@
+/* Four Eyes on the strip (phone) */
+.fe-ph { position: relative; padding: 72px 0 84px; } .fe-ph-q { padding: 0 60px 0 24px; } .fe-ph-q .p-h { margin-top: 20px; } .fe-ph-q .p-p { margin-top: 10px; }
+.fe-ph-eyes { height: calc(236 * var(--u)); margin-top: 26px; }
+.board .fe-ph-slip { position: relative; display: block; width: 100%; height: calc(492 * var(--u)); margin-top: 14px; } .fe-ph-slip span { position: absolute; left: calc(16 * var(--u)); top: calc(512 * var(--u)); font-size: 17px; font-weight: 560; text-decoration: underline; text-underline-offset: 0.26em; text-decoration-thickness: 1px; } .fe-ph-slip::after { content: ''; position: absolute; inset: 0 0 -56px; }
+.fe-ph-a { padding: 84px 60px 0 24px; min-height: 258px; } .fe-ph-a .p-p { margin-top: 10px; } .board .fe-ph > .p-unfold { margin: 14px 0 0 24px; } .board .fe-ph > .k-btn[data-quiet] { background: #dde7d9; } .fe-ph > .p-soft { padding: 22px 60px 0 24px; }

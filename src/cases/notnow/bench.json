@@ -1,0 +1,145 @@
+{
+ "made": "by research/tries/notnow-check.mjs --write from research/tries/notnow-bench.json, never by hand. [low end, middle, high end] of 90 in 100 runs",
+ "seeds": 200,
+ "middle": {
+  "0 today, the usual button": {
+   "people": [ 19.5, 20.9, 22.3 ],
+   "euros": [ 486.6, 824.8, 1185.1 ],
+   "asked": [ 0, 0, 0 ],
+   "lost": [ 0, 0, 0 ],
+   "nights": [ 0, 0, 0 ],
+   "stuck": [ 0, 0, 0 ],
+   "left": [ 100, 100, 100 ]
+  },
+  "1 every new name sleeps": {
+   "people": [ 13.9, 15.2, 16.3 ],
+   "euros": [ 351.3, 601.2, 861.3 ],
+   "asked": [ 11.8, 12, 12.3 ],
+   "lost": [ 14.7, 18.8, 23 ],
+   "nights": [ 160.1, 171.2, 183 ],
+   "stuck": [ 0, 0, 0 ],
+   "left": [ 69.1, 72.6, 76.5 ]
+  },
+  "2 an AI gives a number": {
+   "people": [ 14.1, 15.5, 20.7 ],
+   "euros": [ 362.7, 601.4, 861.3 ],
+   "asked": [ 0.3, 0.4, 0.4 ],
+   "lost": [ 0, 0.7, 1.4 ],
+   "nights": [ 3.5, 5.6, 8.1 ],
+   "stuck": [ 0, 0, 0 ],
+   "left": [ 69.5, 73.3, 79.7 ]
+  },
+  "3 it sleeps at his end, a week": {
+   "people": [ 9.7, 17.3, 20.7 ],
+   "euros": [ 240.2, 402.1, 586.3 ],
+   "asked": [ 0.3, 0.4, 0.4 ],
+   "lost": [ 0, 0.7, 1.4 ],
+   "nights": [ 178, 209.4, 247.7 ],
+   "stuck": [ 0, 0, 0 ],
+   "left": [ 35.3, 48.1, 76.9 ]
+  },
+  "3>4 one alarm counts for all": {
+   "people": [ 9.2, 14, 18 ],
+   "euros": [ 204.3, 363.6, 566 ],
+   "asked": [ 0.3, 0.4, 0.4 ],
+   "lost": [ 0, 0.7, 1.4 ],
+   "nights": [ 178, 209.4, 247.7 ],
+   "stuck": [ 0, 0, 0 ],
+   "left": [ 33.7, 44.7, 63 ]
+  },
+  "3>4 only a face wakes it": {
+   "people": [ 10.8, 14.7, 20.7 ],
+   "euros": [ 286.6, 469.1, 660.6 ],
+   "asked": [ 0.3, 0.4, 0.4 ],
+   "lost": [ 0.4, 1.7, 3.5 ],
+   "nights": [ 13.8, 19.9, 26.7 ],
+   "stuck": [ 0, 0, 0 ],
+   "left": [ 47.3, 55.9, 76.9 ]
+  },
+  "4 it comes on a string": {
+   "people": [ 3.9, 5.8, 6.8 ],
+   "euros": [ 131.1, 219.1, 284.6 ],
+   "asked": [ 0.3, 0.4, 0.4 ],
+   "lost": [ 0, 0.7, 1.4 ],
+   "nights": [ 3.5, 5.6, 8.1 ],
+   "stuck": [ 4.1, 6.2, 8.9 ],
+   "left": [ 21.7, 26.4, 32 ]
+  }
+ },
+ "scene": {
+  "week": [
+   { "who": 104, "day": 5, "eur": 1850, "what": "back", "when": 9 },
+   { "who": 225, "day": 0, "eur": 6200, "what": "gone", "when": 7 },
+   { "who": 80, "day": 2, "eur": 9800, "what": "gone", "when": 9 },
+   { "who": 204, "day": 5, "eur": 9800, "what": "gone", "when": 12 },
+   { "who": "you", "day": 2, "eur": 4500, "what": "back", "when": 4 }
+  ],
+  "alarm": [
+   { "who": 104, "day": 5, "eur": 1850, "what": "closed", "when": 12 },
+   { "who": 225, "day": 0, "eur": 6200, "what": "stays", "when": 4 },
+   { "who": 80, "day": 2, "eur": 9800, "what": "stays", "when": 4 },
+   { "who": 204, "day": 5, "eur": 9800, "what": "closed", "when": 12 },
+   { "who": "you", "day": 2, "eur": 4500, "what": "back", "when": 4 }
+  ],
+  "alarm, an account for each": [
+   { "who": 104, "day": 5, "eur": 1850, "what": "back", "when": 9 },
+   { "who": 225, "day": 0, "eur": 6200, "what": "gone", "when": 7 },
+   { "who": 80, "day": 2, "eur": 9800, "what": "gone", "when": 9 },
+   { "who": 204, "day": 5, "eur": 9800, "what": "gone", "when": 12 },
+   { "who": "you", "day": 2, "eur": 4500, "what": "back", "when": 4 }
+  ],
+  "face": [
+   { "who": 104, "day": 5, "eur": 1850, "what": "gone", "when": 7 },
+   { "who": 225, "day": 0, "eur": 6200, "what": "gone", "when": 2 },
+   { "who": 80, "day": 2, "eur": 9800, "what": "gone", "when": 4 },
+   { "who": 204, "day": 5, "eur": 9800, "what": "gone", "when": 7 },
+   { "who": "you", "day": 2, "eur": 4500, "what": "back", "when": 4 }
+  ],
+  "face, the owner shows it": [
+   { "who": 104, "day": 5, "eur": 1850, "what": "gone", "when": 7 },
+   { "who": 225, "day": 0, "eur": 6200, "what": "gone", "when": 2 },
+   { "who": 80, "day": 2, "eur": 9800, "what": "gone", "when": 4 },
+   { "who": 204, "day": 5, "eur": 9800, "what": "gone", "when": 7 },
+   { "who": "you", "day": 2, "eur": 4500, "what": "back", "when": 4 }
+  ],
+  "four parts": [
+   { "who": 104, "day": 4, "eur": 462.5, "what": "gone", "when": 4 },
+   { "who": 104, "day": 5, "eur": 462.5, "what": "gone", "when": 5 },
+   { "who": 104, "day": 6, "eur": 462.5, "what": "gone", "when": 6 },
+   { "who": 104, "day": 7, "eur": 462.5, "what": "gone", "when": 7 },
+   { "who": 225, "day": 0, "eur": 1550, "what": "gone", "when": 0 },
+   { "who": 225, "day": 1, "eur": 1550, "what": "gone", "when": 1 },
+   { "who": 225, "day": 2, "eur": 1550, "what": "gone", "when": 2 },
+   { "who": 225, "day": 3, "eur": 1550, "what": "gone", "when": 3 },
+   { "who": 31, "day": 3, "eur": 355, "what": "gone", "when": 3 },
+   { "who": 31, "day": 4, "eur": 355, "what": "gone", "when": 4 },
+   { "who": 31, "day": 5, "eur": 355, "what": "gone", "when": 5 },
+   { "who": 31, "day": 6, "eur": 355, "what": "gone", "when": 6 },
+   { "who": 80, "day": 2, "eur": 2450, "what": "gone", "when": 9 },
+   { "who": 80, "day": 3, "eur": 2450, "what": "gone", "when": 10 },
+   { "who": 80, "day": 4, "eur": 2450, "what": "back", "when": 11 },
+   { "who": 80, "day": 5, "eur": 2450, "what": "back", "when": 11 },
+   { "who": 204, "day": 5, "eur": 2450, "what": "gone", "when": 12 },
+   { "who": 204, "day": 6, "eur": 2450, "what": "stays", "when": 13 },
+   { "who": 204, "day": 7, "eur": 2450, "what": "stays", "when": 13 },
+   { "who": 204, "day": 8, "eur": 2450, "what": "stays", "when": 13 },
+   { "who": "you", "day": 1, "eur": 1125, "what": "gone", "when": 1 },
+   { "who": "you", "day": 2, "eur": 1125, "what": "gone", "when": 2 },
+   { "who": "you", "day": 3, "eur": 1125, "what": "gone", "when": 3 }
+  ],
+  "string": [
+   { "who": 104, "day": 5, "eur": 1850, "what": "closed", "when": 44 },
+   { "who": 225, "day": 0, "eur": 6200, "what": "stays", "when": 4 },
+   { "who": 80, "day": 2, "eur": 9800, "what": "stays", "when": 4 },
+   { "who": 204, "day": 5, "eur": 9800, "what": "closed", "when": 58 },
+   { "who": "you", "day": 2, "eur": 4500, "what": "back", "when": 4 }
+  ],
+  "string, an account for each": [
+   { "who": 104, "day": 5, "eur": 1850, "what": "back", "when": 9 },
+   { "who": 225, "day": 0, "eur": 6200, "what": "back", "when": 12 },
+   { "who": 80, "day": 2, "eur": 9800, "what": "gone", "when": 55 },
+   { "who": 204, "day": 5, "eur": 9800, "what": "back", "when": 23 },
+   { "who": "you", "day": 2, "eur": 4500, "what": "back", "when": 4 }
+  ]
+ }
+}

@@ -1,99 +1,25 @@
-import { useEffect } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { useApp } from './state/app';
-import { Link, useRoute } from './lib/router';
-import { ScrollTrigger, scrollToTarget, startScroll } from './lib/scroll';
-import { bySlug } from './data/projects';
-import { TopHud } from './components/hud/TopHud';
-import { Hero } from './components/hero/Hero';
-import { ProjectIndex } from './components/index/ProjectIndex';
-import { Contact } from './components/sections/Profile';
-import { About } from './components/about/About';
-import { CaseView } from './components/case/CaseView';
-import { FullView } from './components/case/Full';
-import { FULL } from './data/full';
-import { Cv } from './components/cv/Cv';
-import { ContactSheet } from './components/sections/ContactSheet';
-import { ClickSpark, Drift } from './components/ui/Fx';
-import { CAPABILITIES } from './data/profile';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react';
+import { worldOf } from './board/core/worlds';
+import { useRoute } from './lib/router';
 
-function XrayLayer() {
-  const { lang } = useApp();
-  return (
-    <>
-      <div id="xr-sweep" aria-hidden="true" />
-      <div className="xr-grid" aria-hidden="true">
-        <div className="wrap"><div className="grid12">{Array.from({ length: 12 }, (_, i) => <i key={i}>{String(i + 1).padStart(2, '0')}</i>)}</div></div>
-      </div>
-      <p className="xr-legend" aria-hidden="true">
-        <span>X-RAY</span><span>12 COL · GUTTER --gutter · MARGIN --margin</span><span>{lang === 'de' ? 'RASTER 8 PT' : 'GRID 8 PT'}</span>
-      </p>
-    </>
-  );
-}
-
-function Home() {
-  const { t } = useApp();
-  useEffect(() => {
-    if (location.hash) requestAnimationFrame(() => scrollToTarget(location.hash, true));
-  }, []);
-  return (
-    <>
-      <Hero />
-      <ProjectIndex />
-      <Drift items={CAPABILITIES.map(t)} />
-      <Contact />
-    </>
-  );
-}
-
-function Lost() {
-  const { ui } = useApp();
-  return (
-    <section className="section" style={{ paddingTop: 'var(--space-20)', minHeight: '80svh' }}>
-      <div className="wrap">
-        <p className="meta">404</p>
-        <h1 className="display" style={{ fontSize: 'var(--text-3xl)', marginTop: 'var(--space-3)' }}>{ui('notFound')}</h1>
-        <p style={{ marginTop: 'var(--space-4)' }}><Link className="btn" href="/#index">← {ui('back')}</Link></p>
-      </div>
-    </section>
-  );
-}
+/* Parts that never load each other: the board with the projects, and the two
+   pages about the person. */
+const Host = lazy(() => import('./board/Host').then((m) => ({ default: m.Host })));
+const About = lazy(() => import('./me/About'));
+const Cv = lazy(() => import('./me/Cv'));
+const Run = lazy(() => import('./cases/grey-button/app/Full'));
+const Lost = lazy(() => import('./me/Lost'));
 
 export function App() {
-  const { ui } = useApp();
-  const route = useRoute();
-  const key = route.name === 'case' || route.name === 'full' ? `${route.name}:${route.slug}` : route.name;
-  const project = route.name === 'case' || route.name === 'full' ? bySlug(route.slug) : undefined;
-
-  useEffect(() => startScroll(), []);
-
-  /* a new page opens at its top, and every scroll-driven measurement is retaken */
-  useEffect(() => {
-    if (!location.hash) scrollToTarget(0, true);
-    const id = window.setTimeout(() => ScrollTrigger.refresh(), 60);
-    return () => window.clearTimeout(id);
-  }, [key]);
-
+  const route = useRoute(), w = route.name === 'case' ? worldOf(route.slug) : undefined;
+  /* an old address (/case/aitrust, /case/zeiss/full) shows the page that took its place, and says so in the bar of the browser */
+  useLayoutEffect(() => { if (route.name === 'case' && location.pathname.replace(/\/+$/, '') !== `/case/${route.slug}`) history.replaceState(history.state, '', `/case/${route.slug}${location.hash}`); }, [route]);
+  /* the page before this one: whoever came from the board goes back to the same place on it */
+  const now = useRef<string>(route.name), before = useRef<string | null>(null); if (now.current !== route.name) { before.current = now.current; now.current = route.name; }
+  useEffect(() => { if (route.name === 'home') document.documentElement.lang = 'en'; }, [route.name]);
   return (
-    <>
-      <a className="skip" href="#main">{ui('skip')}</a>
-      <TopHud route={route.name} />
-      <XrayLayer />
-      <ClickSpark />
-      <ContactSheet />
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.main id="main" key={key}
-          initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.28, ease: [0.2, 0, 0, 1] }}>
-          {route.name === 'home' && <Home />}
-          {route.name === 'about' && <About />}
-          {route.name === 'cv' && <Cv />}
-          {route.name === 'case' && (project ? <CaseView project={project} /> : <Lost />)}
-          {route.name === 'full' && (project && FULL[project.id] ? <FullView project={project} /> : <Lost />)}
-          {route.name === 'lost' && <Lost />}
-        </motion.main>
-      </AnimatePresence>
-    </>
+    <Suspense fallback={null}>
+      {route.name === 'run' && route.slug === 'grey-button' ? <Run /> : route.name === 'about' ? <About from={before.current} /> : route.name === 'cv' ? <Cv from={before.current} /> : route.name === 'home' || w?.ready ? <Host slug={w?.slug ?? null} /> : <Lost from={before.current} />}
+    </Suspense>
   );
 }

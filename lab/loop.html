@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Loop, lab</title></head>
+<!-- the loops of the short way with real parts. ?slug=zeiss -->
+<body><div id="r"></div>
+<script type="module">
+import RefreshRuntime from '/@react-refresh'; RefreshRuntime.injectIntoGlobalHook(window); window.$RefreshReg$=()=>{}; window.$RefreshSig$=()=>(t)=>t; window.__vite_plugin_react_preamble_installed__=true;
+</script>
+<script type="module">
+import {createElement as h} from 'react'; import {createRoot} from 'react-dom/client'; import '@fontsource-variable/hanken-grotesk'; import '/src/ui/kit.css'; import '/src/ui/ink.css'; import '/src/board/core/core.css'; import '/src/phone/phone.css';
+const {Case,Sec}=await import('/src/cases/kit.tsx'),{Loop}=await import('/src/cases/loop.tsx'),{isPhone}=await import('/src/phone/when.ts'),{Measure}=await import('/src/cases/zeiss/Measure.tsx'),{Seven}=await import('/src/cases/zeiss/Seven.tsx'); await import('/src/cases/zeiss/zeiss.css');
+createRoot(document.getElementById('r')).render(h('main',{id:'main',className:'board','data-phone':isPhone()?'':undefined},h(Case,{slug:'zeiss',to:'#2b2723'},
+ h(Sec,{key:0,id:'a',part:'First',title:'The first part of the short way.',lead:'Something stands here.'}),h(Loop,{key:1,id:'hear',ask:'How does an ear hear?',time:'40 seconds',load:()=>import('/src/cases/zeiss/deep/Hearing.tsx'),parts:['hear']}),
+ h(Seven,{key:2}),h(Loop,{key:3,id:'tries',ask:'Why did it take six versions?',time:'60 seconds',load:()=>import('/src/cases/zeiss/deep/Tries.tsx'),parts:['tries']}),h(Measure,{key:4}))));
+</script></body></html>

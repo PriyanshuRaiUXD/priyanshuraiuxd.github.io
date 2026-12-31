@@ -1,0 +1,173 @@
+/* ═══ THE OPENING OF THE GREY BUTTON: YOU ARE THE ONE WHO IS STUCK ══════════
+   One stage for four windows. The screen stays where it is, the words above it
+   change: you sit there, you press, you think. Then the picture pulls back from
+   the screen and shows the two other desks. After the stage: how often this
+   happens, and the reader's own idea, in a window of its own.
+   With less motion ([data-calm]) the same stage cuts instead of moving.
+   Order of this file: the stage and its words, what would you do, the three
+   desks, the screen that says nothing (.sk), how often, your turn. */
+
+/* ── 1. the stage ──────────────────────────────────────────────────────── */
+.s-open { --s-ink: #1b1f24; --s-bar: 64px; position: relative; height: calc(100svh + var(--len, 330) * 1svh); color: var(--s-ink); }
+.s-stage { position: sticky; top: 0; display: grid; grid-template-rows: var(--s-words) minmax(0, 1fr); height: 100svh; min-height: 520px; padding: var(--s-bar) var(--pad) calc(var(--s-low, 0px) + 26px); overflow: clip; --s-words: clamp(176px, 26svh, 208px); }
+/* the words of every window lie in the same place above the screen */
+.s-words { grid-area: 1 / 1; position: relative; z-index: 2; display: grid; align-content: start; justify-items: center; gap: clamp(8px, 1.5svh, 14px); padding-top: clamp(2px, 1.2svh, 12px); text-align: center; transition: opacity 240ms ease; }
+.s-words[data-off] { opacity: 0; pointer-events: none; transition-duration: 140ms; }
+.s-words > .k-lock { margin-bottom: 2px; }
+.board .s-words h1, .board .s-words h2, .board .s-far h2, .board .s-flat > section > h2 { font-size: min(clamp(34px, 4.3vw, 62px), 8svh); line-height: 1.06; }
+/* two sentences in one place: the one that is not said yet is clear as glass, never hidden */
+.s-swap { display: grid; justify-items: center; align-items: start; } .s-swap > * { grid-area: 1 / 1; opacity: 0; transition: opacity 180ms ease; } .s-swap > [data-on] { opacity: 1; transition: opacity 420ms ease 160ms; }
+.s-swap > div { display: grid; justify-items: inherit; gap: clamp(8px, 1.5svh, 14px); }
+.s-sub { max-width: 34em; font-size: clamp(18px, 1.5vw, 23px); line-height: 1.3; letter-spacing: -0.008em; color: var(--soft); text-wrap: balance; }
+.s-sub b { font-weight: 560; color: var(--s-ink); }
+.s-own { display: none; }
+.s-screen { grid-area: 2 / 1; position: relative; z-index: 1; justify-self: center; width: min(100%, 1180px); min-height: 0; transform-origin: 0 0; will-change: transform, opacity; }
+/* two words that point at the button, until it has been pressed or something else was opened. On a desk a thin line runs down to it */
+.s-hint { position: absolute; z-index: 3; margin: 0; font-size: 17px; font-weight: 600; line-height: 21px; white-space: nowrap; pointer-events: none; translate: -50% 0; transition: opacity 240ms ease; animation: s-fade 500ms ease 700ms backwards; } .s-hint i { display: block; width: 1px; margin: 4px auto 0; background: currentColor; opacity: 0.55; } .s-hint[data-off] { opacity: 0; }
+@keyframes s-fade { from { opacity: 0; } }
+/* less motion: the stage cuts. Nothing fades, nothing rings */
+.s-open[data-calm] :is(.s-words, .s-swap > *, .s-opts p, .s-said > span, .s-hint) { transition: none; animation: none; } .s-open[data-calm] .sk-key > i { display: none; }
+
+/* ── 2. what would you do now ──────────────────────────────────────────── */
+.s-think { padding-top: clamp(0px, 1svh, 10px); } .board .s-think h2 { font-size: min(clamp(30px, 3.6vw, 52px), 7svh); }
+.s-opts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 14px; width: min(100%, 920px); margin-top: clamp(2px, 0.8svh, 8px); text-align: left; }
+.s-opts li { display: grid; align-content: start; gap: 8px; }
+.board .s-opts button { min-height: 46px; padding: 6px 16px; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1px rgb(27 31 36 / 0.2), 0 1px 0 rgb(27 31 36 / 0.06); font-size: 17px; font-weight: 560; line-height: 1.15; text-align: center; text-wrap: balance; transition: box-shadow 160ms ease, transform 120ms var(--out); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.board .s-opts button:active { transform: translateY(1px); } .board .s-opts button:focus-visible { border-radius: 10px; }
+.board .s-opts button[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--s-ink); }
+@media (hover: hover) { .board .s-opts button:hover { box-shadow: inset 0 0 0 1px rgb(27 31 36 / 0.5), 0 1px 0 rgb(27 31 36 / 0.06); } .board .s-opts button[aria-pressed='true']:hover { box-shadow: inset 0 0 0 2px var(--s-ink); } }
+.s-opts p { font-size: 16px; line-height: 1.3; color: var(--soft); text-align: center; text-wrap: balance; opacity: 0; transform: translateY(-3px); transition: opacity 200ms ease, transform 260ms var(--out); } .s-opts p[data-on] { opacity: 1; transform: none; }
+/* on the phone one sentence at a time, below the four */
+.s-said { display: none; }
+
+/* ── 3. the two other desks ────────────────────────────────────────────── */
+.s-far { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.s-far > canvas, .s-desks > canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; color: var(--s-ink); }
+.s-far-w { position: absolute; z-index: 2; left: 0; right: 0; top: var(--s-bar); display: grid; justify-items: center; gap: clamp(8px, 1.5svh, 14px); padding: clamp(18px, 4svh, 44px) var(--pad) 0; text-align: center; }
+/* the question comes back, small, above the headline that answers it */
+.s-again { margin: 0; font-size: clamp(17px, 1.35vw, 21px); line-height: 1.3; letter-spacing: -0.006em; color: var(--soft); }
+.s-knew { position: absolute; z-index: 2; left: 0; right: 0; margin: 0 auto; text-align: center; }
+.s-say { position: absolute; z-index: 2; left: 0; top: 0; margin: 0; font-size: 17px; line-height: 1.25; white-space: nowrap; will-change: transform, opacity; } .s-say b { display: block; font-weight: 620; } .s-say span { display: block; color: var(--soft); }
+@media (min-width: 600px) and (max-width: 899.98px) { .board:not([data-phone]) .s-say { font-size: 15px; white-space: normal; width: max-content; max-width: 20.5vw; text-wrap: balance; } .board:not([data-phone]) .s-say:nth-of-type(3) { max-width: 27vw; } }
+
+/* ── without a stage: a window too low for it ──────────────────────────── */
+.s-flat { height: auto; padding: calc(var(--s-bar) + 8px) var(--pad) 0; } .s-flat .s-words { padding-bottom: 22px; }
+.s-flat .s-screen { height: min(560px, 74svh); margin-inline: auto; }
+.s-flat > section { display: grid; justify-items: center; gap: 14px; padding-top: clamp(56px, 9svh, 96px); text-align: center; }
+.s-flat .s-desks { position: relative; width: 100%; margin-top: 18px; } .s-flat .s-say { text-align: left; }
+
+/* ── 4. the screen that says nothing ───────────────────────────────────── */
+.sk {
+  --k-ink: #171b21; --k-text: #3b434e; --k-second: #565f6b; --k-faint: #6f7884; --k-line: #dde1e7; --k-quiet: #e9ecf1; --k-ground: #f6f7f9; --k-accent: #1f4fd8;
+  display: grid; grid-template: 'bar bar' auto 'list pane' minmax(0, 1fr) / 236px minmax(0, 1fr); height: 100%; overflow: clip; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px var(--k-line), 0 18px 40px -28px rgb(23 27 33 / 0.35);
+  font-family: 'Hanken Grotesk Variable', 'Hanken Grotesk', system-ui, sans-serif; font-size: 14px; font-weight: 430; line-height: 20px; letter-spacing: 0; color: var(--k-ink); font-variant-numeric: tabular-nums; text-align: left;
+}
+.sk b, .sk strong { font-weight: 620; } .sk small { font-size: inherit; color: var(--k-second); }
+.sk-bar { grid-area: bar; display: flex; align-items: center; gap: 22px; min-height: 40px; padding: 0 16px; border-bottom: 1px solid var(--k-line); } .sk-bar p { display: flex; gap: 22px; color: var(--k-second); } .sk[data-phone] .sk-bar { justify-content: space-between; }
+/* the list of orders */
+.sk-list { grid-area: list; overflow: auto; border-right: 1px solid var(--k-line); background: var(--k-ground); scrollbar-width: thin; }
+.sk-sum { display: grid; padding: 12px 16px 10px; } .sk-sum span { color: var(--k-text); } .sk-cols { display: flex; justify-content: space-between; padding: 6px 16px; border-bottom: 1px solid var(--k-line); font-size: 13px; color: var(--k-second); }
+.board .sk-list button { display: flex; justify-content: space-between; gap: 10px; width: 100%; padding: 5px 16px 6px; border-bottom: 1px solid var(--k-line); line-height: 18px; color: var(--k-second); cursor: pointer; } .sk-list button span { display: grid; } .sk-list button span + span { justify-items: end; text-align: right; } .sk-list b { font-weight: 430; } .sk-list i { font-style: normal; }
+.board .sk-list button[aria-current] { background: #fff; color: var(--k-ink); } .sk-list button[aria-current] b, .sk-list button[aria-current] i { font-weight: 640; }
+@media (hover: hover) { .board .sk-list button:hover { background: #fff; } }
+.board .sk :focus-visible { outline: 2px solid var(--k-accent); outline-offset: -2px; border-radius: 4px; }
+/* one order */
+.sk-pane { grid-area: pane; display: grid; grid-template-rows: auto minmax(0, 1fr); align-content: start; min-height: 0; overflow: auto; padding: 16px 22px 0; scrollbar-width: thin; }
+.sk-main { display: grid; grid-template-columns: 264px minmax(0, 1fr); align-items: start; gap: 0 34px; margin-top: 14px; padding-top: 4px; border-top: 1px solid var(--k-line); } .sk[data-phone] .sk-main { display: block; margin: 0; padding: 0; border: 0; }
+.sk-fields { display: grid; gap: 7px; padding-top: 12px; } .sk-fields > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; } .sk-fields dt { color: var(--k-second); } .sk-work { min-width: 0; }
+.sk-top { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px 30px; }
+.sk-title h2 { font-size: 18px; font-weight: 660; line-height: 24px; letter-spacing: -0.01em; } .sk-title h2 span { margin-left: 6px; font-size: 14px; font-weight: 430; letter-spacing: 0; color: var(--k-second); } .sk-title p { color: var(--k-text); }
+.sk-net { text-align: right; } .sk-net dt { font-size: 13px; line-height: 16px; color: var(--k-second); } .sk-net dd { font-size: 24px; font-weight: 500; line-height: 28px; letter-spacing: -0.015em; } .sk-net dd small { font-size: 14px; font-weight: 430; letter-spacing: 0; }
+/* THE BUTTON. Grey, as real software leaves it. It gives a hair under the finger and comes back. Nothing else happens */
+.board .sk-key { position: relative; display: block; min-width: 152px; height: 46px; border-radius: 8px; cursor: default; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; }
+.sk-key > span { display: grid; place-items: center; height: 100%; padding: 0 28px; border-radius: inherit; background: #e3e6eb; box-shadow: inset 0 0 0 1px #d2d7de, inset 0 -1px 0 #c5cbd3; font-size: 16px; font-weight: 620; color: #58616d; white-space: nowrap; transition: transform 110ms ease-out, background 110ms ease-out, box-shadow 110ms ease-out; }
+.sk-key:active > span { transform: translateY(1.5px); background: #dcdfe5; box-shadow: inset 0 0 0 1px #cfd4db; transition-duration: 40ms; }
+.sk-key > span[data-give] { animation: sk-give 240ms ease-out; } @keyframes sk-give { 30%, 55% { transform: translateY(1.5px); background: #dcdfe5; box-shadow: inset 0 0 0 1px #cfd4db; } }
+.board .sk .sk-key:focus-visible { outline-offset: 3px; border-radius: 8px; }
+/* the page pressed it for a reader who only scrolls: a ring shows where */
+.sk-key > i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; box-shadow: 0 0 0 2px rgb(27 31 36 / 0.55); pointer-events: none; animation: sk-ring 720ms var(--out, ease-out) both; } @keyframes sk-ring { from { opacity: 0.9; transform: scale(0.3); } to { opacity: 0; transform: scale(1.5); } }
+.sk-sent { min-width: 152px; padding: 12px 0; color: var(--k-second); text-align: right; }
+/* four tabs: all of them open */
+.sk-tabs { display: flex; gap: 26px; border-bottom: 1px solid var(--k-line); }
+.board .sk-tabs button { position: relative; min-height: 40px; color: var(--k-second); font-weight: 540; cursor: pointer; } .board .sk-tabs button[aria-selected='true'] { color: var(--k-ink); } .sk-tabs button[aria-selected='true']::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--k-ink); }
+@media (hover: hover) { .board .sk-tabs button:hover { color: var(--k-ink); } }
+.sk-body { min-height: 0; padding-bottom: 14px; }
+.sk-rows li { border-bottom: 1px solid var(--k-line); } .sk-rows .sk-head, .board .sk-rows li > button, .sk-rows .sk-foot { display: grid; grid-template-columns: var(--cols); align-items: center; gap: 16px; width: 100%; padding: 0 30px 0 8px; }
+.sk-rows .sk-head { min-height: 34px; font-size: 13px; font-weight: 560; color: var(--k-second); }
+.board .sk-rows li > button { position: relative; min-height: 40px; cursor: pointer; } .sk-rows li > button::after { content: ''; position: absolute; right: 10px; top: 50%; width: 6px; height: 6px; margin-top: -5px; border: solid var(--k-faint); border-width: 0 1.5px 1.5px 0; rotate: 45deg; transition: rotate 160ms ease; } .sk-rows li[data-open] > button::after { rotate: 225deg; margin-top: -1px; }
+@media (hover: hover) { .board .sk-rows li > button:hover { background: var(--k-ground); } }
+.sk-rows .sk-foot { min-height: 40px; border-bottom: 0; font-weight: 640; }
+.sk-more { padding: 0 30px 11px 8px; color: var(--k-second); animation: sk-more 220ms var(--out, ease-out); } @keyframes sk-more { from { opacity: 0; transform: translateY(-3px); } }
+.sk-none { padding: 14px 8px; color: var(--k-second); }
+[data-tab='items'] { --cols: 44px minmax(0, 1fr) 64px 92px; } [data-tab='items'] :is(button, .sk-head, .sk-foot) > :nth-child(n + 3) { text-align: right; }
+[data-tab='reports'], [data-tab='purchases'] { --cols: 64px minmax(0, 1fr) 128px; } [data-tab='documents'] { --cols: minmax(0, 1fr) 96px 128px; }
+.sk-rows span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* a narrow window on a desk: the list makes room */
+@media (max-width: 1179.98px) { .sk:not([data-phone]) .sk-main { display: block; } .sk:not([data-phone]) .sk-fields { display: none; } }
+@media (max-width: 899.98px) { .sk:not([data-phone]) { grid-template-columns: 0 minmax(0, 1fr); } .sk:not([data-phone]) .sk-list { display: none; } }
+/* a low window: the order needs every line */
+@media (max-height: 759.98px) { .sk:not([data-phone]) .sk-pane { padding-top: 12px; } .sk:not([data-phone]) .sk-main { margin-top: 10px; } .sk:not([data-phone]) .sk-rows li > button, .sk:not([data-phone]) .sk-foot { min-height: 36px; } .sk:not([data-phone]) .sk-sum { padding-top: 8px; } }
+
+/* the one made for the phone: the order fills the screen, the button stands at its lower edge */
+.sk[data-phone] { grid-template: 'bar' auto 'pane' minmax(0, 1fr) 'low' auto / minmax(0, 1fr); border-radius: 0; box-shadow: 0 -1px 0 var(--k-line); font-size: 16px; line-height: 22px; }
+.sk[data-phone] .sk-bar { min-height: 44px; padding: 0 16px; } .board .sk-back { display: flex; align-items: center; gap: 7px; min-height: 44px; padding-right: 12px; color: var(--k-accent); font-weight: 560; cursor: pointer; } .sk-back::before { content: ''; width: 7px; height: 7px; border: solid currentColor; border-width: 0 0 2px 2px; rotate: 45deg; }
+.sk[data-phone] .sk-pane { padding: 6px 16px 0; } .sk[data-phone] .sk-pane > .sk-list { grid-area: auto; margin: -6px -16px 0; overflow: visible; border: 0; background: none; } .sk[data-phone] .sk-list :is(.sk-sum, .sk-cols) { padding-inline: 16px; } .sk[data-phone] .sk-cols { font-size: 16px; } .board .sk[data-phone] .sk-list button { padding: 7px 16px 8px; line-height: 22px; }
+.sk[data-phone] .sk-top { grid-template-columns: minmax(0, 1fr); gap: 2px; } .sk[data-phone] .sk-title h2 { font-size: 19px; } .sk[data-phone] .sk-title h2 span { font-size: 16px; } .sk[data-phone] .sk-title p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sk[data-phone] .sk-net { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; text-align: left; } .sk[data-phone] .sk-net dt { font-size: 16px; line-height: 22px; } .sk[data-phone] .sk-net dd { font-size: 23px; } .sk[data-phone] .sk-net dd small { font-size: 16px; }
+.sk[data-phone] .sk-tabs { justify-content: space-between; gap: 8px; margin-top: 0; } .board .sk[data-phone] .sk-tabs button { min-width: 44px; min-height: 44px; text-align: left; }
+.sk[data-phone] .sk-rows .sk-head { display: none; } .board .sk[data-phone] .sk-rows li > button, .sk[data-phone] .sk-rows .sk-foot { min-height: 46px; gap: 12px; padding: 0 22px 0 0; } .sk[data-phone] .sk-rows li > button::after { right: 4px; } .sk[data-phone] .sk-more { padding: 0 22px 12px 0; }
+.sk[data-phone] [data-tab='items'] { --cols: 28px minmax(0, 1fr) auto; } .sk[data-phone] [data-tab='items'] :is(button, .sk-foot) > :nth-child(3) { display: none; }
+.sk[data-phone] :is([data-tab='reports'], [data-tab='purchases']) { --cols: 38px minmax(0, 1fr) auto; } .board .sk[data-phone] :is([data-tab='reports'], [data-tab='purchases']) li > button { gap: 10px; } .sk[data-phone] [data-tab='documents'] { --cols: minmax(0, 1fr) auto auto; }
+/* above the button there is room for two words of the page ("Press it.") */
+.sk-low { grid-area: low; padding: 34px 16px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--k-line); background: #fff; }
+.board .sk[data-phone] .sk-key { width: 100%; height: 52px; border-radius: 10px; } .sk[data-phone] .sk-key > span { font-size: 17px; } .sk[data-phone] .sk-key:active > span, .sk[data-phone] .sk-key > span[data-give] { transform: translateY(2px); } .sk[data-phone] .sk-sent { padding: 15px 0; text-align: center; }
+
+/* ── 5. how often ──────────────────────────────────────────────────────── */
+.s-size { display: grid; justify-items: center; gap: 10px; padding: clamp(4px, 2svh, 22px) var(--pad) clamp(64px, 11svh, 120px); text-align: center; }
+.s-size p:first-child { max-width: 30em; font-size: clamp(19px, 1.55vw, 24px); line-height: 1.36; letter-spacing: -0.008em; color: var(--soft); text-wrap: balance; } .s-size p:first-child b { font-weight: 620; color: var(--g-ink, #1b1f24); }
+.s-size .c-small { max-width: 36em; font-size: 16px; text-wrap: pretty; }
+
+/* ── 6. your turn ──────────────────────────────────────────────────────── */
+/* the question fills its window: what follows cannot be read while the reader still thinks */
+.s-turn { display: grid; justify-items: center; align-content: center; gap: clamp(22px, 4svh, 40px); min-height: 100svh; padding: clamp(72px, 11svh, 104px) var(--pad) clamp(72px, 12svh, 140px); text-align: center; }
+.board .s-turn h2 { font-size: clamp(32px, 3.7vw, 56px); line-height: 1.08; }
+.s-picks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; width: min(100%, 1120px); }
+.board .s-picks button { position: relative; display: grid; grid-template-rows: 124px auto; width: 100%; height: 100%; overflow: clip; border-radius: 14px; background: #fff; text-align: left; transition: transform 160ms var(--out); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+/* its edge lies over the small picture, not under it */
+.s-picks button::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(27 31 36 / 0.16); pointer-events: none; transition: box-shadow 160ms ease; }
+.board .s-picks button:focus-visible { border-radius: 14px; } .board .s-picks button:active { transform: scale(0.985); } .s-picks button[aria-pressed='true']::after { box-shadow: inset 0 0 0 2px var(--g-ink, #1b1f24); }
+@media (hover: hover) { .s-picks button:hover::after { box-shadow: inset 0 0 0 1px rgb(27 31 36 / 0.5); } .s-picks button[aria-pressed='true']:hover::after { box-shadow: inset 0 0 0 2px #1b1f24; } }
+.s-picks b { display: block; padding: 14px 18px 18px; font-size: 18px; font-weight: 600; line-height: 1.2; text-wrap: balance; }
+/* a small picture of each idea: the place of the button in the program, drawn with the program's own greys */
+.s-mini { position: relative; display: grid; place-items: center; align-content: center; gap: 8px; background: #f3f5f8; border-bottom: 1px solid rgb(27 31 36 / 0.1); font-size: 13px; font-weight: 620; line-height: 1; color: #58616d; }
+.s-mini > i { display: grid; place-items: center; width: 104px; height: 34px; border-radius: 7px; font-style: normal; }
+.s-mini [data-k='grey'] { background: #e3e6eb; box-shadow: inset 0 0 0 1px #d2d7de; } .s-mini [data-k='blue'] { background: #1f4fd8; color: #fff; } .s-mini [data-k='gone'] { border: 1.5px dashed #b9c0ca; }
+.s-mini > u { display: grid; gap: 5px; width: 138px; padding: 9px 11px; border-radius: 7px; background: #fff; box-shadow: 0 0 0 1px #d2d7de, 0 8px 16px -10px rgb(23 27 33 / 0.4); text-decoration: none; } .s-mini > u > s { height: 4px; border-radius: 2px; background: #c9ced6; text-decoration: none; } .s-mini > u > s:nth-child(2) { width: 68%; } .s-mini > u[data-k='one'] { padding: 8px 11px; } .s-mini > u[data-k='err'] > s:first-child { background: #1b1f24; width: 46%; }
+
+/* ═══ ON THE PHONE ═════════════════════════════════════════════════════════
+   The words at the left edge, the screen fills the width down to the lower edge
+   of the window. The three places stand one below the other. */
+[data-phone] .s-open { --s-bar: var(--row); }
+[data-phone] .s-stage { --s-words: clamp(214px, 26.5svh, 228px); min-height: 0; padding: var(--s-bar) 0 0; }
+[data-phone] .s-words { justify-items: start; gap: 9px; padding: clamp(12px, 2.4svh, 22px) var(--pad) 0; text-align: left; } [data-phone] .s-words > .k-lock { display: none; }
+[data-phone] .s-own { display: block; font-size: 16px; line-height: 1.3; color: var(--soft); }
+.board[data-phone] .s-words h1, .board[data-phone] .s-words h2, .board[data-phone] .s-far h2, .board[data-phone] .s-flat > section > h2 { font-size: clamp(29px, 8.4vw, 33px); line-height: 1.08; }
+[data-phone] .s-swap { justify-items: start; } [data-phone] .s-swap > div { gap: 9px; }
+/* the question is the moment of this page: on the phone it may be larger than the task was */
+.board[data-phone] .s-swap h2 { font-size: clamp(34px, 9.9vw, 40px); line-height: 1.04; } [data-phone] .s-sub { font-size: 17px; line-height: 1.36; max-width: 21em; text-wrap: pretty; }
+[data-phone] .s-screen { width: 100%; }
+/* while the phone's screen becomes as low as the monitor, the row it cuts fades out instead of being cut in half */
+.s-screen[data-low] .sk-pane { -webkit-mask-image: linear-gradient(#000 calc(100% - 20px), transparent); mask-image: linear-gradient(#000 calc(100% - 20px), transparent); }
+/* right above the button: the program keeps that room free (.sk-low) */
+[data-phone] .s-hint { font-size: 16px; line-height: 20px; }
+[data-phone] .s-again { font-size: 16px; }
+[data-phone] .s-think { gap: 10px; padding-top: clamp(10px, 2svh, 18px); } .board[data-phone] .s-think h2 { font-size: clamp(26px, 7.4vw, 30px); }
+[data-phone] .s-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 0; } [data-phone] .s-opts p { display: none; } .board[data-phone] .s-opts button { width: 100%; min-height: 46px; padding: 4px 8px; font-size: 16px; }
+[data-phone] .s-said { display: grid; min-height: 2.6em; font-size: 16px; line-height: 1.3; color: var(--s-ink); } [data-phone] .s-said > span { grid-area: 1 / 1; opacity: 0; transition: opacity 140ms ease; } [data-phone] .s-said > span[data-on] { opacity: 1; transition: opacity 260ms ease 80ms; }
+[data-phone] .s-far-w { justify-items: start; gap: 8px; padding: clamp(12px, 2.4svh, 22px) var(--pad) 0; text-align: left; } [data-phone] .s-say { font-size: 16px; white-space: normal; }
+[data-phone] .s-size { justify-items: start; padding: 26px var(--pad) 72px; text-align: left; } [data-phone] .s-size p:first-child { font-size: 19px; text-wrap: pretty; }
+[data-phone] .s-turn { justify-items: start; align-content: start; gap: 20px; padding: calc(var(--row) + 22px) var(--pad) max(96px, 30svh); text-align: left; } .board[data-phone] .s-turn h2 { font-size: 31px; }
+[data-phone] .s-picks { grid-template-columns: minmax(0, 1fr); gap: 10px; } .board[data-phone] .s-picks button { grid-template: auto / 132px minmax(0, 1fr); align-items: center; min-height: 84px; } [data-phone] .s-mini { height: 100%; min-height: 84px; border-bottom: 0; border-right: 1px solid rgb(27 31 36 / 0.1); gap: 6px; } [data-phone] .s-mini > i { width: 86px; height: 30px; } [data-phone] .s-mini > u { width: 108px; padding: 7px 9px; } [data-phone] .s-picks b { padding: 12px 16px; font-size: 17px; }
+/* a narrow window on a desk */
+@media (max-width: 899.98px) { .board:not([data-phone]) .s-opts { gap: 8px; } .board:not([data-phone]) .s-opts button { padding-inline: 8px; font-size: 16px; } .board:not([data-phone]) .s-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media print { .s-open { height: auto; } .s-stage { position: static; height: auto; } }

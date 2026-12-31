@@ -1,0 +1,2 @@
+/* the same words beside every picture of the viewer: the first two sentences to be read, the third one quieter */
+.z-own { font: 440 16px/1.32 var(--text); letter-spacing: 0; } .z-own b { font-weight: 560; } .z-own span { opacity: 0.72; }

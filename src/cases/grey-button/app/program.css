@@ -1,0 +1,1685 @@
+/* The look of the program. Measures and colours come from the approved picture
+   (shots/five/grey.png). Blue is only for what can be pressed or is marked.
+
+   Order of this file: the ground rules, what stands outside the frame, the
+   desk, the parts of an order, the phone, the screens of the others, the
+   sheet of all states. The button itself is in answer-button.css. */
+
+:where(.gb, .gb-states) {
+  --gb-ink: #171b21;
+  --gb-text: #3b434e;
+  --gb-second: #565f6b;
+  --gb-faint: #8a93a0;
+  --gb-edge: #b9c0ca;
+  --gb-line: #dde1e7;
+  --gb-quiet: #e9ecf1;
+  --gb-ground: #f6f7f9;
+  --gb-paper: #fff;
+  --gb-accent: #1f4fd8;
+  --gb-marked: #eef2fd;
+  /* Inter is the font of the picture. No copy of it lies in the project, so the site's own font stands in. Its figures all have one width */
+  --gb-font: 'Hanken Grotesk Variable', 'Hanken Grotesk', system-ui, sans-serif;
+  --gb-out: cubic-bezier(0.23, 1, 0.32, 1);
+  font-family: var(--gb-font);
+  font-size: 14px;
+  font-weight: 430;
+  line-height: 20px;
+  letter-spacing: 0;
+  color: var(--gb-ink);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+:where(.gb, .gb-states),
+:where(.gb, .gb-states) *,
+:where(.gb, .gb-states) *::before,
+:where(.gb, .gb-states) *::after {
+  box-sizing: border-box;
+}
+/* weak rules (:where), so that every rule below wins without a fight */
+:where(.gb, .gb-states) :where(h1, h2, h3, p, ul, ol, dl, dd, figure) {
+  margin: 0;
+  padding: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  list-style: none;
+}
+:where(.gb, .gb-states) :where(button, input) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+}
+:where(.gb) :where(button) {
+  cursor: pointer;
+}
+:where(.gb) :where(b, strong, th) {
+  font-weight: 600;
+}
+.gb-num {
+  text-align: right;
+}
+.gb-hide {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* the page of the program alone has no margin and does not scroll: the program fills the window */
+body:has(.gb-window) {
+  margin: 0;
+  overflow: hidden;
+  background: #f1f1ee;
+}
+
+/* ── the three kinds of small buttons ─────────────────────────────────── */
+.gb .gb-solid,
+.gb .gb-edge {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 6px;
+  font-weight: 560;
+  text-align: center;
+  white-space: nowrap;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+.gb .gb-solid {
+  background: var(--gb-accent);
+  color: #fff;
+}
+.gb .gb-solid:active {
+  background: #173ba6;
+}
+.gb .gb-edge {
+  border: 1px solid var(--gb-edge);
+  background: var(--gb-paper);
+}
+.gb .gb-edge:active {
+  background: var(--gb-quiet);
+}
+/* words that can be pressed: blue and underlined */
+:is(.gb, .gb-states) .gb-link {
+  flex: none;
+  color: var(--gb-accent);
+  font-weight: 560;
+  text-decoration: underline;
+  text-decoration-color: rgb(31 79 216 / 0.35);
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  transition: text-decoration-color 120ms ease;
+}
+@media (hover: hover) {
+  .gb .gb-solid:hover {
+    background: #1b45c0;
+  }
+  .gb .gb-edge:hover {
+    border-color: var(--gb-ink);
+  }
+  .gb .gb-link:hover {
+    text-decoration-color: currentColor;
+  }
+}
+.gb :is(.gb-solid, .gb-edge, .gb-link, .gb-act, .gb-back, .gb-again, .gb-part):focus-visible,
+.gb .gb-field input:focus-visible {
+  outline: 2px solid var(--gb-accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ── outside the frame: who the visitor is, and the way back ─────────────
+   A page around the program sets --gb-height, the height of the whole piece
+   with the switch. It stays the same whatever happens inside. */
+.gb {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: var(--gb-height, min(880px, 100svh));
+}
+.gb[data-full] {
+  height: 100dvh;
+}
+.gb-outside {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 48px;
+  padding: 0 20px;
+  color: var(--gb-text);
+}
+.gb-switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.gb-switch-row {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 9px;
+  background: rgb(23 27 33 / 0.08);
+}
+.gb-switch label {
+  position: relative;
+  display: block;
+}
+/* the real radio button lies over the whole word, unseen. The keyboard and screen readers get it as it is */
+.gb-switch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.gb-switch label > span {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 13px;
+  border-radius: 6px;
+  font-weight: 520;
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+/* the chosen one is dark, so it is seen at a glance */
+.gb-switch input:checked + span {
+  background: var(--gb-ink);
+  color: #fff;
+}
+.gb-switch input:focus-visible + span {
+  outline: 2px solid var(--gb-accent);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .gb-switch input:not(:checked):hover + span {
+    color: var(--gb-ink);
+  }
+}
+/* the dot: this one has been asked. It hangs in the corner, so the words don't move when it comes */
+.gb-switch i {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gb-accent);
+  animation: gb-dot 200ms var(--gb-out);
+}
+/* on the dark ground of the chosen one the blue has to be lighter */
+.gb-switch input:checked + span i {
+  background: #a9bffb;
+}
+@keyframes gb-dot {
+  from {
+    transform: scale(0);
+  }
+}
+.gb-outside-end {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-width: 0;
+}
+.gb .gb-again {
+  color: var(--gb-text);
+  text-decoration: underline;
+  text-decoration-color: rgb(23 27 33 / 0.3);
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+.gb .gb-part {
+  color: var(--gb-second);
+  text-decoration: none;
+}
+.gb .gb-part u {
+  color: var(--gb-text);
+  text-decoration-color: rgb(23 27 33 / 0.3);
+  text-underline-offset: 3px;
+}
+@media (hover: hover) {
+  .gb .gb-again:hover,
+  .gb .gb-part:hover u {
+    color: var(--gb-ink);
+    text-decoration-color: currentColor;
+  }
+}
+
+/* ── the frame ─────────────────────────────────────────────────────────── */
+.gb-frame {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid #c9ced6;
+  border-radius: 10px;
+  background: var(--gb-paper);
+  container: frame / size;
+}
+.gb[data-full] .gb-frame {
+  border-width: 1px 0 0;
+  border-radius: 0;
+}
+
+/* ── the desk: a bar, the list on the left, one order on the right ─────── */
+.gb-desk {
+  display: grid;
+  grid-template: 48px minmax(0, 1fr) / var(--gb-list-width, 320px) minmax(0, 1fr);
+  height: 100%;
+}
+.gb-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 48px;
+  padding: 0 24px 0 20px;
+  border-bottom: 1px solid var(--gb-line);
+  background: var(--gb-paper);
+}
+.gb-bar p {
+  display: flex;
+  gap: 24px;
+  margin-left: auto;
+  color: var(--gb-second);
+  white-space: nowrap;
+}
+.gb-bar p span + span {
+  color: var(--gb-ink);
+}
+
+/* the list. Its right edge is a line drawn in the ground, so the chosen order can lie over it in white */
+.gb-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: linear-gradient(to left, var(--gb-line) 1px, transparent 1px), var(--gb-ground);
+}
+.gb-list header {
+  padding: 20px 20px 0;
+}
+.gb-list h2 {
+  font-weight: 600;
+}
+.gb-list-caps {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 14px;
+  padding: 9px 0;
+  color: var(--gb-second);
+  font-size: 13px;
+}
+.gb-list ol {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border-top: 1px solid var(--gb-line);
+}
+.gb-list li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  height: 58px;
+  padding: 9px 20px 0;
+  border-bottom: 1px solid var(--gb-line);
+  color: var(--gb-second);
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.gb-list li > :nth-child(even) {
+  text-align: right;
+}
+.gb-list li[data-waits] {
+  color: var(--gb-ink);
+}
+.gb-list li[aria-selected='true'] {
+  background: var(--gb-paper);
+}
+.gb-list li[aria-selected='true'] :is(.gb-list-id, .gb-list-word) {
+  font-weight: 600;
+}
+.gb .gb-list li:focus-visible {
+  outline: 2px solid var(--gb-accent);
+  outline-offset: -2px;
+  border-radius: 0;
+}
+@media (hover: hover) {
+  .gb-list li:not([aria-selected='true']):hover {
+    background: rgb(23 27 33 / 0.04);
+  }
+}
+
+/* the order */
+.gb-pane {
+  position: relative;
+  min-width: 0;
+  padding: 24px 24px 28px;
+  overflow-y: auto;
+  background: var(--gb-paper);
+  container: pane / inline-size;
+}
+.gb-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  min-height: 52px;
+}
+.gb-top .ab {
+  flex: none;
+  /* the answer is as wide as the room beside the fields, and never wider than in the picture */
+  --ab-answer: min(760px, max(600px, calc(100cqw - 312px)));
+}
+.gb-title {
+  flex: 1;
+  min-width: 0;
+}
+.gb-title h2 {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 26px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.gb-title h2 span {
+  margin-left: 5px;
+  color: var(--gb-second);
+  font-size: 14px;
+  font-weight: 430;
+  letter-spacing: 0;
+}
+.gb-title p {
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+/* on the phone a new screen begins with its title: the focus lands there */
+.gb .gb-title h2:focus {
+  outline: 0;
+}
+.gb .gb-title h2:focus-visible {
+  outline: 2px solid var(--gb-accent);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* the small buttons beside the big one. Each answers under itself */
+.gb-acts {
+  display: flex;
+  gap: 24px;
+  padding-top: 10px;
+}
+.gb-says {
+  position: relative;
+}
+.gb .gb-act {
+  position: relative;
+  height: 32px;
+  line-height: 32px;
+  white-space: nowrap;
+}
+/* "spare parts only": under the word, so that the buttons beside it don't move when it comes */
+.gb-act small {
+  position: absolute;
+  top: 25px;
+  left: 0;
+  color: var(--gb-second);
+  font-size: 12px;
+  line-height: 16px;
+  animation: gb-in 160ms ease;
+}
+@keyframes gb-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (hover: hover) {
+  .gb .gb-act:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--gb-edge);
+  }
+}
+.gb-says-box {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 14px);
+  left: -14px;
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  width: max-content;
+  max-width: 260px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--gb-ink);
+  border-radius: 8px;
+  background: var(--gb-paper);
+  box-shadow: 0 8px 20px rgb(23 27 33 / 0.12);
+  animation: gb-drop 160ms var(--gb-out);
+}
+/* closed, the box is still in the page for screen readers, and shows nothing */
+.gb-says-box:empty {
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+@keyframes gb-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* the fields at the left */
+.gb-head {
+  width: 288px;
+  min-height: 308px;
+  margin-top: 28px;
+}
+.gb-net {
+  margin-bottom: 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--gb-line);
+}
+.gb-net dt {
+  color: var(--gb-second);
+  font-size: 13px;
+  line-height: 18px;
+}
+.gb-net dd {
+  font-size: 26px;
+  line-height: 32px;
+  letter-spacing: -0.015em;
+}
+.gb-net small {
+  color: var(--gb-second);
+  font-size: 15px;
+  letter-spacing: 0;
+}
+.gb-fields {
+  display: grid;
+  row-gap: 6px;
+}
+.gb-fields > div {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr);
+}
+.gb-fields dt {
+  color: var(--gb-second);
+  font-size: 13px;
+}
+/* a value in two parts stands on two lines, and a number like EX-20931 is never broken at its dash */
+.gb-fields dd span {
+  display: block;
+  white-space: nowrap;
+}
+
+/* the table of items */
+.gb-items {
+  margin-top: 28px;
+}
+.gb-items h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding-left: 16px;
+  font-weight: 600;
+}
+.gb-items h3 span {
+  color: var(--gb-second);
+  font-weight: 430;
+}
+.gb-items h3 button {
+  margin-left: 18px;
+}
+.gb .gb-items h3:focus-visible {
+  outline: 2px solid var(--gb-accent);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.gb-items table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.gb-items th {
+  height: 36px;
+  padding: 0 12px;
+  border-top: 1px solid var(--gb-line);
+  border-bottom: 1px solid var(--gb-line);
+  color: var(--gb-second);
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+}
+.gb-items td {
+  height: 48px;
+  padding: 0 12px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--gb-line);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gb-items :is(th, td).gb-num {
+  text-align: right;
+}
+.gb-items :is(th, td):first-child {
+  padding-left: 16px;
+}
+.gb-items :is(th, td):last-child {
+  padding-right: 0;
+}
+/* the widths of the picture. The description takes what is left */
+.gb-items th:nth-child(1) { width: 64px; }
+.gb-items th:nth-child(3) { width: 116px; }
+.gb-items th:nth-child(4) { width: 56px; }
+.gb-items th:nth-child(5) { width: 60px; }
+.gb-items th:nth-child(6) { width: 112px; }
+.gb-items th:nth-child(7) { width: 172px; }
+.gb-items th:nth-child(8) { width: 172px; }
+.gb-items th:nth-child(9) { width: 96px; }
+.gb-items :is(td span, .gb-paper-no i) {
+  color: var(--gb-second);
+  font-style: normal;
+}
+.gb-items span.gb-paper-no {
+  color: inherit;
+}
+.gb-when-tight {
+  display: none;
+}
+.gb-items tbody tr {
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+.gb-items td:first-child {
+  transition: box-shadow 200ms ease;
+}
+/* rows the answer talks about, and the row "View" has led to: a blue line at the left, and the open paper in blue */
+.gb-items tr[data-marked] td:first-child {
+  box-shadow: inset 3px 0 0 var(--gb-accent);
+}
+.gb-items .gb-paper-no i[data-open] {
+  color: var(--gb-accent);
+  font-weight: 600;
+}
+/* "View" has led to this paper: a blue frame. It is drawn outside the words, so nothing moves */
+.gb-items .gb-paper-no[data-viewed] {
+  border-radius: 3px;
+  background: var(--gb-paper);
+  box-shadow: 0 0 0 4px var(--gb-paper), 0 0 0 5.5px var(--gb-accent);
+}
+.gb-items tr[aria-selected='true'] {
+  background: var(--gb-marked);
+}
+.gb .gb-items tr:focus-visible {
+  outline: 2px solid var(--gb-accent);
+  outline-offset: -2px;
+  border-radius: 0;
+}
+@media (hover: hover) {
+  .gb-items tbody tr:not([aria-selected='true']):hover {
+    background: var(--gb-ground);
+  }
+}
+.gb-items tfoot td {
+  overflow: visible;
+  border-bottom: 0;
+  font-weight: 600;
+}
+/* every open step of an order with too many: three plain columns. These rows can't be chosen */
+.gb-items .gb-steps tbody tr:nth-child(n) {
+  background: none;
+  cursor: auto;
+}
+.gb-items .gb-steps th:nth-child(n) {
+  width: auto;
+}
+.gb-items .gb-steps th:nth-child(1) {
+  width: 35%;
+}
+.gb-items .gb-steps th:nth-child(2) {
+  width: 37%;
+}
+
+/* the paper trail */
+.gb-trail {
+  display: flex;
+  align-items: center;
+  margin-top: 30px;
+  padding: 16px 0 0 16px;
+  border-top: 1px solid var(--gb-line);
+  font-size: 15px;
+  line-height: 22px;
+  white-space: nowrap;
+}
+.gb-trail li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  flex: 1 1 auto;
+}
+.gb-trail li:last-child {
+  flex: 0 0 auto;
+}
+.gb-trail span {
+  color: var(--gb-second);
+}
+.gb-trail b {
+  grid-column: 1;
+  font-weight: 430;
+}
+.gb-trail li:not(:last-child)::after {
+  content: '';
+  grid-area: 1 / 2 / 3 / 3;
+  justify-self: center;
+  width: 7px;
+  height: 7px;
+  border-top: 1.5px solid var(--gb-faint);
+  border-right: 1.5px solid var(--gb-faint);
+  transform: rotate(45deg);
+}
+
+/* ── what stands under the lines of the answer ─────────────────────────── */
+.gb-then {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 18px;
+  border-top: 1px solid var(--gb-line);
+}
+.gb-then span {
+  text-wrap: balance;
+}
+.gb-all {
+  padding: 14px 0;
+  border-top: 1px solid var(--gb-line);
+}
+.gb-kept {
+  padding: 0 0 14px;
+  color: var(--gb-second);
+}
+/* the note opens under its line: the row grows, it does not jump. It takes the focus, and its line at the left turns blue */
+.gb-note {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: gb-unfold 200ms var(--gb-out);
+}
+@keyframes gb-unfold {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+.gb-note:focus {
+  outline: 0;
+}
+.gb-note:focus-visible :is(.gb-note-to, .gb-note-text) {
+  border-left-color: var(--gb-accent);
+}
+.gb-note > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.gb-note-to,
+.gb-note-text {
+  margin: 0 0 0 0;
+  padding: 0 16px;
+  border-left: 3px solid var(--gb-line);
+}
+.gb-note-to {
+  color: var(--gb-second);
+  font-size: 13px;
+  line-height: 18px;
+}
+.gb-note-to span {
+  margin-right: 3px;
+}
+.gb-note-text {
+  padding-top: 2px;
+}
+.gb-note-do {
+  display: flex;
+  gap: 8px;
+  padding: 12px 0 16px;
+}
+
+/* ── the customer, with the one field that is missing ──────────────────── */
+.gb-customer {
+  display: grid;
+  gap: 24px;
+  max-width: 520px;
+}
+.gb-field {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.gb-field label {
+  font-weight: 600;
+}
+.gb .gb-field input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  /* the edge of a field has to be seen: 3 to 1 against the paper */
+  border: 1px solid var(--gb-faint);
+  border-radius: 6px;
+  background: var(--gb-paper);
+  box-shadow: inset 3px 0 0 var(--gb-accent);
+}
+.gb .gb-field input[aria-invalid='true'] {
+  border-color: var(--gb-ink);
+}
+.gb-miss {
+  min-height: 20px;
+}
+.gb-customer-do {
+  display: flex;
+  gap: 8px;
+}
+
+/* ── narrower windows: the same desk with less air ─────────────────────── */
+@container frame (max-width: 1340px) {
+  .gb-desk {
+    --gb-list-width: 288px;
+  }
+}
+@container frame (max-width: 1120px) {
+  .gb-desk {
+    --gb-list-width: 248px;
+  }
+  .gb-list header,
+  .gb-list li {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+/* the answer keeps its two columns in one line each: smaller type, and the fields give it some of their room */
+@container pane (max-width: 1040px) {
+  .gb-top .ab {
+    --ab-answer: max(600px, calc(100cqw - 280px));
+    --ab-who: 160px;
+    --ab-big: 17px;
+    --ab-small: 14px;
+  }
+  .gb-head {
+    width: 256px;
+  }
+  .gb-head .gb-fields > div {
+    grid-template-columns: 112px minmax(0, 1fr);
+  }
+}
+@container pane (max-width: 1000px) {
+  .gb-items :is(th, td) {
+    padding: 0 8px;
+  }
+  .gb-items th:nth-child(1) { width: 52px; }
+  .gb-items th:nth-child(3) { width: 84px; }
+  .gb-items th:nth-child(4) { width: 44px; }
+  .gb-items th:nth-child(5) { width: 44px; }
+  .gb-items th:nth-child(6) { width: 92px; }
+  .gb-items th:nth-child(7) { width: 156px; }
+  .gb-items th:nth-child(8) { width: 130px; }
+  .gb-items th:nth-child(9) { width: 84px; }
+  .gb-acts {
+    gap: 18px;
+  }
+}
+/* too narrow for nine columns: the unit moves beside the quantity, and the state column goes. The papers say the same.
+   The small buttons move under the title, and the answer takes the whole width, so that it covers the fields fully and not by half */
+@container pane (max-width: 860px) {
+  .gb-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 24px;
+  }
+  .gb-title {
+    grid-area: 1 / 1;
+  }
+  /* so that the open answer does not touch the second line of the title */
+  .gb-title p {
+    margin-top: 0;
+  }
+  .gb-top .ab {
+    grid-area: 1 / 2;
+    --ab-answer: 100cqw;
+    --ab-who: 180px;
+    --ab-big: 18px;
+    --ab-small: 15px;
+  }
+  .gb-acts {
+    grid-area: 2 / 1 / 3 / 3;
+    padding-top: 4px;
+  }
+  .gb-head {
+    margin-top: 12px;
+  }
+  .gb-col-unit,
+  .gb-col-state {
+    display: none;
+  }
+  .gb-when-tight {
+    display: inline;
+  }
+  .gb-items th:nth-child(4) { width: 60px; }
+  .gb-items td.gb-col-text {
+    white-space: normal;
+    line-height: 18px;
+  }
+  .gb-trail {
+    flex-wrap: wrap;
+    gap: 10px 0;
+  }
+  .gb-trail li {
+    flex: 0 0 33.33%;
+  }
+  .gb-trail li:nth-child(3n)::after {
+    display: none;
+  }
+}
+/* a narrow desk, for example in a page with margins: a slimmer list, and the type of an item goes, so that its name can
+   be read in one line */
+@container frame (max-width: 940px) {
+  .gb-desk {
+    --gb-list-width: 236px;
+  }
+}
+@container pane (max-width: 700px) {
+  .gb-items table:not(.gb-steps) :is(th, td):nth-child(3) {
+    display: none;
+  }
+}
+/* a low window: less air above the table, so that the marked rows stay in sight */
+@container frame (max-height: 730px) {
+  .gb-pane {
+    padding-top: 16px;
+  }
+  .gb-head {
+    min-height: 0;
+    margin-top: 16px;
+  }
+  .gb-net {
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+  }
+  .gb-fields {
+    row-gap: 3px;
+  }
+  .gb-items {
+    margin-top: 20px;
+  }
+  .gb-items td {
+    height: 44px;
+  }
+  .gb-list li {
+    height: 52px;
+    padding-top: 6px;
+  }
+}
+
+/* a very low window: the fields take one line each and the rows come closer, so that the marked rows are seen under
+   the open answer. The answer takes the whole width: its lines stay short in height, and it covers the fields fully */
+@container frame (max-height: 620px) {
+  .gb-top .gb-title p {
+    margin-top: 0;
+  }
+  .gb-top .ab {
+    --ab-answer: 100cqw;
+  }
+  .gb-pane .gb-head {
+    width: auto;
+  }
+  .gb-pane .gb-head .gb-fields {
+    row-gap: 0;
+  }
+  .gb-pane .gb-head .gb-fields dd {
+    display: flex;
+    gap: 4px;
+  }
+  .gb-pane .gb-items {
+    margin-top: 12px;
+  }
+  .gb-pane .gb-items td {
+    height: 40px;
+  }
+}
+
+/* ── the screens of the others ─────────────────────────────────────────── */
+.gb-other {
+  display: grid;
+  grid-template-rows: 48px minmax(0, 1fr);
+  height: 100%;
+  background: var(--gb-ground);
+}
+.gb-scroll {
+  min-height: 0;
+  overflow-y: auto;
+}
+.gb-column {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 640px);
+  margin: 0 auto;
+  padding: 32px 24px 40px;
+}
+.gb-column h3 {
+  margin-top: 12px;
+  color: var(--gb-second);
+  font-size: 13px;
+  font-weight: 600;
+}
+/* a note from the clerk */
+.gb-got {
+  padding: 12px 16px;
+  border-left: 3px solid var(--gb-accent);
+  border-radius: 0 6px 6px 0;
+  background: var(--gb-marked);
+}
+.gb-got p:first-child {
+  color: var(--gb-second);
+  font-size: 13px;
+  line-height: 18px;
+}
+.gb-got p + p {
+  margin-top: 2px;
+  font-size: 15px;
+  line-height: 22px;
+}
+/* the answer to a note that was passed on */
+.gb-got .gb-got-answer:last-child {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgb(31 79 216 / 0.22);
+}
+.gb-paper {
+  padding: 20px 24px 24px;
+  border: 1px solid var(--gb-line);
+  border-radius: 8px;
+  background: var(--gb-paper);
+}
+.gb-paper h2 {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 26px;
+  letter-spacing: -0.01em;
+}
+.gb-paper-state {
+  margin: 2px 0 16px;
+  color: var(--gb-second);
+}
+.gb-paper-state[data-open] {
+  color: var(--gb-ink);
+}
+.gb-paper .gb-fields {
+  padding: 14px 0;
+  border-top: 1px solid var(--gb-line);
+  border-bottom: 1px solid var(--gb-line);
+}
+.gb .gb-wide {
+  width: 100%;
+  height: 48px;
+  margin-top: 20px;
+  font-size: 16px;
+}
+.gb-back-line {
+  margin-top: 18px;
+}
+.gb-offer {
+  margin-top: 16px;
+  font-size: 15px;
+  line-height: 22px;
+}
+.gb-offer p + p {
+  margin-top: 4px;
+}
+.gb-offer .gb-offer-do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.gb-also {
+  border: 1px solid var(--gb-line);
+  border-radius: 8px;
+  background: var(--gb-paper);
+}
+.gb-also li {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  gap: 0 12px;
+  padding: 12px 24px;
+  color: var(--gb-second);
+}
+.gb-also li + li {
+  border-top: 1px solid var(--gb-line);
+}
+.gb-also b {
+  grid-row: span 2;
+  color: var(--gb-ink);
+}
+.gb-also span:nth-child(2) {
+  color: var(--gb-ink);
+}
+.gb-also span:nth-child(3) {
+  grid-column: 2;
+  grid-row: 2;
+}
+.gb-also span:nth-child(4) {
+  grid-column: 3;
+  grid-row: 1;
+}
+.gb-regions {
+  width: 100%;
+  border-collapse: collapse;
+}
+.gb-regions th {
+  height: 36px;
+  border-top: 1px solid var(--gb-line);
+  border-bottom: 1px solid var(--gb-line);
+  color: var(--gb-second);
+  font-size: 13px;
+  text-align: left;
+}
+.gb-regions td {
+  height: 52px;
+  border-bottom: 1px solid var(--gb-line);
+}
+.gb-regions td:last-child {
+  text-align: right;
+}
+.gb-regions th:nth-child(2) {
+  width: 30%;
+}
+.gb-regions th:nth-child(3) {
+  width: 104px;
+}
+/* the order that waits stands under the name of its region */
+.gb-regions small {
+  display: block;
+  color: var(--gb-second);
+  font-size: 14px;
+}
+.gb-regions td:has(small) {
+  padding: 8px 0;
+}
+.gb-regions td[data-open] {
+  font-weight: 600;
+}
+/* the technician works on a phone. On the desk it stands in the middle of the frame */
+.gb-technician {
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  padding: 24px;
+}
+.gb-device {
+  display: grid;
+  grid-template-rows: 48px minmax(0, 1fr);
+  width: 360px;
+  height: min(720px, 100%);
+  overflow: hidden;
+  border: 1px solid var(--gb-edge);
+  border-radius: 28px;
+  background: var(--gb-ground);
+  box-shadow: 0 0 0 6px var(--gb-paper), 0 0 0 7px var(--gb-edge), 0 18px 40px rgb(23 27 33 / 0.12);
+  font-size: 16px;
+  line-height: 22px;
+}
+.gb-device .gb-bar {
+  padding: 0 20px;
+}
+.gb-device .gb-scroll {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 16px;
+}
+.gb-device .gb-paper {
+  padding: 16px 16px 18px;
+}
+.gb-device :is(.gb-fields dt, .gb-got p:first-child, .gb-got p + p) {
+  font-size: 16px;
+  line-height: 22px;
+}
+.gb-device .gb-fields > div {
+  grid-template-columns: 92px minmax(0, 1fr);
+}
+
+/* ── the phone: a program made for the hand ────────────────────────────
+   One thing at a time, type of 16 px and more, everything to press 44 px
+   high. The button lies at the lower edge, where the thumb is. */
+.gb[data-narrow] {
+  font-size: 16px;
+  line-height: 22px;
+}
+.gb[data-narrow] .gb-outside {
+  flex-direction: column-reverse;
+  align-items: stretch;
+  gap: 0;
+  padding: 0 8px 6px;
+}
+.gb[data-narrow] .gb-outside-end {
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 8px;
+  line-height: 20px;
+}
+/* inside a page "You are:" stands in this line. It keeps its height, so nothing moves when "Start again" comes */
+.gb[data-narrow]:not([data-full]) .gb-outside {
+  position: relative;
+}
+.gb[data-narrow]:not([data-full]) .gb-outside-end {
+  position: absolute;
+  top: 0;
+  right: 8px;
+}
+.gb[data-narrow]:not([data-full]) .gb-switch {
+  display: block;
+}
+.gb[data-narrow]:not([data-full]) .gb-switch-label {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 8px;
+}
+.gb[data-narrow] .gb-again {
+  order: 2;
+  min-height: 44px;
+}
+.gb[data-narrow] .gb-part {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  white-space: nowrap;
+}
+.gb[data-narrow][data-full] .gb-switch-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.gb[data-narrow] .gb-switch,
+.gb[data-narrow] .gb-switch-row {
+  display: flex;
+  width: 100%;
+}
+.gb[data-narrow] .gb-switch label {
+  flex: 1 1 auto;
+}
+.gb[data-narrow] .gb-switch label > span {
+  height: 44px;
+  padding: 0 4px;
+}
+/* the smallest phones: four words don't fit beside each other, so they stand two by two */
+@media (max-width: 349.98px) {
+  .gb[data-narrow] .gb-switch-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.gb[data-narrow] .gb-frame {
+  border-width: 1px 0 0;
+  border-radius: 0;
+}
+.gb-phone {
+  /* the margin at both sides: 16 px on a phone. On a small tablet it grows, so that the column stays 640 px wide */
+  --gb-side: max(16px, calc((100cqw - 640px) / 2));
+  position: relative;
+  display: grid;
+  grid-template: 52px minmax(0, 1fr) auto / minmax(0, 1fr);
+  height: 100%;
+  background: var(--gb-paper);
+}
+.gb-phone .gb-bar {
+  height: 52px;
+  padding: 0 var(--gb-side);
+}
+.gb .gb-back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  margin-left: -4px;
+  padding: 0 8px 0 4px;
+  color: var(--gb-accent);
+  font-weight: 600;
+}
+.gb-back::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  margin-left: 4px;
+  border-bottom: 2px solid currentColor;
+  border-left: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+.gb-phone .gb-scroll {
+  padding: 20px var(--gb-side) 28px;
+}
+/* alone in the window, a pull at the top must not load the page again. Inside a page this rule must not hold: there the
+   page goes on when the program is at its end */
+.gb[data-full] :is(.gb-scroll, .ab-answer) {
+  overscroll-behavior: contain;
+}
+.gb-phone .gb-list {
+  margin: -20px calc(var(--gb-side) * -1) -28px;
+  background: var(--gb-ground);
+}
+.gb-phone .gb-list header {
+  padding: 20px var(--gb-side) 0;
+}
+.gb-phone .gb-list :is(h2, .gb-list-caps) {
+  font-size: 16px;
+}
+.gb-phone .gb-list ol {
+  overflow: visible;
+}
+.gb-phone .gb-list li {
+  height: 68px;
+  padding: 11px var(--gb-side) 0;
+}
+.gb-phone .gb-list li[aria-selected='true'] {
+  background: none;
+}
+.gb-phone .gb-title h2 {
+  font-size: 22px;
+  line-height: 28px;
+}
+.gb-phone .gb-title h2 span,
+.gb-phone .gb-title p,
+.gb-phone :is(.gb-net dt, .gb-net small, .gb-fields dt) {
+  font-size: 16px;
+  line-height: 22px;
+}
+.gb-phone .gb-head {
+  width: auto;
+  min-height: 0;
+  margin-top: 20px;
+}
+.gb-phone .gb-net dd {
+  font-size: 30px;
+  line-height: 36px;
+}
+.gb-phone .gb-fields {
+  row-gap: 8px;
+}
+.gb-phone .gb-fields > div {
+  grid-template-columns: 140px minmax(0, 1fr);
+}
+/* "Check stock" has a row of its own, with room for its word beside it. So nothing moves when the word comes */
+.gb-phone .gb-acts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 22px;
+  margin-top: 16px;
+  padding: 6px 0;
+  border-top: 1px solid var(--gb-line);
+  border-bottom: 1px solid var(--gb-line);
+}
+.gb-phone .gb-says:last-child {
+  grid-column: 1 / -1;
+}
+.gb-phone .gb-act {
+  min-width: 44px;
+  height: 44px;
+  line-height: 44px;
+}
+/* on the phone the word stands beside "Check stock", in full size. It is the last in its row, so nothing moves */
+.gb-phone .gb-act small {
+  position: static;
+  margin-left: 8px;
+  font-size: 16px;
+}
+/* the few words open under the whole row and start at its left edge, so they never leave the screen */
+.gb-phone .gb-acts {
+  position: relative;
+}
+.gb-phone .gb-says {
+  position: static;
+}
+.gb-phone .gb-says-box {
+  top: calc(100% + 6px);
+  left: 0;
+  max-width: 100%;
+}
+.gb-phone .gb-items {
+  margin-top: 24px;
+}
+.gb-phone .gb-items h3 {
+  flex-wrap: wrap;
+  padding-left: 0;
+  font-size: 16px;
+}
+.gb-phone .gb-items h3 button {
+  min-height: 44px;
+  margin-left: auto;
+}
+.gb-cards {
+  border-top: 1px solid var(--gb-line);
+}
+/* "View" brings an item into sight. The margin keeps it away from the edge */
+.gb-cards li {
+  scroll-margin: 64px 0;
+  border-bottom: 1px solid var(--gb-line);
+}
+/* on the phone the lines stand close: the frame is slimmer above and below, so that it touches no other line */
+.gb-cards .gb-paper-no[data-viewed] {
+  margin: 0 -4px;
+  padding: 0 4px;
+  box-shadow: 0 0 0 1px var(--gb-paper), 0 0 0 2.5px var(--gb-accent);
+}
+.gb .gb-cards li[data-marked] button {
+  box-shadow: inset 3px 0 0 var(--gb-accent);
+}
+.gb .gb-cards button {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 12px 0 12px 12px;
+  color: var(--gb-second);
+  transition: background-color 140ms ease, box-shadow 200ms ease;
+}
+.gb .gb-cards button[aria-pressed='true'] {
+  background: var(--gb-marked);
+}
+.gb .gb-cards button:focus-visible {
+  outline: 2px solid var(--gb-accent);
+  outline-offset: -2px;
+}
+.gb-card-top {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 0 4px;
+  color: var(--gb-ink);
+}
+.gb-cards button > span + span {
+  padding-left: 40px;
+}
+.gb-cards-total {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 0 0 12px;
+  font-weight: 600;
+}
+/* every open step on the phone: three lines under each other, no table with narrow columns */
+.gb-phone .gb-steps thead {
+  display: none;
+}
+.gb-phone .gb-steps tr {
+  display: block;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--gb-line);
+}
+.gb-phone .gb-steps td {
+  display: block;
+  height: auto;
+  padding: 0;
+  border: 0;
+  white-space: normal;
+}
+.gb-phone .gb-steps td:first-child {
+  font-weight: 600;
+}
+.gb-phone .gb-steps td + td {
+  color: var(--gb-second);
+}
+.gb-phone .gb-trail {
+  display: grid;
+  gap: 10px;
+  margin-top: 28px;
+  padding: 18px 0 0;
+  font-size: 16px;
+  white-space: normal;
+}
+.gb-phone .gb-trail li {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+}
+.gb-phone .gb-trail b {
+  grid-column: 2;
+  grid-row: 1;
+}
+.gb-phone .gb-trail li::after {
+  display: none;
+}
+/* the button at the lower edge, and the answer that rises above it */
+.gb-foot {
+  position: relative;
+  z-index: 4;
+  padding: 12px var(--gb-side) calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--gb-line);
+  background: var(--gb-paper);
+  --ab-bleed: var(--gb-side);
+  --ab-gap: 12px;
+  --ab-room: calc(100cqh - 112px);
+}
+.gb-phone:has(.gb-scrim) .gb-foot {
+  border-top-color: transparent;
+}
+.gb-scrim {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  background: rgb(23 27 33 / 0.32);
+  animation: gb-in 200ms ease;
+}
+.gb[data-narrow] :is(.gb-solid, .gb-edge) {
+  height: 44px;
+}
+.gb[data-narrow] .gb-then {
+  align-items: center;
+  min-height: 60px;
+  padding-top: 8px;
+}
+.gb[data-narrow] .gb-then .gb-link,
+.gb[data-narrow] .gb-all .gb-link,
+.gb[data-narrow] .gb-back-line .gb-link,
+.gb[data-narrow] .gb-field .gb-link {
+  min-height: 44px;
+}
+.gb[data-narrow] .gb-all {
+  padding: 0;
+}
+.gb[data-narrow] .gb-note-to {
+  font-size: 16px;
+  line-height: 22px;
+}
+.gb[data-narrow] .gb-field input {
+  height: 48px;
+}
+.gb[data-narrow] .gb-customer {
+  gap: 20px;
+}
+/* the others on a phone: their screen fills it */
+.gb[data-narrow] .gb-other {
+  grid-template-rows: 52px minmax(0, 1fr);
+}
+.gb[data-narrow] .gb-other .gb-bar {
+  height: 52px;
+  padding: 0 16px;
+}
+.gb[data-narrow] .gb-other .gb-bar p span:first-child:not(:only-child) {
+  display: none;
+}
+.gb[data-narrow] .gb-column {
+  padding: 16px 16px 32px;
+}
+.gb[data-narrow] .gb-paper {
+  padding: 16px 16px 20px;
+}
+.gb[data-narrow] .gb-offer {
+  font-size: 16px;
+}
+.gb[data-narrow] :is(.gb-got p, .gb-column h3, .gb-regions :is(th, small), .gb-fields dt) {
+  font-size: 16px;
+  line-height: 22px;
+}
+.gb[data-narrow] .gb-regions th:nth-child(2) {
+  width: 48px;
+}
+.gb[data-narrow] .gb-regions td:has(small) {
+  padding-right: 12px;
+}
+.gb[data-narrow] .gb-also li {
+  grid-template-columns: 52px minmax(0, 1fr);
+  padding: 12px 16px;
+}
+.gb[data-narrow] .gb-also span:nth-child(4) {
+  grid-column: 2;
+  grid-row: 3;
+}
+.gb[data-narrow] .gb-technician {
+  grid-template-rows: minmax(0, 1fr);
+  padding: 0;
+  place-items: stretch;
+}
+.gb[data-narrow] .gb-device {
+  grid-template-rows: 52px minmax(0, 1fr);
+  width: auto;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.gb[data-narrow] .gb-device .gb-bar {
+  height: 52px;
+  padding: 0 16px;
+}
+
+/* ── every state on one sheet ──────────────────────────────────────────── */
+.gb-states {
+  columns: 2 480px;
+  column-gap: 40px;
+}
+.gb-states figure {
+  break-inside: avoid;
+  margin-bottom: 36px;
+}
+.gb-states figcaption {
+  margin-bottom: 10px;
+  color: var(--gb-second);
+  font-size: 15px;
+  line-height: 22px;
+}
+/* on the sheet the answer does not float over anything: it stands under its button and takes its room.
+   The whole piece is shown a little smaller, so that two fit side by side. The page can set --gb-sheet-zoom.
+   The small type is made larger by the same amount, so that nothing arrives on the glass below 12 px */
+.gb-state {
+  zoom: var(--gb-sheet-zoom, 0.72);
+}
+.gb-states .ab {
+  --gb-least: calc(12.25px / var(--gb-sheet-zoom, 0.72));
+  --ab-small: max(15px, var(--gb-least));
+  width: 100%;
+  max-width: 760px;
+}
+.gb-states :is(.ab-caps, .ab-said, .ab-do button, .gb-then, .gb-link) {
+  font-size: max(15px, var(--gb-least));
+}
+.gb-states .ab-do button {
+  width: 64px;
+}
+.gb-states .ab-do {
+  margin-left: -8px;
+}
+.gb-states .ab-button {
+  width: max-content;
+  min-width: 320px;
+  margin-left: auto;
+}
+.gb-states .ab-answer {
+  position: static;
+  width: auto;
+  /* a little further under the button than in the program: at this size half a pixel would show a line between the two */
+  margin-top: -3.5px;
+  box-shadow: none;
+  animation: none;
+}
+.gb-states:not([data-narrow]) .ab[data-open] .ab-button {
+  clip-path: inset(-2px -2px 1.5px -12px);
+}
+.gb-states:not([data-narrow]) .ab[data-open] .ab-button::before {
+  bottom: 2px;
+}
+.gb-states figure:not([data-open]) .ab {
+  width: max-content;
+}
+/* on a phone: one under the other, in full size, the answer above its button as it rises there */
+.gb-states[data-narrow] {
+  columns: 1;
+}
+.gb-states[data-narrow] figcaption {
+  font-size: 16px;
+}
+.gb-states[data-narrow] .gb-state {
+  zoom: 1;
+}
+.gb-states[data-narrow] .ab {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 10px;
+  width: 100%;
+}
+/* also at rest it is as wide as the phone, as in the program: the label is short, and the count stands at the right end */
+.gb-states[data-narrow] figure:not([data-open]) .ab {
+  width: 100%;
+}
+.gb-states[data-narrow] .ab-button {
+  width: 100%;
+  min-width: 0;
+}
+.gb-states[data-narrow] .ab-answer {
+  max-height: none;
+  margin: 0;
+  border-width: 1.5px;
+  border-radius: 16px;
+}
+.gb-states[data-narrow] .ab {
+  --ab-bleed: 16px;
+}
+.gb-states[data-narrow] .gb-then {
+  align-items: center;
+  min-height: 60px;
+  padding-top: 8px;
+}
+
+/* the sheet alone in the window: /run/grey-button?states */
+.gb-sheet {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+}
+.gb-sheet h1 {
+  margin: 0 0 32px;
+  color: #171b21;
+  font: 600 19px/26px 'Hanken Grotesk Variable', system-ui, sans-serif;
+}
+body:has(.gb-sheet) {
+  margin: 0;
+  background: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gb,
+  .gb *,
+  .gb *::before,
+  .gb *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+[data-motion='off'] :is(.gb, .gb *, .gb *::before, .gb *::after) {
+  animation-duration: 1ms !important;
+  transition-duration: 1ms !important;
+}

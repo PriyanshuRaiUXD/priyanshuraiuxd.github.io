@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>The tries, lab</title></head>
+<!-- the line with all versions: every state, light and dark, and one tall section with a stage that stands still. ?big = one knot large -->
+<body style="margin:0"><div id="r"></div>
+<script type="module">
+import RefreshRuntime from '/@react-refresh'; RefreshRuntime.injectIntoGlobalHook(window); window.$RefreshReg$=()=>{}; window.$RefreshSig$=()=>(t)=>t; window.__vite_plugin_react_preamble_installed__=true;
+</script>
+<script type="module">
+import {createElement as h, useState} from 'react'; import {createRoot} from 'react-dom/client'; import '@fontsource-variable/hanken-grotesk'; import '/src/ui/kit.css'; import '/src/cases/case.css';
+const {Knots,knot,useTries}=await import('/src/cases/tries.tsx'), q=new URLSearchParams(location.search), slim=innerWidth<600, names=['a warning','the big button hangs up','it sleeps','it asks'];
+const Big=()=>h('svg',{viewBox:'-60 -30 120 60',width:1200},[[0,0],[0.4,1],[0.8,1],[1,0.6],[1,0]].slice(+(q.get('big')||4)).map(([k,l],i)=>knot(120,k,l).map((d,j)=>h('path',{key:i+'-'+j,d,fill:'none',stroke:'#f4b81c',strokeWidth:4}))));
+const S=({tone,n=4})=>{const [at,setAt]=useState(1),[t,setT]=useState(0); return h('div',{'data-tone':tone,style:{padding:'20px 0',background:tone==='dark'?'#111a2e':'#F5DDCE',color:tone==='dark'?'#fff':'#17181b'}},
+  h(Knots,{names:Array.from({length:n},(_,i)=>names[i%4]),at,tied:t,onAt:(k)=>{setAt(k);setT(Math.max(t,k-1));}}));};
+const All=()=>h('div',null,[0,1,2,3].map((t)=>h('div',{key:t,style:{background:'#F5DDCE',padding:'14px 0'}},h(Knots,{names,at:t+1,tied:t,onAt:()=>{}}))),h(S,{tone:'light'}),h(S,{tone:'dark',n:5}),h(S,{tone:'dark',n:7}));
+const STOPS=[{u:0,n:1},{u:.14,n:1,broke:true},{u:.28,n:2},{u:.4,n:2,broke:true},{u:.54,n:3},{u:.68,n:3,broke:true},{u:.82,n:4}];
+const Stage=()=>{const t=useTries(STOPS); window.t=t; return h('section',{ref:t.sec,style:{height:'320svh',background:'#D5DFCB'}},h('div',{style:{position:'sticky',top:0,height:'100svh'}},h('i',{style:{position:'absolute',left:0,top:222,width:slim?20:80,height:4,background:'#f4b81c'}}),h('i',{style:{position:'absolute',left:slim?innerWidth-20:80+4*76,top:222,right:0,height:4,background:'#f4b81c'}}),h('h2',{className:'k-h',style:{position:'absolute',left:slim?20:80,top:120}},`Try ${t.at}, ${t.broke?'it breaks':'it works'}, stop ${t.i}`),h(Knots,{names,at:t.at,tied:t.tied,onAt:t.pick,style:{position:'absolute',left:slim?20:80,top:200,width:slim?innerWidth-40:undefined}}),h('button',{className:'k-btn',style:{position:'absolute',left:slim?20:80,top:340},onClick:()=>t.go(Math.min(6,t.i+1))},'Go on')));};
+createRoot(document.getElementById('r')).render(h('main',{id:'main',className:'board','data-phone':slim?'':undefined},q.has('big')?h(Big):[h(All,{key:1}),h(Stage,{key:2}),h('div',{key:3,style:{height:'60vh'}})]));
+</script></body></html>

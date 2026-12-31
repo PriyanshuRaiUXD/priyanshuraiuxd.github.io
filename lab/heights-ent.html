@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Heights, ENT viewer</title>
+<style>body{margin:0}.gap{height:100vh}</style>
+<!-- ?only=1..4 shows one drawing alone at 1200 x 660, &z=3&x=600&y=300 looks closer at a place -->
+<main class="board"><article class="c-case p-zeiss" data-tone="dark" style="--from:#12110f;--to:#2b2723"><div id="r"></div></article></main>
+<script type="module">
+import RefreshRuntime from '/@react-refresh'; RefreshRuntime.injectIntoGlobalHook(window); window.$RefreshReg$=()=>{}; window.$RefreshSig$=()=>(t)=>t; window.__vite_plugin_react_preamble_installed__=true;
+</script>
+<script type="module">
+import {createElement as h} from 'react'; import {createRoot} from 'react-dom/client';
+const [,{Heights},{HEIGHTS}]=await Promise.all([import('/src/ui/kit.css'),import('/src/cases/kit.tsx'),import('/src/cases/zeiss/heights.tsx')]);
+const q=new URLSearchParams(location.search),only=+q.get('only'),z=+(q.get('z')||1),root=createRoot(document.getElementById('r')),t0=performance.now();
+if(only){document.querySelector('.c-case').style.cssText='--from:#1d1b18;--to:#1d1b18;min-height:0;width:1200px;height:660px';root.render(h('div',{style:{width:1200,height:660,overflow:'hidden'}},h('div',{style:{width:1200,height:660,transformOrigin:'0 0',transform:`translate(${600-z*+(q.get('x')||600)}px,${330-z*+(q.get('y')||330)}px) scale(${z})`}},HEIGHTS[only-1].draw)));}
+else root.render([h('div',{className:'gap',key:1}),h(Heights,{key:2,steps:HEIGHTS,title:'Zooming out'}),h('div',{className:'gap',key:3})]);
+window.HEIGHTS=HEIGHTS; requestAnimationFrame(()=>{window.TOOK=Math.round(performance.now()-t0)});
+</script></html>

@@ -1,0 +1,6 @@
+/* the ear on the strip (phone) */
+.z-ph { position: relative; } .z-ph-head { left: 0; width: 100%; height: calc(100 * var(--u)); top: calc(-80 * var(--u)); } .z-ph-ear { height: calc(652 * var(--u)); }
+.z-ph-q { padding: 0 24px; } .z-ph-q .p-h { margin-top: 20px; max-width: 300px; } .z-ph-q .p-p { margin-top: 12px; max-width: 17em; }
+.z-ph-t { margin-top: 84px; } .z-ph-w { padding: 0 60px 0 24px; min-height: 158px; } .z-ph-w .p-p { margin-top: 8px; } .z-ph-w .k-num { font-weight: 600; }
+.z-ph-b { position: relative; height: clamp(224px, (100svh - 250px) / 2, 350px); } .z-ph-b + .z-ph-b { margin-top: 4px; } .board .z-ph-b > button:not(.k-btn) { position: absolute; z-index: 2; inset: 0; width: 100%; display: flex; align-items: flex-end; gap: 0.35em; padding: 0 24px 12px; font-size: 17px; } .z-ph-b b { font-weight: 600; } .z-ph-b span { opacity: 0.74; } .z-ph-b:last-child > button:not(.k-btn) { padding-bottom: 72px; } .board .z-ph-b > .k-btn { position: absolute; z-index: 3; left: 24px; bottom: 10px; } .board .z-ph-b > .k-btn[data-quiet] { background: #12110f; }
+.z-ph-own { padding: 14px 60px 56px 24px !important; } .z-ph-own b { display: block; }

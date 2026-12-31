@@ -1,0 +1,176 @@
+/* ═══ THE PAGE OF THE GREY BUTTON ═══════════════════════════════════════════
+   Ink on a cool paper, one golden line: the current. Each window has a build
+   of its own. Order of this file: the opening, the program, who can open it,
+   is one sentence enough, the three loops, the end. */
+.p-grey-button { --g-ink: #1b1f24; --g-key: #d8dce3; color: var(--g-ink); }
+
+/* ── 1. the opening: one stage, one camera ─────────────────────────────── */
+/* one window of scrolling, not more: then the program follows */
+.g-open { position: relative; height: 200svh; }
+.g-stage { position: sticky; top: 0; height: 100svh; min-height: 420px; overflow: clip; }
+.g-stage > .gw-c { position: absolute; inset: 0; width: auto; }
+.g-words { position: absolute; z-index: 2; left: 0; right: 0; top: 0; display: grid; justify-items: center; gap: clamp(10px, 1.9svh, 18px); padding: clamp(72px, 10svh, 112px) var(--pad) 0; text-align: center; pointer-events: none; will-change: opacity, transform; }
+.g-words > * { animation: g-up 420ms var(--out) backwards; } .g-words > :nth-child(2) { animation-delay: 50ms; } .g-words > :nth-child(3) { animation-delay: 90ms; } @keyframes g-up { from { opacity: 0; transform: translateY(10px); } }
+.board .g-words h1 { font-size: min(clamp(36px, 4.5vw, 68px), 8.6svh); line-height: 1.06; max-width: 15em; }
+/* what it is and for whom: the second largest thing in the window. A press changes it, in the same place */
+.g-why { display: grid; max-width: 34em; font-size: clamp(18px, 1.5vw, 24px); line-height: 1.3; letter-spacing: -0.008em; color: var(--soft); text-wrap: balance; } @keyframes g-say { from { opacity: 0; transform: translateY(6px); } }
+/* both sentences lie in the same place, so the words above the drawing never change their height */
+.g-why > span { grid-area: 1 / 1; opacity: 0; transition: opacity 160ms ease; } .g-why > span[data-on] { opacity: 1; transition: opacity 320ms ease 140ms; } .g-why > span + span { color: var(--ink); font-weight: 540; }
+/* on the phone logo and name stand in the row above, so what kind of project it is gets a line of its own */
+.g-own { display: none; }
+.board .g-knew { position: absolute; z-index: 2; left: 0; right: 0; top: 0; padding: clamp(84px, 12svh, 124px) var(--pad) 0; text-align: center; font-size: min(clamp(30px, 3.7vw, 56px), 7.4svh); line-height: 1.1; pointer-events: none; }
+/* a few words with a thin line down to what they mean */
+.g-press, .g-say { position: absolute; z-index: 2; margin: 0; white-space: nowrap; pointer-events: none; }
+.g-press { font-size: 18px; font-weight: 600; line-height: 1.2; text-align: center; transition: opacity 240ms ease; animation: g-fade 420ms ease 500ms backwards; } .g-press[data-off] { opacity: 0; }
+.g-press i, .g-say i { display: block; width: 1px; background: currentColor; opacity: 0.55; } .g-press i { height: 16px; margin: 6px auto 0; }
+.g-say { font-size: 17px; line-height: 1.25; will-change: transform, opacity; } .g-say b { display: block; font-weight: 620; } .g-say span { display: block; color: var(--soft); } .g-say i { height: 18px; margin: 6px 0 0 34px; }
+/* in a narrow window the two labels stand closer together than their words are long: then they break */
+.g-stage .g-say:not([data-free]) { width: max-content; white-space: normal; text-wrap: balance; }
+.g-say[data-free] { white-space: normal; font-size: 16px; text-wrap: balance; }
+.g-follow { position: absolute; z-index: 2; left: 50%; translate: -50% 0; margin: 0; padding: 3px 12px; border-radius: 8px; background: var(--from); font-size: 16px; color: var(--soft); white-space: nowrap; opacity: 0; transition: opacity 300ms ease; pointer-events: none; } .g-follow[data-on] { opacity: 1; transition: opacity 500ms ease 500ms; }
+.g-follow::after { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 0 3px 10px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; rotate: 45deg; }
+
+/* the opening without a camera: less motion, or a very low window */
+.g-open-flat { height: auto; padding: 0 0 calc(var(--gap) / 3); } .g-open-flat .g-words { position: relative; pointer-events: auto; } .g-flat-pic { margin-top: clamp(64px, 9svh, 96px); }
+.board .g-open-flat .g-knew { position: relative; padding-top: clamp(28px, 5svh, 56px); }
+/* a narrow, wide-lying window (a phone held sideways): the drawing is larger than the window and loses its left end, so the labels and the button keep their size. Logo and name stand in the row above already */
+@media (max-width: 999.98px) { .g-open-flat:not([data-phone]) .g-flat-pic, .g-end:not([data-phone]) .g-end-pic { width: 120%; margin-left: -20%; } .board .g-open-flat:not([data-phone]) .g-key { padding: 0; font-size: min(17px, 1.9vw); } }
+@media (max-height: 499.98px) and (min-width: 600px) { .g-open-flat .g-words > .k-lock { display: none; } }
+
+/* on the phone: words at the left edge, the wire runs down. One move of the thumb takes the camera all the way */
+.g-open[data-phone]:not(.g-open-flat) { height: 180svh; }
+.g-open[data-phone] .g-words { justify-items: start; gap: 12px; padding: calc(var(--row) + clamp(10px, 2.6svh, 26px)) var(--pad) 0; text-align: left; } .g-open[data-phone] .g-words .k-lock { display: none; }
+.board .g-open[data-phone] .g-words h1 { font-size: 35px; line-height: 1.08; } .g-open[data-phone] .g-why { font-size: 18px; max-width: 20em; text-wrap: pretty; }
+.g-open[data-phone] .g-own { display: block; margin-bottom: -4px; font-size: 16px; line-height: 1.3; color: var(--soft); }
+/* the current comes down along the right edge: the sentence keeps clear of it */
+.board .g-open[data-phone] .g-knew { padding: calc(var(--row) + 16px) 84px 0 var(--pad); text-align: left; font-size: 28px; line-height: 1.12; text-wrap: balance; }
+.g-key { position: relative; } .g-key::after { content: ''; position: absolute; inset: -6px 0; } .g-open[data-phone] .g-key { font-size: 16px; } .g-open[data-phone] .g-press { font-size: 17px; }
+.g-open-flat[data-phone] .g-flat-pic { margin-top: 8px; }
+
+@media (prefers-reduced-motion: reduce) { .g-words > *, .g-press { animation: none; } .g-why > span { transition: none !important; } }
+
+/* ── 2. the program: it stops under the row of the site, complete in one window ── */
+/* the ground behind that row ends where the program begins. On the other pages it fades out 40 px further down, over the switch "You are" */
+.board:has(.p-grey-button) > .b-top::before { bottom: 4px; background: linear-gradient(var(--g) 86%, transparent); }
+.g-runs { position: relative; scroll-margin-top: max(0px, calc(88px - var(--gap) * 0.42)); padding: calc(var(--gap) * 0.42) 0 calc(var(--gap) * 0.2); --app-top: 60px; --app-h: max(420px, min(700px, 100svh - 112px)); }
+.g-runs-w { display: grid; justify-items: center; gap: 12px; padding: 0 var(--pad) 22px; text-align: center; } .g-runs-w p { font-size: clamp(18px, 1.45vw, 23px); line-height: 1.3; color: var(--soft); text-wrap: balance; }
+.g-app { height: calc(var(--app-h) + 44px + 24svh); }
+.g-app-s { position: sticky; top: var(--app-top); width: min(1312px, 100vw - 64px); margin: 0 auto; --gb-height: var(--app-h); }
+.g-app-alone { display: flex; justify-content: flex-end; gap: 8px 28px; height: 44px; padding: 0 20px; font-size: 16px; white-space: nowrap; } .board .g-app-alone :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; }
+/* the way back to the count stands at the left, where the eye comes in. In a narrow window the row has room for one of the two, and the way back is the one that is needed then */
+.g-app-back { margin-right: auto; animation: g-fade 400ms ease 300ms backwards; }
+@media (max-width: 639.98px) { .g-app-alone:has(.g-app-back) a { display: none; } }
+@media (max-width: 1080px) { .g-runs { --app-h: max(420px, min(700px, 100svh - 176px)); } .g-app-s { width: calc(100vw - 32px); } }
+[data-phone] .g-runs { --app-top: var(--row); --app-h: min(86svh, 100svh - var(--row) - 48px); padding-top: 36px; } [data-phone] .g-runs-w { justify-items: start; text-align: left; } [data-phone] .g-app-s { width: 100%; } [data-phone] .g-runs-w p { font-size: 18px; }
+
+/* two sentences in one place: the room is as high as the higher one, so nothing jumps */
+.g-swap { display: grid; } .g-swap > * { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 180ms ease, visibility 0s 180ms; } .g-swap > [data-on] { opacity: 1; visibility: visible; transition: opacity 380ms ease 200ms, visibility 0s; }
+
+/* ── 3. who can open it: ninety small buttons, first a heap, then five rows ── */
+.g-who-top { display: grid; gap: clamp(18px, 2.6svh, 28px); }
+.g-who-ask > div { display: flex; flex-wrap: wrap; gap: 10px; align-self: start; } .board .g-who-ask .k-btn { min-height: 46px; }
+.g-who-ask > p { align-self: start; justify-self: start; font-size: clamp(19px, 1.5vw, 24px); font-weight: 540; line-height: 1.3; }
+/* what the 90 are stands above the question, as its first line */
+.g-who-what { margin-bottom: calc(clamp(18px, 2.6svh, 28px) * -0.45); font-size: clamp(18px, 1.45vw, 23px); line-height: 1.3; color: var(--soft); }
+/* the golden one in the sentence: the colour of the 44 below */
+.g-who-top h2 .g-unit { position: static; display: inline-block; width: 0.62em; height: 0.42em; margin: 0 0.2em 0 0.06em; border-width: 1.5px; border-radius: 0.09em; vertical-align: 0.07em; background: var(--gold); transition: none; }
+.g-who-area { position: relative; margin-top: clamp(22px, 4svh, 40px); transition: height 700ms var(--io); }
+.g-who-rows { position: absolute; left: 0; right: 0; top: 0; opacity: 0; visibility: hidden; transition: opacity 300ms ease, visibility 0s 300ms; } [data-sorted] .g-who-rows { opacity: 1; visibility: visible; transition: opacity 500ms ease 700ms, visibility 0s; }
+.g-who-rows li { border-top: 1px solid var(--hair); } .g-who-rows li:last-child { border-bottom: 1px solid var(--hair); }
+.board .g-who-rows li > button { display: grid; grid-template-columns: minmax(200px, 17.5em) minmax(0, 1fr) auto; align-items: center; gap: 0 clamp(16px, 2vw, 32px); width: 100%; min-height: 60px; padding: 4px 10px 4px 0; border-radius: 0; text-align: left; transition: background-color 160ms ease; }
+@media (hover: hover) { .board .g-who-rows li > button:hover { background: rgb(255 255 255 / 0.6); } .board .g-who-rows li > button:hover .g-who-go { text-decoration-color: currentColor; } }
+.g-who-name { font-size: clamp(17px, 1.3vw, 20px); font-weight: 580; line-height: 1.25; } .g-who-name em { display: inline-block; margin-left: 12px; padding: 1px 10px 2px; border-radius: 99px; box-shadow: inset 0 0 0 1px currentColor; font-style: normal; font-size: 15px; font-weight: 500; white-space: nowrap; vertical-align: 1px; }
+.g-who-slot { position: relative; align-self: stretch; } .g-who-slot b { position: absolute; top: 50%; translate: 0 -50%; font-family: var(--serif); font-size: clamp(26px, 2.2vw, 34px); font-weight: 350; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+.g-who-go { font-size: 16px; font-weight: 520; text-decoration: underline; text-underline-offset: 0.26em; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 34%, transparent); white-space: nowrap; }
+/* the small buttons: a cap with its line, as in the drawing */
+.g-units { position: absolute; inset: 0; pointer-events: none; }
+.g-unit { box-sizing: border-box; position: absolute; left: 0; top: 0; width: var(--uw); height: var(--uh); border: 1.3px solid var(--g-ink); border-radius: 4px; background: var(--g-key); box-shadow: inset 0 -2.5px 0 -1.2px var(--g-ink); transition: transform 860ms cubic-bezier(0.65, 0, 0.18, 1), background-color 520ms ease; }
+[data-lit] .g-unit[data-other] { background: var(--gold); }
+/* the 90 have landed: the rows stand in the page like any list, and an answer that opens under one moves the rows below it and their small buttons at once */
+[data-landed] .g-who-area { transition: none; } [data-landed] .g-who-rows { position: relative; } [data-landed] .g-unit { transition: background-color 520ms ease; }
+/* what the button says then: the real one, under its row, in line with the small buttons */
+.g-who-says:not(:empty) { scroll-margin: 96px 0 20px; display: grid; justify-items: start; gap: 6px; padding: 6px 0 22px var(--slot, 0px); animation: g-fade 280ms ease; }
+/* it is a piece of the program, without the frame and the fixed height of the whole one */
+.g-says.gb { display: block; width: 100%; max-width: 760px; height: auto; columns: auto; --gb-sheet-zoom: 1; } .g-says figure { margin: 0; }
+/* below 1080 px the bar of the site lies at the lower edge: the answer comes to rest above it */
+@media (max-width: 1080px) { .g-who-says:not(:empty) { scroll-margin-bottom: 84px; } } [data-phone] .g-who-says:not(:empty) { scroll-margin: calc(var(--row) + 12px) 0 16px; }
+.g-who-says > p { font-size: 16px; } .board .g-who-says > p button { min-height: 44px; }
+.board .g-who-rows li[data-open] > button .g-who-go { text-decoration-color: currentColor; }
+/* what the cases changed is said after the visitor has seen them */
+.g-who:not([data-sorted]) .g-who-end { display: none; } .g-who-end { animation: g-fade 600ms ease 700ms backwards; } @keyframes g-fade { from { opacity: 0; } }
+.g-who-end { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px clamp(28px, 5vw, 80px); margin-top: clamp(26px, 4svh, 44px); max-width: 1100px; } .g-who-end > p:first-child { font-size: clamp(18px, 1.4vw, 21px); line-height: 1.42; }
+/* a window of middle width: the way to the program stands under the name, so the row of small buttons has room */
+.board [data-mid] .g-who-rows li > button { grid-template-columns: minmax(180px, 14em) minmax(0, 1fr); min-height: 72px; } [data-mid] .g-who-name { grid-column: 1; align-self: end; } [data-mid] .g-who-slot { grid-column: 2; grid-row: 1 / 3; } [data-mid] .g-who-go { grid-column: 1; grid-row: 2; align-self: start; font-size: 15px; }
+/* narrow: each row is a block of its own, the small buttons stand in lines of fifteen */
+.board [data-narrow] .g-who-rows li > button { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 14px 0 12px; } [data-narrow] .g-who-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding-right: 52px; } [data-narrow] .g-who-name em { margin-left: 0; font-size: 16px; } [data-narrow] .g-who-slot { height: calc(var(--n) * var(--lines) * 1px); } .board [data-narrow] .g-who-rows li > button { position: relative; } [data-narrow] .g-who-slot { position: static; } [data-narrow] .g-who-slot b { left: auto; right: 0; top: 9px; translate: none; font-size: 28px; } [data-narrow] .g-who-go { justify-self: start; padding: 4px 0; } [data-narrow] .g-who-end { grid-template-columns: 1fr; }
+[data-narrow] .g-who-says:not(:empty) { padding: 0 0 18px; } [data-narrow] .g-says { max-width: none; }
+[data-narrow] .g-who-ask > div { display: grid; grid-template-columns: 1fr 1fr; } .board [data-narrow] .g-who-ask .k-btn { padding: 0 10px; white-space: normal; text-align: center; min-height: 52px; }
+
+/* ── 4. is one sentence enough: four buttons on one wire ───────────────── */
+.g-en { --en-gap: clamp(18px, 2.4vw, 40px); overflow: clip; }
+.g-en-row { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 var(--en-gap); margin-top: clamp(36px, 6svh, 60px); font-family: var(--text); }
+.g-en-row > li { position: relative; display: grid; grid-template-rows: auto auto minmax(214px, 1fr) auto; padding-top: 34px; }
+/* the wire: a thin track, and on it the golden line, piece by piece. A piece runs from one button to the next */
+.g-en-wire { position: absolute; left: calc(var(--pad) * -1); right: calc(var(--pad) * -1); top: 5px; height: 4px; background: linear-gradient(var(--hair), var(--hair)) 0 50% / 100% 1px no-repeat; pointer-events: none; }
+.g-en-wire > i, .g-en-row > li::before { content: ''; position: absolute; top: 5px; height: 4px; background: var(--gold); transform: scaleX(0); transform-origin: 0 50%; transition: transform 520ms var(--out); }
+.g-en-wire > i { left: 0; top: 0; width: calc(var(--pad) + 2px); transform: none; }
+.g-en-row > li::before { left: 0; width: calc(100% + var(--en-gap)); } .g-en-row > li:nth-last-child(2)::before { width: calc(100% + var(--pad)); } .g-en-row > li[data-passed]::before { transform: none; }
+.g-en-row > li::after { content: ''; position: absolute; z-index: 1; left: -1px; top: 0; width: 14px; height: 14px; border: 1.5px solid var(--g-ink); border-radius: 50%; background: #fff; transition: background-color 300ms ease 300ms; } .g-en-row > li[data-reached]::after { background: var(--gold); }
+.g-en-row h3 { margin-bottom: 14px; font-size: clamp(17px, 1.3vw, 20px); font-weight: 620; line-height: 1.25; }
+/* buttons as in work software: 52 high, a thin line. Silent and tip are grey, the error one looks ready, ours says how many are open */
+.board .g-en-b { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; max-width: 320px; height: 52px; padding: 0 7px 0 18px; border: 1.5px solid #b9c0ca; border-radius: 8px; background: #e9ecf1; color: #3b434e; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; text-align: left; transition: background-color 140ms ease, transform 90ms ease; }
+.board button.g-en-b:active { background: #dadfe7; transform: translateY(1px); } .board .g-en-b[data-live] { border-color: #1f4fd8; background: #1f4fd8; color: #fff; } .board button.g-en-b[data-live]:active { background: #173ba6; }
+.board [data-kind='silent'] .g-en-b, .board [data-kind='tip'] .g-en-b { color: #5c6570; }
+.g-en-b small { height: 36px; padding: 0 11px; border-left: 1px solid #b9c0ca; font-size: inherit; line-height: 36px; }
+.g-en-says { grid-area: 3 / 1; padding-top: 12px; font-size: 16px; line-height: 1.4; } .g-en-says > * { animation: g-say 260ms var(--out) both; } .g-en-ghost { visibility: hidden; pointer-events: none; } .g-en-ghost > * { animation: none; }
+.g-en-none { color: var(--soft); }
+.g-en-tip { position: relative; display: inline-block; padding: 7px 12px; border-radius: 6px; background: #171b21; color: #fff; } .g-en-tip::before { content: ''; position: absolute; left: 22px; top: -5px; width: 10px; height: 10px; background: inherit; rotate: 45deg; }
+.g-en-error { display: flex; gap: 10px; align-items: flex-start; max-width: 320px; padding: 11px 14px; border: 1.5px solid #171b21; border-radius: 8px; background: #fff; } .g-en-error i { flex: none; width: 22px; height: 22px; border-radius: 50%; background: #171b21; color: #fff; font-style: normal; font-weight: 700; font-size: 15px; line-height: 22px; text-align: center; }
+.g-en-answer { max-width: 320px; margin-top: -13.5px; padding: 16px 18px 6px; border: 1.5px solid #171b21; border-radius: 0 0 8px 8px; background: #fff; color: #171b21; } .g-en-answer > p { font-size: 18px; line-height: 1.25; } .g-en-answer li { display: grid; padding: 10px 0; border-top: 1px solid #dde1e7; } .g-en-answer ul { margin-top: 12px; } .g-en-answer li b { font-weight: 600; } .g-en-answer li span { color: #565f6b; } .g-en-answer li em { font-style: normal; }
+[data-kind='all'][data-tried] .g-en-b { border-color: #171b21; border-bottom-color: transparent; border-radius: 8px 8px 0 0; background: #fff; color: #171b21; }
+.g-en-knows { display: grid; align-content: start; gap: 4px; min-height: 7.4em; padding-top: 18px; } .g-en-knows small { font-size: 16px; color: var(--soft); } .g-en-knows span { font-family: var(--serif); font-size: clamp(24px, 2.1vw, 32px); font-weight: 350; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; animation: g-say 320ms var(--out) both; } .g-en-knows span:empty::before { content: '\2026'; color: var(--hair); }
+/* three quiet lines under the four: no cards, no pictures */
+.g-en-rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px var(--en-gap); margin-top: clamp(30px, 5svh, 52px); font-size: clamp(17px, 1.3vw, 20px); line-height: 1.38; color: var(--soft); } .g-en-rules li { padding-top: 14px; border-top: 1px solid var(--hair); text-wrap: balance; }
+/* one under the other: the wire runs down the left edge */
+@media (max-width: 1099.98px) {
+  .g-en-row { grid-template-columns: 1fr; margin-top: 30px; padding-top: 18px; } .g-en-row > li { grid-template-rows: auto auto auto auto; padding: 0 0 40px 34px; }
+  .g-en-wire { left: 5px; right: auto; top: 0; bottom: 0; width: 4px; height: auto; background: linear-gradient(var(--hair), var(--hair)) 50% 0 / 1px 100% no-repeat; } .g-en-wire > i { width: 4px; height: 20px; }
+  .g-en-row > li::before { left: 5px; top: 2px; width: 4px !important; height: 100%; transform: scaleY(0); transform-origin: 50% 0; } .g-en-row > li::after { left: 0; top: 2px; }
+  .g-en-says { grid-area: auto; min-height: 0; padding-bottom: 4px; } .g-en-ghost { display: none; } .g-en-knows { min-height: 0; padding-top: 12px; } .g-en-knows span { font-size: 26px; }
+  .g-en-rules { grid-template-columns: 1fr; gap: 12px; margin-top: 4px; } .g-en-rules li { padding-top: 12px; }
+}
+
+/* ── 5. inside the loops ───────────────────────────────────────────────── */
+.g-deep { padding-top: 10px; padding-left: calc(var(--pad) + 8px); }
+.g-never-two { display: grid; grid-template-columns: repeat(2, minmax(0, 340px)); gap: 28px clamp(28px, 5vw, 72px); margin: clamp(26px, 4svh, 40px) 0; font-family: var(--text); }
+.g-never-two figcaption { margin-bottom: 10px; font-size: 16px; font-weight: 560; } .board .g-never-b { max-width: none; border-color: #171b21; border-bottom-color: transparent; border-radius: 8px 8px 0 0; background: #fff; color: #171b21; } .g-never-b small { border-left: 0; border-radius: 5px; background: #e9ecf1; }
+.g-never-two blockquote { display: grid; gap: 4px; margin: -1.5px 0 0; padding: 14px 18px 16px; border: 1.5px solid #171b21; border-top: 0; border-radius: 0 0 8px 8px; background: #fff; color: #171b21; font-size: 17px; line-height: 1.35; } .g-never-two blockquote b { font-size: 19px; font-weight: 600; } .g-never-two blockquote span { color: #565f6b; }
+.g-never-rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px clamp(24px, 3.4vw, 56px); max-width: 1100px; margin-top: clamp(26px, 4svh, 40px); } .g-never-rules li { padding-top: 14px; border-top: 1px solid currentColor; font-size: clamp(17px, 1.3vw, 20px); line-height: 1.38; text-wrap: pretty; }
+/* the message on its way: the wire runs through the new line */
+.g-change-pic { --in: 26px; position: relative; display: flex; justify-content: center; align-items: flex-end; gap: clamp(40px, 9vw, 150px); padding: 6px 0 4px; overflow: clip; }
+.g-change-pic pre { position: relative; margin: 0; padding: 18px 0; border: 1.5px solid #171b21; border-radius: 8px; background: #fff; color: #171b21; font: 500 16px/30px ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, Menlo, monospace; } .g-change-pic code { display: block; padding: 0 var(--in); font: inherit; } .g-change-pic code i { font-style: normal; color: #565f6b; }
+/* every line of the message is a block of its own: two letters further in, and what does not fit goes on two letters further still */
+.g-change-pic code > * { display: block; } .g-change-pic code > [data-in], .g-change-pic mark { text-indent: -2ch; } .g-change-pic code > [data-in] { padding-left: 4ch; }
+.g-change-pic mark { position: relative; margin: 0 calc(var(--in) * -1); padding: 0 var(--in) 0 calc(var(--in) + 4ch); background: var(--gold); color: #171b21; font-weight: 650; } .g-change-pic mark i { color: inherit; }
+.g-change-pic mark::before, .g-change-pic mark::after { content: ''; position: absolute; top: 50%; width: 100vw; height: 4px; margin-top: -2px; background: var(--gold); } .g-change-pic mark::before { right: 100%; } .g-change-pic mark::after { left: 100%; }
+.g-change-end { position: relative; z-index: 1; margin-bottom: 52px; padding: 6px 14px; border: 1.5px solid currentColor; border-radius: 99px; background: #fff; font-size: 17px; font-weight: 560; white-space: nowrap; }
+.g-change-w { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px clamp(24px, 3.4vw, 56px); max-width: 1180px; margin-top: clamp(28px, 4.4svh, 46px); font-size: clamp(17px, 1.25vw, 19px); line-height: 1.45; } .g-change-w p { text-wrap: pretty; } .g-change-w p:first-child { color: var(--ink); } .g-change-w p + p { color: var(--soft); }
+.g-every .gb-states { margin-top: clamp(22px, 3.6svh, 36px); }
+/* the sheet as large as it fits: two beside each other in a wide window, one in full size where only one fits */
+@media (min-width: 1400px) { .g-every { --gb-sheet-zoom: 0.78; } } @media (min-width: 960px) and (max-width: 1139.98px) { .g-every { --gb-sheet-zoom: 1; } }
+@media (max-width: 1199.98px) { .g-change-pic { gap: 4vw; } }
+@media (max-width: 899.98px) { .g-never-rules, .g-change-w { grid-template-columns: 1fr; } .g-change-pic { --in: 14px; gap: 12px; } }
+[data-phone] .g-deep { padding-left: calc(var(--pad) + 6px); } [data-phone] .g-never-two { grid-template-columns: 1fr; gap: 22px; } .board[data-phone] .g-never-b { font-size: 16px; padding-left: 14px; }
+[data-phone] .g-change-pic { flex-direction: column; align-items: stretch; gap: 0; overflow: visible; } [data-phone] .g-change-pic pre { margin: 22px 0; padding: 14px 0; line-height: 26px; } [data-phone] .g-change-pic code { white-space: normal; overflow-wrap: anywhere; }
+[data-phone] .g-change-pic mark::before, [data-phone] .g-change-pic mark::after { display: none; } [data-phone] .g-change-end { align-self: flex-start; margin: 0; } [data-phone] .g-change-pic::before { content: ''; position: absolute; left: 26px; top: 20px; bottom: 20px; width: 4px; background: var(--gold); }
+
+/* ── 6. the end: both levers down, the current runs out at the edge ────── */
+.g-end { position: relative; scroll-margin-top: max(0px, calc(90px - var(--gap) * 0.55)); padding: calc(var(--gap) * 0.55) 0 0; }
+.g-end-w { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: clamp(20px, 3svh, 30px) clamp(32px, 5vw, 96px); padding: 0 var(--pad); } .g-end-w h2 { grid-column: 1 / -1; }
+.g-end-next { font-size: clamp(19px, 1.6vw, 26px); line-height: 1.36; letter-spacing: -0.006em; text-wrap: pretty; } .g-end-quiet { display: grid; align-content: start; gap: 14px; font-size: clamp(16px, 1.15vw, 18px); line-height: 1.45; color: var(--soft); }
+.g-end-pic { margin-top: clamp(34px, 6svh, 80px); }
+.g-end-cap { display: grid; place-items: center; font-style: normal; font-size: max(min(16px, 1.9vw), calc(17 / 1440 * 100vw)); font-weight: 600; letter-spacing: -0.01em; color: #3b434e; white-space: nowrap; transition: background-color 300ms ease, color 300ms ease; } .g-end-cap[data-live] { background: var(--gold); color: #1b1f24; }
+.g-end[data-phone] .g-end-w { grid-template-columns: 1fr; } .g-end[data-phone] .g-end-cap { font-size: max(16px, calc(16 / 390 * 100vw)); } .g-end[data-phone] .g-end-pic { margin-top: 8px; }
+.p-grey-button .c-next { padding-bottom: 0; }
+
+@media (prefers-reduced-motion: reduce) { .g-unit, .g-who-area, .g-who-rows, .g-swap > *, .g-en-row > li::before, .g-en-says > *, .g-en-knows span { transition: none !important; animation: none !important; } }

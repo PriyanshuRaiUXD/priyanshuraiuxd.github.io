@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>The list with eight projects, lab</title></head>
+<!-- the real site with copies of two projects at the end of the list, until there are eight: does everything hold? -->
+<body><div id="root"></div>
+<script type="module">
+import RefreshRuntime from '/@react-refresh'; RefreshRuntime.injectIntoGlobalHook(window); window.$RefreshReg$=()=>{}; window.$RefreshSig$=()=>(t)=>t; window.__vite_plugin_react_preamble_installed__=true;
+</script>
+<script type="module">
+const {WORLDS}=await import('/src/board/core/worlds.ts'),L=await import('/src/brand/logos.tsx');
+const more=(from,slug,name,Logo,question)=>{ if(WORLDS.length<8&&!WORLDS.some((w)=>w.slug===slug)) WORLDS.push({...WORLDS.find((w)=>w.slug===from),id:slug,slug,name,Logo,question,kind:'concept'}); };
+more('foureyes','klartext','Klartext',L.Klartext,'Why won’t it let me send?'); more('leitstand','nexuspm','Nexus PM',L.NexusPm,'Will we make it by Friday?');
+history.replaceState(history.state,'','/'+location.hash); await import('/src/main.tsx');
+</script></body></html>

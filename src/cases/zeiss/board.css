@@ -1,0 +1,4 @@
+.z-top { text-align: center; } .z-top .b-p { margin-top: 10px !important; color: rgb(255 255 255 / 0.72); } .z-top .k-num { font-weight: 560; color: #fff; }
+.z-ear { display: grid; justify-items: center; } .board .z-ear > .k-btn { margin-top: -26px; background-color: #12110f; }
+.z-cap { display: flex; justify-content: space-between; align-items: baseline; font-size: 17px; opacity: 0; transition: opacity 400ms ease; } .z-cap[data-on] { opacity: 1; } .z-cap small { font-size: 14px; color: rgb(255 255 255 / 0.56); }
+.b-zoom .z-own.z-own-b { font-size: max(16px, var(--type)); text-align: right; } .z-own-b b { display: block; }

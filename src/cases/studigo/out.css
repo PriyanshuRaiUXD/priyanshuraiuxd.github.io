@@ -1,0 +1,17 @@
+/* ═══ STUDIGO OUTSIDE ITS PAGE ══ the small drawing, the screen on the board, the piece of the strip on the phone ═══
+   The fronts are plain svg cut by rule (out.js); the pens are those of the page. Ground #D9DCD4, ink #1B1D1A, the thread is golden. */
+.sgo svg { display: block; overflow: visible; } .sgo svg :is(path, circle, rect, ellipse) { fill: none; stroke: currentColor; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; } .sgo svg .h { stroke-width: 0.55; } .sgo svg .f { stroke-width: 0.8; } .sgo svg .l { stroke-width: 1.2; } .sgo svg .c { stroke-width: 1.8; } .sgo svg .cc { stroke-width: 2.6; }
+.sgo svg .g { fill: #d9dcd4; } .sgo svg .g:not(.l, .c, .f, .h, .cc) { stroke: none; } .sgo svg .full { fill: currentColor; stroke: none; } .sgo svg .lit { stroke: #d9dcd4; } .sgo svg .sm .h { stroke-width: 0.95; } .sgo svg .sm .f { stroke-width: 1.3; } .sgo svg .sm .l { stroke-width: 1.9; } .sgo svg .sm .c { stroke-width: 2.8; }
+/* the thread: a rim of ground, a rim of ink, gold */
+.sgo svg .sgo-th path { transition: d 900ms cubic-bezier(0.3, 0, 0.2, 1); } .sgo svg .sgo-th path:nth-child(1) { stroke: #d9dcd4; stroke-width: 7; stroke-linecap: butt; } .sgo svg .sgo-th path:nth-child(2) { stroke: #1b1d1a; stroke-width: 4.8; } .sgo svg .sgo-th path:nth-child(3) { stroke: #f4b81c; stroke-width: 3.6; }
+/* the small drawing */
+.sgo-mini { position: relative; width: 100%; aspect-ratio: 1; color: #1b1d1a; } .sgo-mini > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* the screen on the board: the three doors are what one presses */
+.sgo-top { text-align: center; } .sgo-top :is(h2, p) { color: #1b1d1a; } .board .sgo-top .b-p { margin-top: 12px !important; font-size: 23px; font-weight: 500; } .sgo-under { background: #d9dcd4; }
+.board .sgo-door { padding: 0; border-radius: 4px; background: none; cursor: pointer; } .board .sgo-door:focus-visible { outline: 2px solid #1b1d1a; outline-offset: 4px; }
+/* the piece of the strip */
+.sgo-ph { position: relative; padding: 62px 0 80px; color: #1b1d1a; } .sgo-ph-q { padding: 0 60px 0 24px; min-height: 236px; } .sgo-ph-q .p-h { margin-top: 18px; } .sgo-ph-q .p-p { margin-top: 12px; max-width: 17em; font-weight: 500; }
+.sgo-ph-a { position: relative; margin-top: 6px; } .sgo-ph-a > svg { position: absolute; inset: 0; width: 100%; height: 100%; clip-path: inset(0 0 100% 0); transition: clip-path 1100ms cubic-bezier(0.3, 0, 0.3, 1) 200ms; } .sgo-ph-a[data-on] > svg { clip-path: inset(0 0 0 0); }
+.board .sgo-ph-a > .sgo-door { position: absolute; top: 8%; width: 29.7%; height: 56%; margin-left: 2%; touch-action: manipulation; -webkit-tap-highlight-color: transparent; } .board .sgo-ph-a > .sgo-door[data-on] { outline: 1.5px solid #1b1d1a; outline-offset: 2px; }
+.board .sgo-ph > .k-btn { margin: 22px 0 0 24px; } .board .sgo-ph > .k-btn[data-quiet] { background: #d9dcd4; }
+@media (prefers-reduced-motion: reduce) { .sgo svg .sgo-th path, .sgo-ph-a > svg { transition: none; } }

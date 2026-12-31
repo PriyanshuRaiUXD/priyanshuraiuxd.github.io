@@ -1,0 +1,10 @@
+/* it stands in the top row between the name and the way back, where nothing ever lies under it */
+.sg-sent { position: fixed; z-index: 31; left: 244px; top: 23px; margin: 0 !important; padding: 0 0 0 14px; border-left: 1px solid rgb(27 29 26 / 0.3); font: 500 15px/22px var(--text); color: rgb(27 29 26 / 0.78); white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; animation: sg-sent 500ms ease both; transition: opacity 200ms ease; } .sg-sent b { font-weight: inherit; } .sg-sent[data-tone='dark'] { color: rgb(255 255 255 / 0.8); border-color: rgb(255 255 255 / 0.4); }
+@keyframes sg-sent { from { opacity: 0; } }
+:root[data-hush] .sg-sent { opacity: 0; }
+/* inside a project the way back stands in the middle of the row, with one tick for every part. Less room: first the beginning of the sentence goes, then all of it. Below 1081 px the ticks have moved to the lower edge, and there is room again */
+@media (min-width: 1081px) and (max-width: 1719px) { .board[data-in] .sg-sent { font-size: 14px; } .board[data-in] .sg-sent:not([data-done]) b { display: none; } .board[data-in] .sg-sent::first-letter { text-transform: uppercase; } }
+@media (min-width: 1081px) and (max-width: 1359px) { .board[data-in] .sg-sent { display: none; } }
+@media (min-width: 1081px) and (max-width: 1499px) { .board[data-in]:has(.b-ticks > :nth-child(9)) .sg-sent { display: none; } }
+@media (max-width: 879px) { .sg-sent { display: none; } }
+@media print { .sg-sent { display: none; } }

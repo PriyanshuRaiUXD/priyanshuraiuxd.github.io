@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Stage with Figma, lab</title></head>
+<!-- the shared stage with the tries of StudiGo and a stand-in for Figma (lab/figma-fake.html). ?mode=none (no file yet) | plain (a file, no app id) | full (default: file and app id) -->
+<body><div id="r"></div>
+<script type="module">
+import RefreshRuntime from '/@react-refresh'; RefreshRuntime.injectIntoGlobalHook(window); window.$RefreshReg$=()=>{}; window.$RefreshSig$=()=>(t)=>t; window.__vite_plugin_react_preamble_installed__=true;
+</script>
+<script type="module">
+import {createElement as h} from 'react'; import {createRoot} from 'react-dom/client'; import '@fontsource-variable/hanken-grotesk'; import '/src/ui/kit.css'; import '/src/cases/case.css'; import '/src/phone/phone.css';
+const {Stage}=await import('/src/cases/figma/Stage.tsx'),{useTries,Way}=await import('/src/cases/tries.tsx'),{isPhone}=await import('/src/phone/when.ts'),{worldOf}=await import('/src/board/core/worlds.ts'),w=worldOf('studigo'),mode=new URLSearchParams(location.search).get('mode')??'full';
+const S=['t-1','t-2','try-2-calm','try-2-why','try-3-date','try-4-number','try-4-asked','try-4-looking','try-4-found'],N=[1,1,2,2,3,4,4,4,4],BROKE=[1,3,4],shots=S.map((frame)=>({frame,src:`/figma/studigo/${frame}.webp`,alt:frame})),ids=Object.fromEntries(S.map((f,i)=>[f,`${i+1}:7`]));
+localStorage.setItem('fake',JSON.stringify(Object.fromEntries(S.map((f)=>[ids[f],`/figma/studigo/${f}.webp`]))));
+const demo=mode==='none'?undefined:{link:`${location.origin}/lab/figma-fake.html`,size:[390,844],kind:'phone',home:location.origin,ids,...(mode==='full'?{client:'lab'}:{})};
+const STOPS=S.map((_,i)=>({u:i/S.length,n:N[i],...(BROKE.includes(i)?{broke:true}:{})})),NAMES=['in review','five states','one date','a number'];
+function App(){const t=useTries(STOPS,undefined,300);window.lab=t;return h('section',{ref:t.sec,style:{height:'700svh'}},h('div',{style:{position:'sticky',top:0,height:'100svh',display:'grid',alignContent:'center'}},h(Way,{names:NAMES,at:t.at,tied:t.tied,onAt:t.pick}),h('p',{id:'say',style:{textAlign:'center'}},`moment ${t.i}, ${S[t.i]}`),h(Stage,{slug:'studigo',shots,at:t.i,onAt:t.go,demo})));}
+createRoot(document.getElementById('r')).render(h('main',{id:'main',className:'board','data-phone':isPhone()?'':undefined},h('article',{className:'c-case p-studigo','data-tone':w.tone,style:{'--from':w.ground,'--to':'#E6E8E2'}},h(App),h('div',{style:{height:'50vh'}}))));
+</script></body></html>

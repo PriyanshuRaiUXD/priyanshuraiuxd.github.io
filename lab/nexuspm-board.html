@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Nexus PM on the board and on the strip, lab</title></head>
+<!-- the real start page with Nexus PM added to the list: the board on a wide window, the strip of paper on a phone. ?line=239.5 = the golden line runs along the edge of the desk by itself. ?home = start at the first screen -->
+<body><div id="r"></div>
+<script type="module">
+import RefreshRuntime from '/@react-refresh'; RefreshRuntime.injectIntoGlobalHook(window); window.$RefreshReg$=()=>{}; window.$RefreshSig$=()=>(t)=>t; window.__vite_plugin_react_preamble_installed__=true;
+</script>
+<script type="module">
+import {createElement as h} from 'react'; import {createRoot} from 'react-dom/client'; import '@fontsource-variable/hanken-grotesk';
+const q=new URLSearchParams(location.search),{WORLDS,worldOf}=await import('/src/board/core/worlds.ts'),w=worldOf('nexuspm'); if(q.has('line')) w.line=+q.get('line'); if(!WORLDS.includes(w)) WORLDS.splice(q.has('last')?WORLDS.length:1,0,w);
+if(!q.has('home')) location.hash='nexuspm'; const {Host}=await import('/src/board/Host.tsx'),{useRoute}=await import('/src/lib/router.tsx');
+function Lab(){ const r=useRoute(); return h(Host,{slug:r.name==='case'?r.slug:null}); } createRoot(document.getElementById('r')).render(h(Lab));
+</script></body></html>

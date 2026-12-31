@@ -1,0 +1,2 @@
+.nnb-cv { position: absolute; left: -80px; top: 0; width: 1900px; height: 810px; pointer-events: none; } .nnb-top { text-align: center; } .nnb-top .b-p { margin-top: 10px !important; }
+.board .nnb-press { border-radius: 34px; cursor: pointer; } .board .nnb-press:focus-visible { outline: 3px solid #1c203a; outline-offset: 6px; border-radius: 34px; }

@@ -1,0 +1,35 @@
+/* ═══ THE CV ════════════════════════════════════════════════════════════════
+   One column of dates, one of words. The only ornament is the golden line,
+   with the three towns standing on it. Printed: A4, black on white. */
+.cv { width: min(100% - 2 * var(--pad), 1020px); margin: 0 auto; padding: clamp(96px, 13svh, 138px) 0 clamp(80px, 9vw, 150px); font-size: 17px; line-height: 1.5; --col: 184px; }
+.cv-h { display: flex; justify-content: space-between; align-items: end; gap: 32px; border-bottom: 3px solid var(--gold); } .cv-h > div { padding-bottom: 14px; } .board .cv-h h1 { font-size: clamp(44px, 5vw, 66px); line-height: 1; } .cv-role { margin-top: 10px !important; font-size: 20px; font-weight: 560; } .cv-mini { flex: none; width: 400px; height: auto; aspect-ratio: 336 / 74; margin-bottom: -5px; fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
+.cv-c { display: flex; flex-wrap: wrap; gap: 4px 26px; margin-top: 16px; font-style: normal; } .board .cv-c a { text-decoration: underline; text-underline-offset: 0.26em; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 34%, transparent); }
+.cv-act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 26px; } .cv-act .k-seg { margin-left: auto; }
+.board .cv-p { margin-top: 36px; font-size: 21px; line-height: 1.45; text-wrap: pretty; }
+.cv-s { display: grid; grid-template-columns: var(--col) minmax(0, 1fr); column-gap: 28px; margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--hair); } .board .cv-s h2 { font-size: 17px; font-weight: 600; } .board .cv-s h3 { font-weight: 600; line-height: 1.4; } .cv-o { color: var(--soft); } .cv p, .cv dd { text-wrap: pretty; }
+.cv-s:has(> ol) { display: block; } .cv-s > ol { display: grid; gap: 22px; margin-top: 18px !important; } .cv-s > ol > li { display: grid; grid-template-columns: var(--col) minmax(0, 1fr); column-gap: 28px; } .cv-d { grid-column: 1; grid-row: 1; color: var(--soft); font-variant-numeric: tabular-nums; } .cv-s > ol > li > :is(h3, .cv-o, ul) { grid-column: 2; }
+.cv-s ol ul { display: grid; gap: 5px; margin-top: 7px !important; } /* nothing is positioned in here: a machine reads the PDF in the order in which it is painted */
+.cv-s ol ul li { display: grid; grid-template-columns: 18px minmax(0, 1fr); text-wrap: pretty; } .cv-s ol ul li::before { content: ''; margin-top: 0.72em; width: 8px; height: 1px; background: currentColor; }
+.cv-w > ol > li > i { width: 28px; height: 28px; justify-self: start; margin-top: 1px; } .board .cv-w h3 a { text-decoration: underline; text-underline-offset: 0.26em; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 34%, transparent); } @media (hover: hover) { .board .cv :is(h3, .cv-c) a:hover { text-decoration-color: currentColor; } }
+.cv-s:has(> dl) { display: block; } .cv-s dl { display: grid; gap: 9px; margin-top: 18px !important; } .cv-s dl > div { display: grid; grid-template-columns: var(--col) minmax(0, 1fr); column-gap: 28px; } .cv-s dt { color: var(--soft); }
+/* on a wide window the names of the parts stand beside them, so that the eye runs down one edge */
+@media (max-width: 819px) { .cv { --col: 128px; } .cv-mini { width: 46vw; } .cv-act .k-seg { margin-left: 0; } }
+
+/* ── on the phone ── */
+[data-phone] .cv { padding: calc(56px + 34px + env(safe-area-inset-top, 0px)) 24px 64px; width: auto; } [data-phone] .cv-h { display: block; } .board[data-phone] .cv-h h1 { font-size: 42px; } [data-phone] .cv-h > div { padding: 0; } [data-phone] .cv-mini { display: block; width: 100%; margin: 26px 0 -5px; } [data-phone] .cv-c { flex-direction: column; gap: 0; margin-top: 18px; } [data-phone] .cv-c > * { min-height: 44px; display: flex; align-items: center; width: fit-content; } [data-phone] .cv-act { margin-top: 14px; } .board[data-phone] .cv-p { margin-top: 30px; font-size: 19px; }
+[data-phone] .cv-s, [data-phone] .cv-s > ol > li, [data-phone] .cv-s dl > div { grid-template-columns: 1fr; } [data-phone] .cv-s > ol > li > :is(h3, .cv-o, .cv-d, ul) { grid-column: 1; grid-row: auto; } [data-phone] .cv-s > ol { gap: 26px; } [data-phone] .cv-s dl { gap: 14px; } [data-phone] .cv-s > p { margin-top: 8px; } [data-phone] .cv-w > ol > li { grid-template-columns: 34px 1fr; column-gap: 12px; } [data-phone] .cv-w h3 a { display: inline-flex; min-height: 32px; align-items: center; }
+
+/* ── on paper: A4, real text, no controls. One column, so that every machine
+   reads it in the same order: a job and its dates share one line ── */
+@page { size: A4; margin: 12mm 17mm 11mm; }
+@media print {
+  html, body, .board.me { background: #fff !important; } .board.me { overflow: visible; min-height: 0; --soft: #3d4146; --hair: #b9bcc0; } .b-top, .b-bar, .p-row, .p-end, .me-skip, .cv-act { display: none !important; }
+  .cv, [data-phone] .cv { width: auto; padding: 0; font-size: 9.5pt; line-height: 1.37; } .board .cv-h h1, .board[data-phone] .cv-h h1 { font-size: 27pt; } .cv-h, [data-phone] .cv-h { display: flex; border-bottom-width: 1.6pt; } .cv-h > div { padding-bottom: 2.6mm !important; } .cv-role { font-size: 11pt; margin-top: 1.4mm !important; } .cv-mini, [data-phone] .cv-mini { width: 74mm; margin: 0 0 -1.1mm; }
+  .cv-c, [data-phone] .cv-c { flex-direction: row; gap: 1mm 3.6mm; margin-top: 2.6mm; } [data-phone] .cv-c > * { min-height: 0; } .board .cv-p, .board[data-phone] .cv-p { margin-top: 4mm; font-size: 10.4pt; line-height: 1.4; }
+  .cv .cv-s { display: block; margin-top: 2.8mm; padding-top: 2.1mm; } .board .cv-s h2 { font-size: 10.6pt; break-after: avoid; }
+  .cv-s:not(:has(> ol, > dl)) > :is(h2, p) { display: inline; font-size: inherit !important; } .cv-s:not(:has(> ol, > dl)) > h2::after { content: ': '; } .cv .cv-l { border: 0; margin-top: 0.8mm; padding: 0; }
+  .cv-s > ol, [data-phone] .cv-s > ol { gap: 1.9mm; margin-top: 1.5mm !important; } .cv .cv-s > ol > li { display: block; break-inside: avoid; } .cv-s > ol > li > :is(h3, .cv-d, .cv-o) { display: inline; } .cv-s > ol > li > :is(.cv-d, .cv-o)::before { content: ' · '; }
+  .cv-s ol ul { gap: 0.4mm; margin-top: 0.7mm !important; } .cv-s ol ul li { grid-template-columns: 4mm minmax(0, 1fr); } .cv-s ol ul li::before { width: 2mm; }
+  .cv .cv-w > ol > li { display: grid; grid-template-columns: 5.6mm minmax(0, 1fr); column-gap: 3mm; } .cv-w > ol > li > i { width: 5.6mm; height: 5.6mm; } .cv-w > ol > li .cv-o, .cv-w > ol > li h3 { display: inline; } .cv-w .cv-o::before { content: ' · '; }
+  .cv:lang(de) { line-height: 1.31; } .cv-s dl { gap: 0.6mm; margin-top: 1.4mm !important; } .cv .cv-s dl > div { display: block; break-inside: avoid; } .cv-s :is(dt, dd) { display: inline; } .cv-s dt { font-weight: 600; color: inherit; } .cv-s dt::after { content: ': '; } .board .cv a { text-decoration-color: #9a9da2; }
+}

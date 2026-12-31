@@ -1,0 +1,5 @@
+/* Not now on the strip (phone) */
+.nnp { position: relative; padding-top: 64px; } .nnp-w { padding: 0 60px 0 24px; } .nnp-w .p-h { margin-top: 20px; max-width: 300px; } .nnp-w .p-p { margin-top: 12px; min-height: 26px; }
+.nnp-d { position: relative; height: calc(580 * var(--u)); margin-top: 6px; } .nnp-d canvas { width: 100%; height: 100%; }
+.board .nnp-press { position: absolute; left: calc(96 * var(--u)); top: calc((497 - 268) * var(--u)); width: calc(198 * var(--u)); height: calc(130 * var(--u)); border-radius: 26px; -webkit-tap-highlight-color: transparent; }
+.nnp-in { padding: 10px 24px 84px; }

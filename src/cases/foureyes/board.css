@@ -1,0 +1,8 @@
+/* Four Eyes on the board */
+.fe-mini { width: 100%; aspect-ratio: 1; display: grid; align-content: end; color: #12382b; } .fe-mini > * + * { margin-top: -1%; }
+[data-id='foureyes'] { color: #12382b; --ink: #12382b; }
+.fe-top { text-align: center; } .fe-top .b-p { margin-top: 10px !important; color: rgb(18 56 43 / 0.84); }
+.fe-eyes { position: relative; } .fe-eyes > .fe-still { position: absolute; inset: 0; visibility: hidden; } .fe-eyes > canvas { display: block; width: 100%; aspect-ratio: 1200 / 508; }
+.fe-gap { display: block; background: #dde7d9; } .fe-back { transform: scaleX(0); transform-origin: 100% 50%; transition: transform 420ms var(--io); }  .fe-back[data-on] { transform: none; }
+.fe-slipc { pointer-events: none; } .fe-bpad { z-index: 2; touch-action: none; cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='none' stroke='%2312382b' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath fill='%23dde7d9' d='M3 29 7 17 21 3l8 8-14 14z'/%3E%3Cpath d='m7 17 8 8M3 29l7-7'/%3E%3C/svg%3E") 3 29, crosshair; }
+.board .fe-sg .k-btn { background-color: #dde7d9; } .fe-own { font-size: 14px; line-height: 1.4; text-align: right; color: rgb(18 56 43 / 0.8); }

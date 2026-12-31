@@ -1,0 +1,39 @@
+/* ═══ USE IT YOURSELF ═══ a prototype from Figma inside a drawn device */
+.f-try { --dev-h: min(844px, calc(100svh - 132px)); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px clamp(48px, 6vw, 104px); min-height: 100svh; padding-top: 74px !important; padding-bottom: 58px !important; }
+.f-words, .f-tasks { position: relative; } .board .f-words .c-h { max-width: 9em; } .f-words .c-lead { max-width: 21em; }
+.f-tasks h3 { font-weight: 600; } .f-tasks ol { counter-reset: f; display: grid; gap: 14px; margin: 16px 0 26px; max-width: 21em; } .f-tasks li { counter-increment: f; display: grid; grid-template-columns: 1.7em minmax(0, 1fr); } .f-tasks li::before { content: counter(f); color: var(--soft); font-variant-numeric: tabular-nums; }
+.f-foot { display: flex; flex-wrap: wrap; gap: 8px 20px; max-width: 23em; font-size: 16px; line-height: 1.42; color: var(--soft); } .f-foot span { flex-basis: 100%; } .board .f-foot :is(button, a) { min-height: 28px; color: var(--ink); } [data-tone='dark'] .f-foot :is(button, a) { color: #fff; }
+
+.f-tries { max-width: 100%; margin-top: 30px; } .f-try:not([data-kind='phone']) .f-tries { margin-inline: auto; } .f-try:not([data-kind='phone']):has(.f-tries) { --dev-h: min(calc(100svh - 420px), calc((100vw - 2 * var(--pad) - 60px) * var(--ph) / var(--pw))); }
+
+/* the device */
+.f-dev { position: relative; height: var(--dev-h); aspect-ratio: var(--pw) / var(--ph); margin: 0 14px; } .f-shell { position: absolute; overflow: visible; pointer-events: none; } .f-shell path { fill: none; stroke: var(--line); stroke-linecap: round; stroke-linejoin: round; }
+.f-shell .f-rule { stroke-width: 0.85; opacity: 0.8; } .f-shell .f-out { stroke-width: 1.5; } .f-shell .f-in { stroke-width: 0.9; }
+.f-cable { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; } .f-cable path { fill: none; stroke: var(--gold); stroke-width: 4; stroke-linecap: butt; }
+/* the golden line runs around the device while Figma loads: fast at first, then patient, closed when it is there */
+.f-shell .f-ring { stroke: var(--gold); stroke-width: 4; stroke-linecap: butt; stroke-dasharray: 1 1; stroke-dashoffset: 1; visibility: hidden; }
+[data-state='asking'] .f-ring { visibility: visible; stroke-dashoffset: 0.06; transition: stroke-dashoffset 11s cubic-bezier(0.12, 0.62, 0.3, 1); } [data-state='live'] .f-ring { visibility: hidden; stroke-dashoffset: 0; opacity: 0; transition: stroke-dashoffset 260ms ease, opacity 500ms ease 420ms, visibility 0s 1s; }
+
+.board .f-box { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: inherit; overflow: visible; } .f-bar { display: none; }
+.f-glass { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--from); border-radius: calc(var(--dev-h) * var(--pw) / var(--ph) * 0.105); container-type: inline-size; } [data-kind='tablet'] .f-glass { border-radius: 2.8cqi; } [data-kind='screen'] .f-glass { border-radius: 8px; }
+.f-glass > iframe { position: absolute; border: 0; color-scheme: normal; } .f-glass > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 340ms ease; } .f-glass > img[data-off] { opacity: 0; pointer-events: none; }
+.board .f-pic { position: absolute; inset: 0; } .f-press { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px !important; min-height: 54px; } .f-press .k-btn[disabled] { opacity: 1; background: transparent; color: inherit; padding-left: 0; }
+.f-say { position: absolute; left: 50%; bottom: 9%; translate: -50% 0; width: max-content; max-width: 86%; padding: 11px 20px; border-radius: 22px; background: var(--ink); color: #fff; font-size: 16px; line-height: 1.35; animation: c-in 300ms var(--out) both; } .f-slow p + p { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 6px; } .board .f-slow .k-link { min-height: 28px; color: #fff; }
+
+/* a wide prototype gets the width, the words stand above and below it */
+.f-try:not([data-kind='phone']) { --dev-h: min(calc(100svh - 316px), calc((100vw - 2 * var(--pad) - 60px) * var(--ph) / var(--pw))); grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 30px; padding-top: 92px !important; }
+.f-try:not([data-kind='phone']) .f-words { text-align: center; } .f-try:not([data-kind='phone']) .f-press { justify-content: center; margin-top: 18px !important; } .board .f-try:not([data-kind='phone']) .f-words .c-h { max-width: none; } .f-try:not([data-kind='phone']) .f-words .c-lead { max-width: 38em; }
+.f-try:not([data-kind='phone']) .f-tasks { width: 100%; padding-top: 44px; } .f-try:not([data-kind='phone']) .f-tasks ol { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px clamp(28px, 4vw, 64px); max-width: none; } .f-try:not([data-kind='phone']) .f-foot { max-width: none; } .f-try:not([data-kind='phone']) .f-foot span { flex-basis: auto; }
+
+/* large: the browser's own top layer */
+.board .f-box:modal { position: fixed; inset: 0; width: 100vw; height: 100dvh; display: grid; grid-template-rows: 56px minmax(0, 1fr); justify-items: center; background: var(--from, var(--paper)); overflow: hidden; } .f-box::backdrop { background: rgb(20 20 18 / 0.4); }
+.f-box:modal .f-bar { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 0 20px; } .f-box:modal .f-bar b { font-weight: 600; } .board .f-bar button { min-height: 48px; padding: 0 4px; font-weight: 560; }
+/* large there is no drawn edge: the golden line runs along the row instead */
+.f-bar { position: relative; } .f-bar i { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--gold); transform: scaleX(0); transform-origin: 0 50%; } [data-state='asking'] .f-bar i { transform: scaleX(0.94); transition: transform 11s cubic-bezier(0.12, 0.62, 0.3, 1); } [data-state='live'] .f-bar i { opacity: 0; transform: scaleX(1); transition: transform 260ms ease, opacity 500ms ease 420ms; }
+.f-box:modal .f-glass { height: min(100dvh - 56px - 12px, calc((100vw - 24px) * var(--ph) / var(--pw))); width: auto; aspect-ratio: var(--pw) / var(--ph); border-radius: 26px; }
+
+@media (max-width: 1080px) { .f-try[data-kind='phone'] { grid-template-columns: auto minmax(0, 1fr); } .f-try[data-kind='phone'] .f-words { grid-column: 1 / -1; } .f-try[data-kind='phone'] { --dev-h: min(760px, calc(100svh - 160px)); } }
+@media (max-width: 819px) { .f-try:not([data-kind='phone']) .f-tasks ol { grid-template-columns: minmax(0, 1fr); } }
+/* phone: the device in the middle of the page, larger than life at the thumb once it is pressed */
+[data-phone] .f-try { --dev-h: calc(min(66vw, 300px) * var(--ph) / var(--pw)) !important; display: block; min-height: 0; padding-top: calc(var(--gap) / 2) !important; padding-bottom: calc(var(--gap) / 2) !important; } [data-phone] .f-try:not([data-kind='phone']) { --dev-h: calc((100vw - 76px) * var(--ph) / var(--pw)) !important; } [data-phone] .f-dev { margin: 34px auto 0; } [data-phone] .f-tasks { padding-top: 76px !important; } [data-phone] .f-try .f-press { justify-content: flex-start !important; margin-top: 20px !important; } [data-phone] .f-try .f-words { text-align: left !important; } [data-phone] .f-foot { font-size: 16px; } .board[data-phone] .f-foot :is(button, a) { min-height: 44px; display: inline-flex; align-items: center; }
+@media print { .f-try { display: none; } }

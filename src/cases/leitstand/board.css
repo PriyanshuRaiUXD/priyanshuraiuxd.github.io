@@ -1,0 +1,8 @@
+.ls-mini { width: 100%; aspect-ratio: 1; } .ls-mini canvas { display: block; width: 100%; height: 100%; }
+[data-id='leitstand'] { color: #e4ecea; }
+.ls-b { pointer-events: none; } .ls-b canvas { display: block; width: 100%; height: 100%; }
+.ls-b-top { text-align: center; } .ls-b-top .b-p { margin-top: 8px !important; color: rgb(228 236 234 / 0.82); } .ls-b-top > div { animation: ls-in 240ms var(--out) both; } @keyframes ls-in { from { opacity: 0; transform: translateY(6px); } }
+.ls-gap { background: #0e2529; } .ls-dots { background: linear-gradient(#0e2529, #0e2529) 0 0 / 14px 100%; -webkit-mask: repeating-linear-gradient(90deg, #000 0 10px, #0000 10px 14px); mask: repeating-linear-gradient(90deg, #000 0 10px, #0000 10px 14px); }
+.board .ls-b-moon { position: absolute; z-index: 3; width: 84px; height: 84px; border-radius: 50%; touch-action: none; } .ls-b-t > * { background: #0e2529; box-shadow: 0 0 0 4px #0e2529; } .ls-b-t { font-size: 18px; font-weight: 600; white-space: nowrap; } .ls-b-t em { font-style: normal; color: #e8952e; margin-left: 0.5em; }
+.ls-own { font-size: 14px; } .ls-own span { background: #0e2529; box-shadow: 0 0 0 4px #0e2529; color: rgb(228 236 234 / 0.78); }
+.ls-torn { background: repeating-linear-gradient(90deg, #0000 0 9px, #0e2529 9px 16px); }

@@ -1,0 +1,7 @@
+/* written by draw/grey/office.py. Do not change by hand: change the drawing and run it again.
+   The office of the grey button, alone. All numbers are units of the plate (y down). screen = the monitor with its frame, key = the
+   grey button on it (x, y, width, height). to = the way of the golden line to the button, on = the way it goes on once the bill is out. */
+export interface OfficeGeo { /** the plate is public/board/plates/grey-office-<name>.json */ name: string; w: number; h: number; screen: number[]; key: number[]; to: number[]; on: number[] }
+export const OFFICE_WIDE: OfficeGeo = {"name":"wide","w":1440,"h":470,"screen":[359.9,12.5,465.0,250.0],"key":[672.4,62.5,120.0,40.0],"to":[0.0,452.0,1127.4,452.0,1132.3,451.6,1136.3,450.2,1139.4,448.0,1141.6,444.9,1143.0,440.9,1143.4,436.0,1143.4,98.5,1143.0,93.6,1141.6,89.6,1139.4,86.5,1136.3,84.3,1132.3,82.9,1127.4,82.5,792.4,82.5],"on":[1127.4,452.0,1440.0,452.0]};
+export const OFFICE_TALL: OfficeGeo = {"name":"tall","w":390,"h":452,"screen":[22.0,8.0,289.1,208.0],"key":[47.0,149.0,239.2,44.1],"to":[366.0,0.0,366.0,155.1,365.6,160.0,364.2,164.0,362.0,167.1,358.9,169.3,354.9,170.6,350.0,171.1,286.2,171.1],"on":[366.0,155.1,366.0,452.0]};
+export const OFFICE_MINI: OfficeGeo = {"name":"mini","w":240,"h":240,"screen":[8.0,64.2,208.5,150.0],"key":[26.0,165.9,172.5,31.8],"to":[0.0,237.9,222.0,237.9,224.8,237.6,227.0,236.9,228.8,235.6,230.0,233.9,230.8,231.6,231.0,228.9,231.0,190.8,230.8,188.1,230.0,185.8,228.8,184.1,227.0,182.8,224.8,182.1,222.0,181.8,198.5,181.8],"on":[222.0,237.9,240.0,237.9]};

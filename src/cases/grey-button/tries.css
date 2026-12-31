@@ -1,0 +1,108 @@
+/* ═══ THE TRIES ══ one stage, one order, five ways (Tries.tsx) ═════════════
+   The section is tall and its stage stands still: headline, the screen, and under it ONE line with the five tries.
+   The golden part of the line is what the clerk knows after the press, the hatched rest is what she still has to ask.
+   --gt-w and --gt-h = the size of the picture as it stands (Tries.tsx measures it), --len = how long the stage is. */
+.gt-sec { --gt-ink: #1b1f24; --gt-top: 64px; --gt-low: 16px; position: relative; height: calc(100svh + var(--len, 320) * 1svh); color: var(--gt-ink); }
+.gt-stage { position: sticky; top: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; justify-items: center; height: 100svh; padding: var(--gt-top) var(--pad) var(--gt-low); overflow: clip; }
+.board .gt-stage > h2, .board .gt-flat > h2 { font-size: min(clamp(27px, 2.9vw, 44px), 6.2svh); line-height: 1.1; text-align: center; }
+/* below 1080 px the bar of the site lies at the lower edge: the stage ends above it */
+@media (max-width: 1080px) { .board:not([data-phone]) .gt-sec { --gt-low: 74px; } }
+
+/* ── the screen ── as large as the room allows, never larger than it was drawn. 44 px above it belong to the words that point at the button */
+.gt-view { container-type: size; display: grid; place-items: center; width: 100%; min-height: 0; padding-top: 44px; }
+.gt-card { position: relative; width: min(100cqw, 100cqh * var(--pw) / var(--ph), var(--pw) * 1px); aspect-ratio: var(--pw) / var(--ph); }
+.gt-glass { position: absolute; inset: 0; overflow: clip; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px #dde1e7, 0 18px 40px -28px rgb(23 27 33 / 0.35); }
+.gt-glass > img { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
+.gt-new { animation: gt-new 200ms ease both; } @keyframes gt-new { from { opacity: 0; } }
+/* what can be pressed in the picture: a real button without a face of its own, the picture is its face. It gives under the finger */
+.board .gt-spot { position: absolute; z-index: 2; border-radius: 8px; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background-color 110ms ease-out; }
+.gt-spot::after { content: ''; position: absolute; inset: -5px; }
+.board .gt-spot:active { background: rgb(23 27 33 / 0.08); transition-duration: 40ms; } .board .gt-spot[data-k='answer']:active { background: none; }
+.board .gt-spot:focus-visible { outline-offset: 3px; border-radius: 10px; } .board .gt-spot[data-k='answer']:focus-visible { outline-offset: -5px; }
+.gt-ring { position: absolute; z-index: 3; width: 46px; height: 46px; margin: -23px; border-radius: 50%; box-shadow: 0 0 0 2px rgb(27 31 36 / 0.6), 0 0 0 3.5px rgb(255 255 255 / 0.55); pointer-events: none; animation: gt-ring 720ms var(--out, ease-out) both; } @keyframes gt-ring { from { opacity: 0.9; transform: scale(0.3); } to { opacity: 0; transform: scale(1.5); } }
+.gt-here-it { position: absolute; z-index: 1; border-radius: 9px; box-shadow: 0 0 0 2px rgb(27 31 36 / 0.7); opacity: 0; pointer-events: none; animation: gt-here 1500ms ease-out 900ms 2; } @keyframes gt-here { 0% { opacity: 0; transform: scale(1); } 18% { opacity: 0.9; } 100% { opacity: 0; transform: scale(1.045, 1.32); } }
+/* a few words above the screen, with a thin line down to the button. All of them lie in one place, the one that is said shows */
+.gt-point { position: absolute; z-index: 3; top: -31px; display: grid; justify-items: center; translate: -50% 0; font-size: 17px; font-weight: 600; line-height: 21px; white-space: nowrap; pointer-events: none; transition: opacity 240ms ease; animation: gt-new 500ms ease 500ms backwards; }
+.gt-point > span { grid-area: 1 / 1; opacity: 0; transition: opacity 180ms ease; } .gt-point > span[data-on] { opacity: 1; transition: opacity 260ms ease 120ms; }
+.gt-point > i { grid-area: 2 / 1; display: block; width: 1px; height: calc(var(--gt-h, 400px) * var(--to) + 3px); margin-top: 4px; background: currentColor; opacity: 0.55; }
+.gt-point[data-off] { opacity: 0; }
+
+/* ── the line with the five tries ── */
+.gt-rail { width: var(--gt-w, min(100%, 1120px)); margin-top: 10px; }
+.gt-here { display: none; }
+.gt-names { position: relative; height: 48px; }
+.gt-names > li { position: absolute; left: calc(var(--at) * 100%); bottom: 0; translate: -50% 0; } .gt-names > li:first-child { translate: 0 0; } .gt-names > li:last-child { translate: -100% 0; }
+.board .gt-names button { display: grid; grid-template-rows: 20px 28px; justify-items: center; min-width: 44px; padding: 0 12px; font-size: 17px; line-height: 26px; color: var(--soft); white-space: nowrap; transition: color 160ms ease; touch-action: manipulation; }
+.board .gt-names > li:first-child button { justify-items: start; padding-left: 0; } .board .gt-names > li:last-child button { justify-items: end; padding-right: 0; }
+.gt-names small { font-size: 15px; line-height: 20px; } .gt-names b { font-weight: 520; }
+.board .gt-names button[aria-current] { color: var(--gt-ink); } .gt-names button[aria-current] b { font-weight: 660; }
+@media (hover: hover) { .board .gt-names button:hover { color: var(--gt-ink); } }
+.gt-bar { position: relative; height: 10px; border-radius: 5px; background: repeating-linear-gradient(-58deg, rgb(27 31 36 / 0.46) 0 1px, transparent 1px 5px) #e6e9ee; box-shadow: inset 0 0 0 1px rgb(27 31 36 / 0.34); }
+.gt-bar > i { position: absolute; inset: 0 auto 0 0; width: calc(var(--far) * 100%); border-radius: 5px; background: var(--gold); box-shadow: inset 0 0 0 1px rgb(27 31 36 / 0.62); transition: width 140ms ease; }
+/* after a press the gold runs out to its try. Before the next one it is simply gone */
+[data-answered] .gt-bar > i { transition: width 640ms var(--out, ease-out) 240ms; }
+/* a small mark for each try, from its name down to the line */
+.gt-bar > u { position: absolute; top: -5px; width: 1px; height: 5px; margin-left: -0.5px; background: rgb(27 31 36 / 0.5); text-decoration: none; } .gt-bar > u:first-of-type { margin-left: 4px; } .gt-bar > u:last-of-type { margin-left: -5px; }
+/* what the clerk knows stands at the golden end, what she still has to ask at the hatched one */
+.gt-slot { position: relative; min-height: 58px; margin-top: 9px; }
+.gt-says { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 0 32px; }
+.gt-says > p { display: grid; align-content: start; } .gt-says b { opacity: 0; transition: opacity 160ms ease; }
+.gt-says small { font-size: 16px; line-height: 22px; color: var(--soft); } .gt-says b { font-size: clamp(19px, 1.6vw, 23px); font-weight: 600; line-height: 34px; letter-spacing: -0.012em; text-wrap: balance; }
+/* her question is the one thing to take along from each try: it speaks in the letters of the headlines */
+.gt-asks { justify-items: end; text-align: right; } .board .gt-asks b { font-family: var(--serif); font-size: clamp(25px, 2.15vw, 31px); font-weight: var(--h-weight); letter-spacing: var(--h-track); } .gt-asks[data-none] b { color: var(--soft); }
+[data-answered] .gt-says b { opacity: 1; transition: opacity 320ms ease 420ms; } [data-answered] .gt-says > .gt-asks b { transition-delay: 780ms; }
+/* where the button is hidden nothing comes after the press. The answer waits a moment longer */
+[data-way='hide'][data-answered] .gt-says b { transition-delay: 620ms; } [data-way='hide'][data-answered] .gt-says > .gt-asks b { transition-delay: 980ms; }
+.gt-ask { display: none; }
+.gt-honest { margin-top: 6px; text-align: center; } .gt-after { display: none; }
+
+/* ── less motion: the same stage cuts ── */
+.gt-sec[data-calm] :is(.gt-new, .gt-ring, .gt-point), .gt-sec[data-calm] :is(.gt-point, .gt-point > span, .gt-bar > i, .gt-says > p, .gt-says b, .gt-ask, .gt-spot) { animation: none !important; transition: none !important; } .gt-sec[data-calm] :is(.gt-ring, .gt-here-it) { display: none; }
+@media (prefers-reduced-motion: reduce) { .gt-new, .gt-point, .gt-point > span, .gt-bar > i, .gt-says > p, .gt-says b, .gt-ask, .gt-spot { animation: none !important; transition: none !important; } .gt-ring, .gt-here-it { display: none; } }
+[data-motion='off'] :is(.gt-new, .gt-point, .gt-point > span, .gt-bar > i, .gt-says > p, .gt-says b, .gt-ask, .gt-spot) { animation: none !important; transition: none !important; } [data-motion='off'] :is(.gt-ring, .gt-here-it) { display: none; }
+
+/* ── a window too low for a stage: the five below each other ── */
+.gt-flat { display: grid; justify-items: center; gap: 30px; height: auto; padding: calc(var(--gap) / 2) var(--pad); scroll-margin-top: 64px; }
+.gt-list { display: grid; gap: 54px; width: min(100%, 1120px); } .gt-list > li { display: grid; gap: 10px; }
+.gt-list h3 { display: flex; align-items: baseline; gap: 12px; font-size: 20px; line-height: 1.3; } .gt-list h3 b { font-weight: 660; } .gt-list h3 span { font-size: 16px; color: var(--soft); }
+.gt-flat .gt-card { width: min(100%, var(--pw) * 1px); justify-self: center; margin-bottom: 8px; } .gt-flat .gt-honest { margin-top: 0; }
+
+/* ── ON THE PHONE, and in any window too narrow for the desk screen ([data-slim], Tries.tsx) ── the line and the answer
+   stand above the screen, the screen is the one of the phone and fills what is left. Five names have no room there:
+   the try that is shown says its name, and the five marks on the line are the five things to tap */
+.gt-sec[data-slim] { --gt-top: 74px; --gt-low: 14px; } [data-phone] .gt-sec[data-slim] { --gt-top: calc(var(--row) + 14px); }
+[data-slim] .gt-stage { grid-template-rows: auto auto minmax(0, 1fr); justify-items: stretch; }
+.board [data-slim] .gt-stage > h2, .board .gt-flat[data-slim] > h2 { font-size: 31px; line-height: 1.1; letter-spacing: -0.02em; text-align: left; }
+[data-slim] .gt-rail { grid-row: 2; width: auto; margin-top: 16px; }
+[data-slim] .gt-view { grid-row: 3; align-items: start; padding-top: 12px; }
+[data-slim] .gt-glass { border-radius: 12px; }
+[data-slim] .gt-here { display: flex; align-items: baseline; gap: 10px; font-size: 19px; line-height: 26px; } .gt-here b { font-weight: 660; letter-spacing: -0.008em; } .gt-here span, .gt-here i { font-size: 16px; font-style: normal; color: var(--soft); } .gt-here i { margin-left: auto; font-variant-numeric: tabular-nums; }
+[data-slim] .gt-names { z-index: 2; height: 0; }
+[data-slim] .gt-names > li, [data-slim] .gt-names > li:first-child, [data-slim] .gt-names > li:last-child { top: -7px; bottom: auto; translate: -50% 0; }
+.board [data-slim] .gt-names button, .board [data-slim] .gt-names > li:first-child button, .board [data-slim] .gt-names > li:last-child button { display: block; width: 56px; height: 44px; padding: 0; border-radius: 10px; }
+[data-slim] .gt-names button > * { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+[data-slim] .gt-bar { margin-top: 10px; }
+/* the mark of the try that is shown is a small ring on the line */
+[data-slim] .gt-bar > u, [data-slim] .gt-bar > u:first-of-type, [data-slim] .gt-bar > u:last-of-type { top: 50%; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: rgb(27 31 36 / 0.62); } [data-slim] .gt-bar > u:first-of-type { margin-left: 3px; } [data-slim] .gt-bar > u:last-of-type { margin-left: -8px; }
+[data-slim] .gt-bar > u[data-now] { width: 16px; height: 16px; margin: -8px 0 0 -8px; border: 2px solid var(--gt-ink); background: #fff; } [data-slim] .gt-bar > u[data-now]:first-of-type { margin-left: -3px; } [data-slim] .gt-bar > u[data-now]:last-of-type { margin-left: -13px; }
+[data-slim] .gt-slot { min-height: 70px; margin-top: 12px; }
+[data-slim] .gt-says { grid-template-columns: auto minmax(0, 1fr); gap: 0 14px; } [data-slim] .gt-says small { font-size: 16px; line-height: 21px; white-space: nowrap; } [data-slim] .gt-says b { font-size: 17px; line-height: 22px; letter-spacing: -0.006em; text-wrap: pretty; } .board [data-slim] .gt-asks b { font-size: 20px; letter-spacing: -0.014em; }
+/* the first column is as wide as its label and no wider: a long answer breaks into two lines, and the question keeps its room */
+[data-slim] .gt-knows b { width: 0; min-width: 100%; }
+[data-slim] .gt-asks { justify-items: start; text-align: left; }
+[data-slim] .gt-ask { display: block; position: absolute; inset: 0 0 auto; font-size: 17px; font-weight: 600; line-height: 23px; opacity: 0; transition: opacity 160ms ease; } [data-slim] [data-asks] .gt-ask { opacity: 1; transition: opacity 260ms ease 160ms; }
+/* while the page asks for a press, the answer of the press before makes room */
+[data-slim] [data-asks] .gt-says > p { opacity: 0; transition: opacity 120ms ease; }
+[data-slim] .gt-stage > .gt-honest { display: none; } [data-slim] + .gt-after { display: block; padding: 20px var(--pad) 0; text-align: left; }
+/* a tall phone has room for the line under the screen, as a desk has */
+@media (min-height: 800px) { [data-slim] .gt-stage { grid-template-rows: auto auto minmax(0, 1fr) auto; } [data-slim] .gt-stage > .gt-honest { display: block; grid-row: 4; margin-top: 12px; text-align: left; } [data-slim] + .gt-after { display: none; } }
+/* a short phone: the headline is one small line, so that the whole answer of the last try fits under it */
+@media (max-height: 739.98px) { .board [data-slim] .gt-stage > h2 { font-size: 20px; line-height: 26px; letter-spacing: -0.012em; white-space: nowrap; } .gt-sec[data-slim] { --gt-top: 68px; --gt-low: 10px; } [data-phone] .gt-sec[data-slim] { --gt-top: calc(var(--row) + 8px); } [data-slim] .gt-rail { margin-top: 8px; } [data-slim] .gt-slot { margin-top: 10px; min-height: 66px; } [data-slim] .gt-view { padding-top: 8px; } }
+.gt-flat[data-slim] { justify-items: start; } .gt-flat[data-slim] .gt-honest { text-align: left; }
+
+/* ── the design, as a prototype ── large: on a desk the device takes nearly a whole window, the words above it pass by */
+.p-grey-button .f-try:not([data-kind='phone']) { --dev-h: min(calc(100svh - 150px), calc((100vw - 2 * var(--pad) - 60px) * var(--ph) / var(--pw))) !important; }
+/* the way to the program alone in the window */
+.gt-also { display: flex; justify-content: flex-start; margin-top: -34px; padding: 0 var(--pad) calc(var(--gap) / 2); font-size: 16px; } .board .gt-also a { display: inline-flex; align-items: center; min-height: 44px; }
+[data-phone] .gt-also { margin-top: -76px; }
+@media print { .gt-sec { height: auto; } .gt-stage { position: static; height: auto; } .gt-also { display: none; } }

@@ -1,0 +1,37 @@
+/* ═══ STUDIGO ══ the story of three doors and a golden thread ═══════════════
+   The stage is the one of Nexus PM (n-st = a tall part, n-stage = its stage that stands still, n-pic = the ordinary
+   elements of the picture in the units of the drawings, the glass lies above them, n-w = the words). Everything here
+   is written for .sg, so that it holds with or without the css of that page. Ground #D9DCD4, ink #1B1D1A. */
+.sg.n-st { position: relative; height: calc(100svh + var(--len, 0) * 1svh); } .sg .n-stage { position: sticky; top: 0; height: 100svh; overflow: clip; --k: 1; --f: 1; --ox: 0px; --oy: 0px; }
+.sg .n-stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.sg .n-pic { position: absolute; left: 0; top: 0; width: 1440px; height: 810px; transform-origin: 0 0; color: #1b1d1a; }
+.sg .n-w { position: absolute; left: 0; right: 0; top: max(calc(var(--oy) + 66px * var(--k)), 62px); padding: 0 24px; text-align: center; pointer-events: none; color: #1b1d1a; }
+.sg .n-w > div { position: absolute; left: 24px; right: 24px; top: 0; opacity: 0; visibility: hidden; transition: opacity 140ms ease, visibility 0s 140ms; } .sg .n-w > div[data-on] { opacity: 1; visibility: visible; transition: opacity 360ms ease; }
+.board .sg .n-w :is(h1, h2) { margin: 0 auto; max-width: calc(1040px * var(--f)); font-size: calc(54px * var(--f)); line-height: 1.12; letter-spacing: -0.022em; text-wrap: balance; } .sg .n-w :is(h1, h2):focus { outline: none; }
+.board .sg .n-w p { margin: calc(12px * var(--f)) auto 0; max-width: calc(780px * var(--f)); font-size: calc(21px * var(--f)); font-weight: 500; line-height: 1.4; text-wrap: balance; }
+.sg .n-own { display: inline-flex; align-items: center; gap: 12px; margin-bottom: calc(18px * var(--f)); font-size: calc(18px * var(--f)); font-weight: 500; line-height: 1; } .sg .n-own > i { display: block; width: calc(28px * var(--f)); height: calc(28px * var(--f)); } .sg .n-own svg { display: block; width: 100%; height: 100%; }
+/* a part that lies over the end of the one before and takes over its picture */
+.sg-veil { margin-top: -100svh; z-index: 1; } .sg-veil .n-stage { background: #d9dcd4; }
+/* a real screen of the app: a picture under the glass, the glass draws its frame. With data-white it lies on a white card */
+.sg-sc { position: absolute; left: 0; top: 0; transform-origin: 0 0; visibility: hidden; overflow: hidden; border-radius: 3px; --sk: 1; } .sg-sc > img { display: block; max-width: none; } .sg-sc[data-white] { background: #fff; box-shadow: 0 0 0 calc(10px / var(--sk)) #fff; } .sg-sc { display: flex; flex-direction: column; gap: calc(8px / var(--sk)); } .sg-sc > .sg-was { position: absolute; left: 0; display: none; } .sg-sc > i.sg-was { background: #fff; } .sg-sc[data-was] > .sg-was { display: block; } .sg-sc[data-was] > img:first-child { visibility: hidden; }
+/* words the page puts into a drawing: what the golden arc says, and where the line ends */
+.sg-say { position: absolute; left: 266px; top: 455px; font: 350 44px/1 var(--serif); letter-spacing: -0.02em; white-space: nowrap; visibility: hidden; } .sg-say-end { left: auto; right: 232px; }
+/* the three doors are what one presses: each front a button. The door itself answers on the glass (it opens a little) */
+.board .sg-door { position: absolute; top: 222px; width: 304px; height: 430px; padding: 0; border-radius: 4px; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; } .sg-door[data-d='0'] { left: 178px; } .sg-door[data-d='1'] { left: 568px; } .sg-door[data-d='2'] { left: 958px; }
+.board .sg-door:focus-visible { outline: 2px solid #1b1d1a; outline-offset: 4px; } .board .sg-door[disabled] { cursor: default; }
+/* in the last picture the button of the page stands in the picture: at the mark sg-use */
+.sg-use { position: absolute; left: 720px; top: 261px; width: 0; height: 0; } .board[data-phone] .sg-use { left: 195px; top: 239px; }
+.p-studigo .f-always > .f-go { transition: opacity 200ms ease, translate 650ms cubic-bezier(0.3, 0, 0.2, 1); } .p-studigo[data-use] .f-always > .f-go { translate: var(--sg-ux, 0) var(--sg-uy, 0); }
+@media (prefers-reduced-motion: reduce) { .p-studigo .f-always > .f-go { transition: none; } }
+.sg-foot { margin: 0; padding: 26px 24px 30px; text-align: center; font-size: 16px; line-height: 1.4; color: #1b1d1a; opacity: 0.86; }
+/* the button of the page waits while a hand of the picture lies in its corner */
+.p-studigo[data-hand] .f-always > .f-go { opacity: 0; translate: 0 12px; pointer-events: none; visibility: hidden; transition: opacity 200ms ease, translate 200ms ease, visibility 0s 200ms; }
+/* ═══ ON THE PHONE ═══ words 31 and 16 below the row with the name of the project. The picture is drawn for a window of 390 x 844 */
+.board[data-phone] .sg .n-w { top: 78px; padding: 0 20px; } .board[data-phone] .sg .n-w > div { left: 20px; right: 20px; } .board[data-phone] .sg .n-w :is(h1, h2) { max-width: 350px; font-size: 31px; line-height: 1.13; } .board[data-phone] .sg .n-w p { max-width: 340px; margin-top: 9px; font-size: 16px; line-height: 1.4; } .board[data-phone] .sg .n-own { gap: 9px; font-size: 15px; margin-bottom: 13px; } .board[data-phone] .sg .n-own > i { width: 22px; height: 22px; }
+.board[data-phone] .sg .n-pic { width: 390px; height: 844px; } .board[data-phone] .sg-say { left: 74px; top: 472px; font-size: 28px; } .board[data-phone] .sg-say-end { left: auto; right: 92px; top: 446px; font-size: 20px; } .board[data-phone] .sg-door { top: 212px; width: 130px; height: 198px; } .board[data-phone] .sg-door[data-d='0'] { left: 0; } .board[data-phone] .sg-door[data-d='1'] { left: 130px; } .board[data-phone] .sg-door[data-d='2'] { left: 260px; }
+/* ═══ A PHONE HELD SIDEWAYS ═══ words left in a column of their own, picture right (stage.tsx, FLAT), the button of the page below the words */
+@media (max-height: 499.98px) and (min-width: 600px) {
+  .sg .n-w { left: max(24px, env(safe-area-inset-left, 0px)); right: auto; top: 74px; width: 33vw; padding: 0; text-align: left; } .sg .n-w > div { left: 0; right: 0; }
+  .board .sg .n-w :is(h1, h2) { margin: 0; max-width: none; font-size: 25px; line-height: 1.14; text-wrap: balance; } .board .sg .n-w p { margin: 8px 0 0; max-width: none; font-size: 16px; line-height: 1.35; } .sg .n-own { gap: 8px; margin-bottom: 10px; font-size: 15px; } .sg .n-own > i { width: 22px; height: 22px; }
+  .p-studigo .f-always > .f-go { right: auto; left: max(24px, env(safe-area-inset-left, 0px)); bottom: 66px; min-height: 44px; }
+}

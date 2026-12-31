@@ -1,0 +1,31 @@
+/* the drawing world of the grey button: the office (Office.tsx), its small form, the screen on the board and the piece of the strip */
+.of { position: relative; width: 100%; color: #1b1f24; container-type: inline-size; } .of canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+/* the button on the drawn screen: the same grey, the same words and the same small give as on the first screen of the project (stuck.css) */
+.of-key { z-index: 1; padding: 1.5px; } .board .of-grey, .of-grey { display: block; position: relative; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 7px; background: none; color: #535c68; font: inherit; font-weight: 620; line-height: 1; cursor: default; touch-action: manipulation; user-select: none; -webkit-tap-highlight-color: transparent; }
+.of-grey > span, .of-face { display: grid; place-items: center; width: 100%; height: 100%; border-radius: inherit; background: #dde1e7; font-style: normal; font-weight: 620; letter-spacing: -0.005em; white-space: nowrap; color: #535c68; transition: transform 110ms ease-out, background-color 110ms ease-out; }
+.of-grey:active > span { transform: translateY(1.5px); background: #d2d6dd; transition-duration: 40ms; } .of-grey > span[data-give] { animation: of-give 240ms ease-out; } @keyframes of-give { 30%, 55% { transform: translateY(1.5px); background: #d2d6dd; } }
+.board .of-grey:focus-visible, .of-grey:focus-visible { outline: 2px solid #1b1f24; outline-offset: 3px; }
+/* the finger needs 44 px, also where the drawn button is a little lower */
+.of-grey::after { content: ''; position: absolute; inset: 50% 0 auto; height: max(100%, 46px); translate: 0 -50%; }
+[data-lay='wide'] :is(.of-grey, .of-face) { font-size: max(min(16px, 1.9vw), calc(17 / 1440 * 100cqw)); } [data-lay='wide'] .of-grey { font-size: max(17px, var(--type, 17px)); } [data-lay='tall'] :is(.of-grey, .of-face) { font-size: max(16px, calc(17 / 390 * 100cqw)); } [data-lay='mini'] .of-face { border-radius: 2.2cqw; font-size: 5.6cqw; }
+/* at the end of the page the bill is out: the button has what it needed */
+.of-face { transition: background-color 420ms ease, color 420ms ease; border-radius: 7px; } .of-face[data-live] { background: #f4b81c; color: #1b1f24; }
+.gw-mini { width: 100%; aspect-ratio: 1; }
+/* on the page about me the line runs right under the box, on the first screen a hair above its edge: so both golden lines are one */
+.me-do-p .gw-mini { translate: 0 0.87%; }
+/* on the board */
+[data-id='grey-button'] { color: #1b1f24; }
+.gw-under { background: #eceef2; }
+.gw-top { text-align: center; } .gw-top .b-p { margin-top: 8px !important; }
+.board .gw-hint { display: grid; align-content: end; padding: 0 12px; font-size: max(17px, var(--type, 17px)); font-weight: 600; line-height: 1.3; text-align: center; text-wrap: balance; opacity: 0; transition: opacity 400ms ease; } .board .gw-hint[data-on] { opacity: 1; }
+/* on the phone */
+.gw-ph { position: relative; padding: 62px 0 84px; color: #1b1f24; } .gw-ph-q { padding: 0 60px 0 24px; } .gw-ph-q .p-h { margin-top: 18px; } .gw-ph-q .p-p { margin-top: 12px; max-width: 18em; font-weight: 500; }
+.gw-ph-a { position: relative; z-index: 2; margin-top: 22px; }
+.gw-ph-now { position: relative; z-index: 2; margin: 16px 60px 0 24px; min-height: 66px; } .gw-ph-now .p-h { font-size: 26px; } .gw-ph-now .p-p { margin-top: 6px; }
+.board .gw-ph > .k-btn { margin: 14px 0 0 24px; } .board .gw-ph > .k-btn[data-quiet] { background: #eceef2; }
+@media (prefers-reduced-motion: reduce) { .of-grey > span, .of-face, .gw-hint { transition: none; animation: none !important; } }
+
+/* ── only for Circuit.tsx and Opening.tsx (the wire with the two knife switches), which no page shows any more ── */
+.gw-c { position: relative; width: 100%; color: #1b1f24; } .gw-c > canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+.gw-cap { display: grid; } .gw-cap > * { grid-area: 1 / 1; }
+.board .gw-key, .gw-key { margin: 2px; padding: 0 12px; border: 0; border-radius: 7px; background: #d8dce3; color: #3b434e; font: inherit; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.1; text-align: center; white-space: nowrap; cursor: pointer; } .board .gw-key[data-live], .gw-key[data-live] { background: #f4b81c; color: #1b1f24; }

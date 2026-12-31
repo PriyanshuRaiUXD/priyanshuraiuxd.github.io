@@ -1,0 +1,5 @@
+/* Klartext on the board */
+[data-id='klartext'] { color: #14130f; --ink: #14130f; } .kt-b-c { pointer-events: none; } .kt-b-t { text-align: center; z-index: 2; } .kt-b-t .b-p { margin-top: 10px !important; color: rgb(20 19 15 / 0.8); } .kt-b-b { margin-top: 14px !important; } .board .kt-b-t .k-btn { background-color: #fff; } .board .kt-b-t .k-btn:not([data-quiet]) { background-color: #14130f; }
+.board .kt-b-cap, .board .kt-b-gate { z-index: 2; border-radius: 12px; } .board .kt-b-gate:focus-visible, .board .kt-b-cap:focus-visible { outline: 3px solid #14130f; outline-offset: 2px; }
+.kt-own { font-size: 14px; text-align: right; color: rgb(20 19 15 / 0.76); }
+.kt-mini { width: 100%; aspect-ratio: 1; display: grid; align-content: end; color: #14130f; } .kt-mini canvas { width: 100%; aspect-ratio: 262 / 200; }

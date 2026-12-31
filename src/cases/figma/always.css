@@ -1,0 +1,16 @@
+/* the button that stays: lower right, above everything on the page and below the browser's own layer */
+.f-always > .f-go { position: fixed; z-index: 29; right: max(24px, env(safe-area-inset-right, 0px)); bottom: calc(24px + env(safe-area-inset-bottom, 0px)); display: inline-flex; align-items: center; gap: 10px; min-height: 48px; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.28), 0 6px 22px rgb(10 14 20 / 0.2); transition: opacity 200ms ease, translate 200ms ease; }
+.f-go svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.f-always[data-away] > .f-go { opacity: 0; translate: 0 12px; pointer-events: none; }
+[data-phone] .f-always > .f-go { right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+/* a wide prototype fills the window as far as it can */
+.f-always:not([data-kind='phone']) .f-box:modal .f-glass { border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { .f-always > .f-go { transition: none; } }
+@media print { .f-always { display: none; } }
+/* on a phone the row has no room for it */
+@media (max-width: 599.98px) { .f-whole { display: none; } }
+/* a wide prototype on an upright phone lies on its side and fills the phone: whoever turns the phone reads it. Upright it would be a quarter of its size */
+@media (max-width: 599.98px) and (orientation: portrait) {
+  .f-always[data-kind='screen'] .f-box:modal { grid-template-columns: 100%; }
+  .f-always[data-kind='screen'] .f-box:modal .f-glass { width: min(100dvh - 56px - 12px, calc((100vw - 16px) * var(--pw) / var(--ph))); height: auto; align-self: center; justify-self: center; rotate: 90deg; }
+}

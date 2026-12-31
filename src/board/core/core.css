@@ -1,0 +1,84 @@
+/* ═══ THE BOARD ═════════════════════════════════════════════════════════════
+   Sizes inside a screen are px on a 1440 x 810 artboard; the engine scales the
+   artboard to the window. On the phone the same markup is a normal page. */
+.b-host[hidden] { display: none; }
+.b-stage { position: fixed; inset: 0; overflow: clip; user-select: none; -webkit-user-select: none; cursor: grab; touch-action: pan-y pinch-zoom; background: var(--paper); transform-origin: 50% 50%; }
+.b-stage[data-drag] { cursor: grabbing; }
+.b-stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.b-dots { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.b-world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+.b-zoom { zoom: var(--s, 1); }
+.b-stage .b-stop { position: absolute; visibility: hidden; contain: layout style; }
+.b-stage .b-stop[data-live] { visibility: visible; will-change: transform; }
+.b-stop[data-tone='dark'] { color: #fff; }
+/* placed things: only the camera needs places */
+[data-mode='camera'] [data-at] { position: absolute; left: calc(var(--x) * 1px); top: calc(var(--y) * 1px); width: calc(var(--w) * 1px); height: calc(var(--h) * 1px); rotate: var(--r, 0deg); }
+
+/* ── words ──────────────────────────────────────────────────────────────── */
+.board .b-q { font-size: 46px; } .b-p { font-size: 18px; line-height: 1.5; text-wrap: pretty; }
+.board .b-into { z-index: 3; }
+
+/* ── the board from far away ────────────────────────────────────────────── */
+.b-far { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; will-change: transform; visibility: hidden; pointer-events: none; }
+.b-far[data-far] { pointer-events: auto; }
+.board .b-mini { position: absolute; display: grid; place-items: center; overflow: hidden; box-shadow: 0 0 0 calc(7px * var(--fs)) rgb(23 24 27 / 0.5); transition: opacity 200ms ease, scale 220ms var(--out); }
+.board .b-mini { grid-auto-flow: column; justify-content: center; gap: 0.36em; } .b-mini i { width: 1.15em; height: 1.15em; } .b-mini span { font-weight: 600; letter-spacing: -0.03em; line-height: 1; white-space: nowrap; } .b-mini[data-tone='dark'] { color: #fff; }
+.b-far-dot { position: absolute; display: grid; place-items: center; text-align: center; background: var(--gold); font-family: var(--serif); font-weight: 350; letter-spacing: -0.03em; line-height: 1; cursor: pointer; transition: opacity 200ms ease; }
+.b-far [data-under] { opacity: 0; }
+@media (hover: hover) { .b-far[data-far] .b-mini:hover { scale: 1.08; z-index: 1; } }
+.b-reveal { position: absolute; left: 6vw; top: 0; bottom: 0; width: min(44vw, 720px); display: grid; align-items: center; pointer-events: none; opacity: 0; transform: translateY(14px); transition: opacity 180ms ease, transform 180ms ease; }
+.b-reveal[data-on] { opacity: 1; transform: none; transition: opacity 420ms ease, transform 640ms var(--out); }
+.board .b-reveal h2 { font-size: calc(64px * var(--s)); line-height: 1.08; }
+
+/* ── name, menu, bar ────────────────────────────────────────────────────── */
+.b-top { position: fixed; z-index: 30; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: center; padding: 14px 26px; pointer-events: none; font-size: 16px; font-weight: 500; will-change: transform; }
+.b-top[data-tone='dark'] { color: #fff; }
+.b-top > * { pointer-events: auto; border-radius: 14px; }
+.b-top nav { display: flex; gap: 2px; }
+.board .b-top :is(button, a) { padding: 9px 13px; border-radius: 10px; transition: background-color 140ms ease; }
+/* over anything that moves, name and menu stand on a panel */
+.b-top[data-solid] { color: var(--ink); } .b-top[data-solid] > * { background-color: rgb(255 255 255 / 0.94); box-shadow: 0 0 0 1px rgb(28 34 44 / 0.07), 0 8px 22px -14px rgb(28 34 44 / 0.4); }
+@media (hover: hover) { .board .b-top :is(button, a):hover { background: rgb(128 128 128 / 0.2); } }
+/* inside a project: no panels at all. The ground of the page itself lies behind the row and fades out below it (own layer, only its opacity changes) */
+.board[data-in] .b-top::before { content: ''; position: absolute; inset: 0 0 -26px; z-index: -1; background: linear-gradient(var(--g) 62%, transparent); opacity: 0.002; transition: opacity 200ms ease; will-change: opacity; } .board[data-in] .b-top[data-solid]::before { opacity: 1; }
+.board[data-in] .b-top[data-solid] > * { background: none; box-shadow: none; } .board[data-in] .b-top[data-tone='dark'] { color: #fff; }
+.b-bar { position: fixed; z-index: 30; left: 50%; bottom: 14px; translate: -50% 0; display: flex; align-items: center; gap: 4px; padding: 5px; border-radius: 14px; background: #fff; color: var(--ink); box-shadow: 0 0 0 1px rgb(28 34 44 / 0.08), 0 12px 30px -16px rgb(12 14 20 / 0.45); font-size: 15px; font-weight: 520; cursor: default; user-select: none; -webkit-user-select: none; will-change: transform; --focus: #17181b; }
+.board .b-bar button { height: 38px; min-width: 38px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; transition: background-color 140ms ease, transform 140ms var(--out), color 140ms ease; }
+.b-bar button:active { transform: scale(0.95); } .b-bar button[disabled] { opacity: 0.26; cursor: default; }
+.b-bar > button > svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) { .b-bar button:not([disabled], [data-here]):hover { background: #eceef1; } }
+.b-tiles { display: flex; gap: 2px; }
+.board .b-tile { padding: 0 7px; } .b-tile i { width: 24px; height: 24px; flex: none; display: grid; place-items: center; font-style: normal; } .b-tile em { font-style: normal; font-weight: 560; } .b-tile span { max-width: 0; overflow: hidden; transition: max-width 260ms var(--out), padding 260ms var(--out); }
+.b-tile[data-here] { background: #f0f0ee; } .b-tile[data-here] span { max-width: 180px; padding: 0 5px 0 9px; }
+.board .b-bar-o { padding: 0 14px; margin-left: 2px; }
+@media (max-width: 760px) { .b-tile[data-here] span { max-width: 0; padding: 0; } }
+.b-bar-in { bottom: auto; top: 11px; display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; background: none; box-shadow: none; } .b-bar-in[data-tone='dark'] { color: #fff; --focus: #fff; } .b-bar-in button { height: 34px !important; } .b-bar-in .b-back { justify-self: end; }
+@media (hover: hover) { .b-bar-in button:not([disabled], [data-here]):hover { background: rgb(128 128 128 / 0.2); } }
+@media (max-width: 1080px) { .b-bar-in { grid-template-columns: auto auto auto; width: max-content; max-width: calc(100vw - 24px); top: auto; bottom: 12px; background: var(--g); box-shadow: 0 0 0 1px rgb(128 128 128 / 0.35); } }
+.board .b-back { padding: 0 14px 0 10px; gap: 8px; } .b-back svg { stroke-width: 1.7; }
+.b-ticks { display: flex; padding: 0 6px; } .board .b-ticks button { min-width: 24px; width: 24px; height: 42px; border-radius: 6px; } .b-ticks button::before { content: ''; width: 14px; height: 2px; border-radius: 1px; background: rgb(134 134 134 / 0.55); transition: background-color 160ms ease, height 160ms var(--out); } .b-ticks button[data-done]::before { background: currentColor; opacity: 0.8; } .b-ticks button[data-here]::before { background: var(--gold); height: 5px; }
+.b-ticks button[data-deep]::before { width: 8px; } .board .b-short { justify-content: flex-start; font-weight: 600; text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 0.36em; }
+.b-bar-t { min-width: 170px; padding: 0 8px; text-align: left; white-space: nowrap; }
+.b-corner { position: fixed; z-index: 20; right: 22px; bottom: 22px; } .b-corner[data-tone='dark'] { color: #fff; }
+.board .b-motion { padding: 8px 12px; border-radius: 10px; font-size: 14px; font-weight: 500; opacity: 0.7; } @media (hover: hover) { .board .b-motion:hover { opacity: 1; background: rgb(128 128 128 / 0.2); } }
+
+/* ── all projects ───────────────────────────────────────────────────────── */
+.b-map { position: fixed; inset: 0; z-index: 40; overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: clamp(10px, 2vh, 20px); padding: clamp(14px, 2.6vh, 28px) clamp(18px, 3vw, 48px) clamp(12px, 2vh, 24px); background: var(--paper) radial-gradient(circle, #cdd0d4 1.1px, transparent 1.5px) 0 0 / 28px 28px; animation: b-map 320ms var(--out) both; }
+@keyframes b-map { from { opacity: 0; transform: scale(1.02); } }
+.b-map header { display: flex; align-items: center; justify-content: space-between; gap: 24px; } .board .b-map h2 { font-size: clamp(24px, 2.1vw, 32px); }
+/* two rows fill the window, whatever its height: the drawing takes what the words leave */
+.b-map-g { flex: 1 0 auto; display: flex; gap: 32px; } .b-map-g section { flex: var(--c) 1 calc((var(--c) - 1) * 12px); display: flex; flex-direction: column; gap: 8px; min-width: 0; } .b-map-g h3 { font-size: 16px; line-height: 1.35; color: var(--ink-2); } .b-map-g section > div { flex: 1; display: grid; grid-template-columns: repeat(var(--c), minmax(0, 1fr)); grid-auto-rows: minmax(236px, 1fr); gap: 12px; }
+.board .b-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 14px 18px 15px; color: var(--ink); border-radius: 4px; box-shadow: 0 0 0 1px rgb(23 24 27 / 0.08); transition: transform 260ms var(--out); } .board .b-card[data-tone='dark'] { color: #fff; } .b-card[data-here] { outline: 2px solid var(--gold); outline-offset: 3px; }
+@media (hover: hover) { .board .b-card:hover { transform: translateY(-3px); } }
+.b-card-p { flex: 1 1 60px; align-self: stretch; margin: 8px 0 10px; container-type: size; display: grid; place-items: end center; } .b-card-p > b { display: block; width: min(100cqw, 100cqh, 240px); } .board .b-card > span { font-size: clamp(20px, 1.6vw, 24px); line-height: 1.14; } .b-card > small { margin-top: 5px; font-size: 15px; line-height: 1.32; text-wrap: balance; opacity: 0.82; }
+@media (max-width: 1099.98px) { .b-map-g { flex-direction: column; gap: 22px; } .b-map-g section { flex: none; } .b-map-g section > div { grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); grid-auto-rows: minmax(270px, auto); } }
+.b-map footer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; } .b-map .b-motion { margin-left: auto; }
+
+/* ── the flight ─────────────────────────────────────────────────────────── */
+.b-flight { position: fixed; inset: 0; z-index: 60; overflow: hidden; pointer-events: all; } .b-flight-p { position: absolute; inset: 0; opacity: 0; }
+.b-flight canvas { position: absolute; left: 0; top: 0; width: 1000px; height: 1000px; transform-origin: 0 0; will-change: transform; }
+
+/* ── phone: see phone.css ───────────────────────────────────────────────── */
+[data-mode='flow'] .b-stop { position: relative; min-height: 100svh; padding: 84px 22px 108px; display: flex; flex-direction: column; justify-content: center; gap: 20px; overflow: clip; }
+[data-mode='flow'] [data-at] { rotate: none; }
+@media (max-width: 819px) { .b-ticks, .board .b-bar-in .b-bar-o { display: none; } } 

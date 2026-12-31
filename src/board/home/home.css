@@ -1,0 +1,24 @@
+/* ── the first screen ───────────────────────────────────────────────────── */
+.board .b-hello-h { font-size: 56px; line-height: 1.1; } .b-hello-s { font-size: 25px; line-height: 1.3; letter-spacing: -0.012em; font-weight: 480; color: var(--ink); } .b-hello-p { color: var(--ink-2); }
+.b-hello-t { color: var(--ink-2); }
+.board .b-door { display: grid; grid-template: 1fr auto auto auto / var(--big) 1fr; align-content: end; column-gap: 22px; justify-items: start; text-align: left; } .b-door-p { grid-row: 1 / 5; align-self: end; width: var(--big); height: var(--big); margin-left: -12px; transition: transform 420ms var(--out); }
+.board .b-zoom button.b-door > .k-h { align-self: end; font-size: max(40px, calc(var(--type) * 1.5)); line-height: 1.06; letter-spacing: -0.018em; text-wrap: balance; } .board .b-zoom .b-door > .b-door-w { margin-top: 14px; font-size: max(17px, var(--type)); line-height: 1.36; letter-spacing: -0.006em; text-wrap: balance; } .b-door > .k-lock { margin: 18px 0 0; align-items: start; } .b-door > .k-lock small { margin-top: 0; letter-spacing: -0.012em; } :root:not([data-small]) .b-door > .k-lock small { white-space: nowrap; } .b-door > .k-btn { margin: 18px 0 28px; }
+@media (hover: hover) { .b-door:hover .b-door-p { transform: translateY(-5px); } .b-door:hover > .k-h { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; } }
+
+/* ── all projects, made for two: side by side, each with its large drawing. The frame of the map is in core.css, its words in core/chrome.tsx ── */
+.board .b-map-g section > div { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); grid-auto-rows: minmax(300px, 1fr); gap: 16px; } .board .b-map-g section { flex: 1 0 auto; } .b-map-g h3:empty { display: none; }
+.board .b-map .b-card { padding: 22px 26px 24px; } .b-map .b-card .b-card-p > b { width: min(100cqw, 100cqh, 600px); } .board .b-map .b-card > span { font-size: clamp(27px, 2.6vw, 40px); line-height: 1.1; letter-spacing: -0.016em; } .b-map .b-card > small { margin-top: 10px; font-size: 17px; line-height: 1.4; max-width: 30em; min-height: 2.8em; text-wrap: pretty; } @media (max-width: 900px) { .b-map .b-card > small { min-height: 4.2em; } .b-reveal { top: 76px; width: auto; align-items: start; } }
+/* the thesis stands under the cards (THESIS in data/profile.ts) */
+.b-map-t { margin-top: 14px; font-size: 17px; line-height: 1.4; color: var(--ink-2); }
+
+/* ── me ─────────────────────────────────────────────────────────────────── */
+.board .b-me-h { font-size: 52px; } .b-me { display: grid; gap: 14px; color: var(--ink-2); } .board .b-me .b-lead { font-size: 21px; line-height: 1.3; font-weight: 560; letter-spacing: -0.012em; color: var(--ink); } .b-me .b-me-who { color: var(--ink); font-weight: 560; } .b-two { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; }
+
+/* ── the dot ────────────────────────────────────────────────────────────── */
+.b-dot { background: var(--gold); padding: 40px 44px; display: flex; flex-direction: column; gap: 18px; }
+.b-dot label { font-family: var(--serif); font-weight: 350; font-size: 52px; line-height: 1; letter-spacing: -0.024em; }
+/* ruled like a sheet of paper: one hairline under every line of writing, never thinner than a pixel of the window */
+.b-dot textarea { --row: 56px; --rule: max(1px, calc(1.1px / var(--s, 1))); padding: 0; border-radius: 0; flex: 1; width: 100%; resize: none; border: 0; background: repeating-linear-gradient(transparent 0 calc(var(--row) - var(--rule)), rgb(23 24 27 / 0.62) calc(var(--row) - var(--rule)) var(--row)) local; outline: none; font: 350 27px/var(--row) var(--serif); letter-spacing: -0.012em; user-select: text; -webkit-user-select: text; cursor: text; } .b-dot textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: 8px; }
+.b-dot textarea::placeholder { color: #4d3f05; opacity: 1; } .b-dot .b-two small { flex: 1; font-size: 17px; line-height: 1.3; }
+.b-dot-l { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 18px; user-select: text; -webkit-user-select: text; }
+[data-mode='flow'] .b-dot { min-height: 84svh; padding: 64px 22px 110px; } [data-mode='flow'] .b-dot textarea { flex: none; }

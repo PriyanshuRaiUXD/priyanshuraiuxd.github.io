@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Figma prototype, lab</title></head>
+<!-- ?here=1 : a working screen in the page that can also show Figma. Otherwise the part "Use it yourself" alone, on the ground of a project. ?slug= &link= &size=390x844 &kind=phone|tablet|screen &pad=48,48 &still= &tries=4 (the row of all versions) . Without a link it asks an address that does not exist -->
+<body><div id="r"></div>
+<script type="module">
+import RefreshRuntime from '/@react-refresh'; RefreshRuntime.injectIntoGlobalHook(window); window.$RefreshReg$=()=>{}; window.$RefreshSig$=()=>(t)=>t; window.__vite_plugin_react_preamble_installed__=true;
+</script>
+<script type="module">
+import {createElement as h} from 'react'; import {createRoot} from 'react-dom/client'; import '@fontsource-variable/hanken-grotesk'; import '/src/ui/kit.css'; import '/src/cases/case.css'; import '/src/phone/phone.css';
+const q=new URLSearchParams(location.search),slug=q.get('slug')??'nexuspm',{Try}=await import('/src/cases/figma/Try.tsx'),{worldOf}=await import('/src/board/core/worlds.ts'),{isPhone}=await import('/src/phone/when.ts'),w=worldOf(slug),to={wellnexus:'#edbcc4',shoppio:'#EFE8DC',zeiss:'#2b2723',foureyes:'#cfdccb',klartext:'#fbf7ec',leitstand:'#17333a',studigo:'#E6E8E2'}[slug];
+const demo={link:q.get('link')??'https://www.figma.com/proto/0000000000000000000000/none',size:(q.get('size')??'390x844').split('x').map(Number),kind:q.get('kind')??'phone',...(q.get('tries')?{tries:Array.from({length:+q.get('tries')},(_,i)=>({name:`version ${i+1}`,frame:`${i+1}:2`}))}:{}),...(q.get('pad')?{pad:q.get('pad').split(',').map(Number)}:{})};
+const {Here}=await import('/src/cases/figma/Here.tsx');
+if(q.get('here'))createRoot(document.getElementById('r')).render(h('main',{id:'main',className:'board','data-phone':isPhone()?'':undefined},h('article',{className:`c-case p-${slug}`,'data-tone':w.tone,style:{'--from':w.ground,'--to':to,padding:'60px 0'}},h(Here,{slug,at:'a',demo:{...demo,at:{a:q.get('here')}},round:0.1,style:{width:300,margin:'0 auto'}},h('div',{style:{height:649,background:'#fff',borderRadius:30,padding:40}},'the working screen',h('button',{type:'button',className:'k-btn'},'Press'))))));
+else createRoot(document.getElementById('r')).render(h('main',{id:'main',className:'board','data-phone':isPhone()?'':undefined},h('article',{className:`c-case p-${slug}`,'data-tone':w.tone,style:{'--from':w.ground,'--to':to}},h(Try,{slug,demo,title:'Take it for nine days.',lead:'The whole app, as a prototype. It is a concept, nobody has tested it yet.',tasks:['Say it back to the doctor, and find the sentence that does not match.','Take the tablet on day 4.','On day 7 the pack and the phone disagree. Put it right.'],alt:'First screen of the app',still:q.get('still')??`/figma/${slug}.webp`}),h('div',{style:{height:'40vh'}}))));
+</script></body></html>

@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Four Eyes on the board, lab</title></head>
+<!-- the real board with Four Eyes added to the list. ?mini = only the small drawing, ?home = start at the first screen -->
+<body><div id="r"></div>
+<script type="module">
+import RefreshRuntime from '/@react-refresh'; RefreshRuntime.injectIntoGlobalHook(window); window.$RefreshReg$=()=>{}; window.$RefreshSig$=()=>(t)=>t; window.__vite_plugin_react_preamble_installed__=true;
+</script>
+<script type="module">
+import {createElement as h} from 'react'; import {createRoot} from 'react-dom/client'; import '@fontsource-variable/hanken-grotesk';
+const q=new URLSearchParams(location.search),{WORLDS}=await import('/src/board/core/worlds.ts'),{FourEyes}=await import('/src/brand/logos.tsx'),{EyesMini}=await import('/src/cases/foureyes/Mini.tsx');
+if(!WORLDS.some((w)=>w.slug==='foureyes')) WORLDS.push({id:'foureyes',slug:'foureyes',name:'Four Eyes',Logo:FourEyes,question:'Who really looked?',proof:'An AI prepares a payment, a person signs it. A concept from published studies, not tested yet.',field:'Concept, 2026',ground:'#DDE7D9',ink:'#12382B',tone:'light',ready:true,hold:280,line:259,Mini:EyesMini,board:()=>import('/src/cases/foureyes/Board.tsx'),inside:()=>import('/src/cases/foureyes/index.tsx'),phone:()=>import('/src/cases/foureyes/Phone.tsx')});
+if(q.has('mini')){ await Promise.all([import('/src/ui/kit.css'),import('/src/ui/ink.css')]); createRoot(document.getElementById('r')).render(h('main',{id:'main',className:'board',style:{display:'flex',alignItems:'flex-end',gap:60,padding:60,background:'#f6f6f4'}},[240,320,420].map((w)=>h('div',{key:w,style:{width:w,borderBottom:'4px solid #f4b81c'}},h(EyesMini))))); }
+else { if(!q.has('home')) location.hash='foureyes'; const {Host}=await import('/src/board/Host.tsx'),{useRoute}=await import('/src/lib/router.tsx');
+  function Lab(){ const r=useRoute(); return h(Host,{slug:r.name==='case'?r.slug:null}); } createRoot(document.getElementById('r')).render(h(Lab)); }
+</script></body></html>

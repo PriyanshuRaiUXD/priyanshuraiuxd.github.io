@@ -1,0 +1,5 @@
+/* written by draw/grey/scene.py. Do not change by hand: change the drawing and run it again.
+   All numbers are units of the plate (y down). sw = the knife switches, gold = the way of the current in four pieces:
+   to the first hinge, on to the second, on to the contact of the button, through the pressed button and out. */
+export interface Sw { pivot: number[]; /** 1 = it falls clockwise */ turn: number; /** outline of the lever standing up, to take away what is behind it */ lever: number[]; jaw: number[]; /** the end of the handle, standing up and lying down */ tip: number[]; tipdown: number[]; grip: number[]; down: number[] }
+export interface Geo { /** the plate is public/board/plates/grey-<name>.json */ name: string; w: number; h: number; k: number; /** degrees the lever stands up */ open: number; /** how far the cap goes down */ travel: number; sw: Sw[]; /** the cap at rest: x, y, width, height */ cap: number[]; /** the spring: its foot, its height */ spring: number[]; pads: number[]; gold: number[][] }

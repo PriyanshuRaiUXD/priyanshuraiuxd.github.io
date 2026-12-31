@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Klartext, lab</title></head>
+<!-- the real host with Klartext added to the list of projects. ?board = its screen on the board, ?strip = the phone strip, ?mini = the small drawing, ?try = with the part for the Figma prototype (a link that leads nowhere) -->
+<body><div id="r"></div>
+<script type="module">
+import RefreshRuntime from '/@react-refresh'; RefreshRuntime.injectIntoGlobalHook(window); window.$RefreshReg$=()=>{}; window.$RefreshSig$=()=>(t)=>t; window.__vite_plugin_react_preamble_installed__=true;
+</script>
+<script type="module">
+import {createElement as h} from 'react'; import {createRoot} from 'react-dom/client'; import '@fontsource-variable/hanken-grotesk';
+const q=new URLSearchParams(location.search),board=q.has('board')||q.has('strip'),{WORLDS}=await import('/src/board/core/worlds.ts'),{Klartext}=await import('/src/brand/logos.tsx'),{BladeMini}=await import('/src/cases/klartext/Mini.tsx');
+if(!WORLDS.some((w)=>w.slug==='klartext')) WORLDS.splice(1,0,{id:'klartext',slug:'klartext',name:'Klartext',Logo:Klartext,question:'Why won’t it let me send?',proof:'A form that says what is wrong, in plain words. A concept from published studies and tests, not tested yet.',field:'Own concept, 2026',ground:'#FFFFFF',ink:'#14130F',tone:'light',ready:true,hold:280,line:230,Mini:BladeMini,board:()=>import('/src/cases/klartext/Board.tsx'),inside:()=>import('/src/cases/klartext/index.tsx'),phone:q.has('strip')||innerWidth<600?()=>import('/src/cases/klartext/Phone.tsx'):undefined});
+if(q.has('try')){ const {FIGMA}=await import('/src/data/figma.ts'); FIGMA.klartext??={link:'https://www.figma.com/proto/0000000000000000000000/none',size:[390,844],kind:'phone'}; }
+if(q.has('mini')){ await Promise.all([import('/src/ui/kit.css'),import('/src/ui/ink.css')]); createRoot(document.getElementById('r')).render(h('main',{id:'main',className:'board',style:{display:'flex',alignItems:'flex-end',gap:60,padding:60,background:'#f6f6f4',color:'#14130F'}},[150,240,320].map((w)=>h('div',{key:w,style:{width:w,borderBottom:'4px solid #f4b81c'}},h(BladeMini))))); }
+else { if(board&&innerWidth>600) location.hash='klartext'; const {Host}=await import('/src/board/Host.tsx'),{useRoute}=await import('/src/lib/router.tsx');
+  function Lab(){ const r=useRoute(),slug=r.name==='case'?r.slug:r.name==='home'||board?null:'klartext'; return h(Host,{slug}); } createRoot(document.getElementById('r')).render(h(Lab)); }
+</script></body></html>

@@ -1,27 +1,12 @@
-import type { L } from './projects';
+import type { L } from './lang';
 
-/* ═══ CV ════════════════════════════════════════════════════════════════════
-   Base: hci-topics/portfolio/v11-sweep/cv/Priyanshu-Rai-CV.pdf (2026-11-20),
-   the newest English CV on disk and the only general one whose ZEISS lines
-   agree with the fixed facts (six prototypes, six alpha rounds, 25 sessions,
-   no percentages). The Screen Magic Media line is from the SAP CV of
-   2026-11-18 (job-hunt-germany/RUN8_2026-11-16/sap_bsux_cv).
-
-   Changed against that file, and why:
-     · thesis line: the file still names the medical-imaging topic; the site
-       says what story.ts says (12/2026 to 06/2027, human-AI interaction)
-     · "Looking for": no thesis project any more, the thesis is placed
-     · selected work is the six projects of this site (the file also lists
-       Habit Orchestrator, which has no case page here)
-     · no phone number and no street address on a public page
-
-   The German text is a translation of the English.                       */
+/* The CV in English and German. The German text is a translation of the English. */
 
 export interface CvJob { period: string; role: L; org: L; points: L[] }
 
 export const CV_PROFILE: L = {
-  en: 'UX designer and AI product designer. I start with research, design the interaction, and build the prototype that gets tested. Six months at ZEISS Medical Technology on a diagnostic viewer and a livestream platform. Now finishing an MSc in Human-Computer Interaction, with a thesis on human-AI interaction.',
-  de: 'UX Designer und AI Product Designer. Ich beginne mit Research, gestalte die Interaktion und baue den Prototyp, der getestet wird. Sechs Monate bei ZEISS Medical Technology an einem Diagnose-Viewer und einer Livestream-Plattform. Derzeit schließe ich den M.Sc. Human-Computer Interaction ab, mit einer Masterarbeit über Mensch-KI-Interaktion.',
+  en: 'UX designer. I start with research, design the interaction, and build the prototype that gets tested. Six months at ZEISS Medical Technology on a diagnostic viewer and a livestream platform. Now finishing an MSc in Human-Computer Interaction.',
+  de: 'UX Designer. Ich beginne mit Research, gestalte die Interaktion und baue den Prototyp, der getestet wird. Sechs Monate bei ZEISS Medical Technology an einem Diagnose-Viewer und einer Livestream-Plattform. Derzeit schließe ich den M.Sc. Human-Computer Interaction ab.',
 };
 
 export const CV_JOBS: CvJob[] = [
@@ -31,16 +16,16 @@ export const CV_JOBS: CvJob[] = [
     org: { en: 'ZEISS Medical Technology, Munich, Germany', de: 'ZEISS Medical Technology, München' },
     points: [
       {
-        en: 'Designed the viewer for an ENT diagnostic device. One exam is 320 images per ear, each at a slightly different frequency, plus a mobility chart. I linked them, so one gesture moves the image, the frequency and the chart marker together.',
-        de: 'Den Viewer für ein HNO-Diagnosegerät gestaltet. Eine Untersuchung besteht aus 320 Bildern pro Ohr, jedes bei leicht anderer Frequenz, dazu eine Mobilitätskurve. Ich habe sie verknüpft: Eine Geste bewegt Bild, Frequenz und Kurvenmarke gemeinsam.',
+        en: 'Designed the viewer for an ENT diagnostic device. One exam is 320 images per ear, each at a slightly different frequency, plus a mobility chart, a hearing test and a photo. I linked images and charts: one control moves the image, the frequency and the chart marker together.',
+        de: 'Den Viewer für ein HNO-Diagnosegerät gestaltet. Eine Untersuchung besteht aus 320 Bildern pro Ohr, jedes bei leicht anderer Frequenz, dazu eine Mobilitätskurve, ein Hörtest und ein Foto. Ich habe Bilder und Kurven verknüpft: Ein Regler bewegt Bild, Frequenz und Kurvenmarke gemeinsam.',
       },
       {
-        en: 'Built six prototypes in six months, tested in six internal alpha rounds and in interviews with doctors.',
-        de: 'Sechs Prototypen in sechs Monaten gebaut, getestet in sechs internen Alpha-Runden und in Interviews mit Ärztinnen und Ärzten.',
+        en: 'Built six prototypes in six months, each followed by interviews with doctors and an internal test round.',
+        de: 'Sechs Prototypen in sechs Monaten gebaut, danach jeweils Interviews mit Ärztinnen und Ärzten und eine interne Testrunde.',
       },
       {
-        en: 'Designed a platform for joining a live stream from a microscope, for teaching and consulting, and took it through 25 usability sessions with real users.',
-        de: 'Eine Plattform gestaltet, über die man einem Mikroskop-Livestream beitritt, für Lehre und Konsil, und sie durch 25 Usability-Sitzungen mit echten Nutzern geführt.',
+        en: 'Designed a platform for joining a live stream from a microscope, for teaching and consulting.',
+        de: 'Eine Plattform gestaltet, über die man einem Mikroskop-Livestream beitritt, für Lehre und Konsil.',
       },
     ],
   },
@@ -80,7 +65,7 @@ export const CV_EDUCATION: CvJob[] = [
     period: '10/2023 –',
     role: { en: 'MSc Human-Computer Interaction', de: 'M.Sc. Human-Computer Interaction' },
     org: { en: 'Universität Siegen, Germany', de: 'Universität Siegen' },
-    points: [{ en: 'Master’s thesis from 12/2026 to 06/2027, on human-AI interaction.', de: 'Masterarbeit von 12/2026 bis 06/2027, über Mensch-KI-Interaktion.' }],
+    points: [{ en: 'Master’s thesis, 12/2026 to 06/2027, in progress, on human-AI interaction.', de: 'Masterarbeit, 12/2026 bis 06/2027, in Arbeit, über Mensch-KI-Interaktion.' }],
   },
   {
     period: '2020 – 2022',
@@ -119,8 +104,8 @@ export const CV_SKILLS: { k: L; v: L }[] = [
 ];
 
 export const CV_LOOKING: L = {
-  en: 'Open to UX and AI product design roles in Germany. Based in Siegen, and I relocate.',
-  de: 'Offen für Stellen in UX und AI Product Design in Deutschland. Ich wohne in Siegen und ziehe um.',
+  en: 'Open to UX and AI product design roles in Germany. Based in Siegen, happy to relocate.',
+  de: 'Offen für Stellen in UX und AI Product Design in Deutschland. Ich wohne in Siegen und ziehe für die Stelle um.',
 };
 
 export const CV_PDF = { en: '/Priyanshu-Rai-CV.pdf', de: '/Priyanshu-Rai-Lebenslauf.pdf' } as const;

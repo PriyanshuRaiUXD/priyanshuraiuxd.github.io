@@ -1,0 +1,434 @@
+/* The button that answers. Everything it needs is set here, so the two files
+   AnswerButton.tsx and answer-button.css can move to another program.
+   The font comes from the program around it. */
+
+.ab {
+  --ab-ink: #171b21;
+  --ab-text: #3b434e;
+  --ab-second: #565f6b;
+  --ab-edge: #b9c0ca;
+  --ab-line: #dde1e7;
+  --ab-quiet: #e9ecf1;
+  --ab-paper: #fff;
+  --ab-accent: #1f4fd8;
+  /* the width of the button, and of the answer that opens under it */
+  --ab-width: 320px;
+  --ab-answer: 760px;
+  --ab-who: 200px;
+  /* the two sizes of type in the answer: what and who, and the quieter line under them */
+  --ab-big: 19px;
+  --ab-small: 15px;
+  --ab-out: cubic-bezier(0.23, 1, 0.32, 1);
+  position: relative;
+  /* as wide as in the picture. Only a long word like "Reason not shown" makes it wider, and then for good */
+  width: max-content;
+  min-width: var(--ab-width);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+.ab,
+.ab * {
+  box-sizing: border-box;
+}
+/* :where keeps these two rules weak, so every rule below wins without a fight */
+:where(.ab) :where(h3, p, ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:where(.ab) :where(button) {
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+/* ── the button ──────────────────────────────────────────────────────────
+   At rest: a quiet ground, dark grey words, a thin line. The line is 1.5 px
+   wide in every state, so nothing moves by half a pixel when it opens. */
+.ab .ab-button {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 52px;
+  padding: 0 6.5px 0 20.5px;
+  border: 1.5px solid var(--ab-edge);
+  border-radius: 8px;
+  background: var(--ab-quiet);
+  color: var(--ab-text);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 26px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+.ab-label {
+  flex: 1;
+  text-align: left;
+}
+/* "2 open", parted from the label by a fine line */
+.ab-short {
+  position: relative;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 5px;
+  line-height: 36px;
+  transition: background-color 160ms ease;
+}
+/* while it says "Checking", a long word like "Reason not shown" goes on holding its room, unseen. So the button keeps its width */
+.ab-short::after {
+  content: attr(data-keep);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+.ab-short::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 6px;
+  height: 24px;
+  border-left: 1px solid var(--ab-edge);
+  transition: opacity 160ms ease;
+}
+.ab .ab-button:active {
+  background: #dadfe7;
+}
+.ab .ab-button:focus-visible,
+.ab .ab-do button:focus-visible,
+.ab .ab-close:focus-visible {
+  outline: 2px solid var(--ab-accent);
+  outline-offset: 2px;
+}
+.ab .ab-button:focus-visible {
+  border-radius: 8px;
+}
+@media (hover: hover) {
+  .ab:not([data-open], [data-live]) .ab-button:hover {
+    background: #e1e5ec;
+    border-color: #a3acb9;
+  }
+  .ab[data-live] .ab-button:hover {
+    background: #1b45c0;
+  }
+}
+
+/* nothing is open: solid blue, at the same place in the same size */
+.ab[data-live] .ab-button {
+  border-color: var(--ab-accent);
+  background: var(--ab-accent);
+  color: #fff;
+}
+.ab[data-live] .ab-button:active {
+  background: #173ba6;
+}
+
+/* ── open: the button and its answer are one piece with one outline ────── */
+.ab[data-open] .ab-button,
+.ab[data-open] .ab-button:focus-visible {
+  border-color: var(--ab-ink) var(--ab-ink) transparent;
+  border-radius: 8px 8px 0 0;
+  background: var(--ab-paper);
+  color: var(--ab-ink);
+}
+/* no line at all where the two pieces meet. A see-through one would cut a small notch into the line at the right */
+.ab[data-open]:not([data-up]) .ab-button {
+  padding-bottom: 1.5px;
+  border-bottom-width: 0;
+}
+.ab[data-open][data-live] .ab-button {
+  background: var(--ab-accent);
+  color: #fff;
+}
+.ab[data-open] .ab-short {
+  background: var(--ab-quiet);
+}
+.ab[data-open] .ab-short::before {
+  opacity: 0;
+}
+/* the small round corner where the left edge of the button meets the upper edge of the answer */
+.ab[data-open]:not([data-up]) .ab-button::before {
+  content: '';
+  position: absolute;
+  left: -9.5px;
+  bottom: 0;
+  width: 9.5px;
+  height: 9.5px;
+  background: radial-gradient(circle at 0 0, transparent 7.75px, var(--ab-ink) 8.25px, var(--ab-ink) 9.25px, var(--ab-paper) 9.75px);
+  pointer-events: none;
+}
+
+.ab-answer {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% - 1.5px);
+  right: 0;
+  width: var(--ab-answer);
+  padding: 24px 28px 20px;
+  border: 1.5px solid var(--ab-ink);
+  border-radius: 8px 0 8px 8px;
+  background: var(--ab-paper);
+  color: var(--ab-ink);
+  box-shadow: 0 12px 24px rgb(23 27 33 / 0.12);
+  font-size: var(--ab-small);
+  line-height: calc(var(--ab-small) + 7px);
+  animation: ab-down 180ms var(--ab-out);
+}
+@keyframes ab-down {
+  from {
+    clip-path: inset(-40px -40px 100% -40px);
+    opacity: 0.4;
+  }
+  to {
+    clip-path: inset(-40px);
+    opacity: 1;
+  }
+}
+.ab-title {
+  margin-bottom: 18px;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 32px;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+/* the sentence belongs to the first line, so it stands close to it */
+.ab-title + .ab-lead {
+  margin: -12px 0 18px;
+  color: var(--ab-second);
+  text-wrap: pretty;
+}
+.ab-caps,
+.ab-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--ab-who) 128px;
+  column-gap: 24px;
+}
+.ab-caps {
+  padding-bottom: 8px;
+  color: var(--ab-second);
+  font-size: 13px;
+  line-height: 18px;
+}
+.ab-line {
+  border-top: 1px solid var(--ab-line);
+  outline: 0;
+}
+/* the arrow keys walk through the lines: the line that has the focus shows it */
+.ab .ab-line:focus-visible {
+  outline: 0;
+  border-radius: 0;
+  box-shadow: inset 3px 0 0 var(--ab-accent);
+  background: #f6f7f9;
+}
+.ab-row {
+  align-items: center;
+  min-height: 77px;
+  padding: 12px 0;
+}
+.ab-what b,
+.ab-who b {
+  display: block;
+  font-size: var(--ab-big);
+  line-height: calc(var(--ab-big) + 7px);
+  letter-spacing: -0.01em;
+}
+.ab-what b {
+  font-weight: 600;
+  text-wrap: balance;
+}
+.ab-who b {
+  font-weight: inherit;
+}
+.ab-what span,
+.ab-who span {
+  display: block;
+  color: var(--ab-second);
+  text-wrap: pretty;
+}
+/* a line break in the text is kept */
+.ab-what span {
+  white-space: pre-line;
+}
+.ab-do {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  align-items: center;
+}
+.ab .ab-do button,
+.ab .ab-close {
+  width: 60px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--ab-edge);
+  border-radius: 6px;
+  background: var(--ab-paper);
+  color: var(--ab-ink);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+.ab .ab-do button:active {
+  background: var(--ab-quiet);
+}
+@media (hover: hover) {
+  .ab .ab-do button:hover,
+  .ab .ab-close:hover {
+    border-color: var(--ab-ink);
+  }
+}
+/* "Asked at 09:44" stands where "Ask" stood, in the same room, so nothing moves */
+.ab-said {
+  width: 60px;
+  color: var(--ab-second);
+  font-size: 13px;
+  line-height: 16px;
+  text-align: center;
+}
+.ab-line[data-done] .ab-said {
+  width: auto;
+  font-size: var(--ab-small);
+  line-height: calc(var(--ab-small) + 7px);
+  text-align: right;
+  white-space: nowrap;
+}
+.ab-line[data-done] :is(.ab-what b, .ab-who b) {
+  color: var(--ab-second);
+  font-weight: inherit;
+}
+.ab-news {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── at the lower edge of a phone: the answer rises above the button ──────
+   The program around it sets --ab-bleed (how far the sheet reaches past the
+   button to both sides, so that it touches the edges of the screen), --ab-gap
+   (the room between button and sheet) and --ab-room (how high it may get). */
+.ab[data-up] {
+  width: 100%;
+  min-width: 0;
+}
+.ab[data-up] .ab-button {
+  gap: 4px;
+  padding-left: 16.5px;
+  font-size: 17px;
+}
+/* the smallest phones: a long word takes two lines, so that the button never gets wider than the screen */
+@media (max-width: 349.98px) {
+  .ab[data-up] .ab-short {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    line-height: 18px;
+    white-space: normal;
+  }
+}
+/* nothing is open: one word is left in a button as wide as the phone, so it stands in the middle */
+.ab[data-up][data-live] .ab-button {
+  padding-right: 16.5px;
+}
+.ab[data-up][data-live] .ab-label {
+  text-align: center;
+}
+.ab[data-up][data-open] .ab-button,
+.ab[data-up][data-open] .ab-button:focus-visible {
+  border-color: var(--ab-ink);
+  border-radius: 8px;
+}
+.ab[data-up] .ab-answer {
+  top: auto;
+  right: calc(var(--ab-bleed, 16px) * -1);
+  bottom: calc(100% + var(--ab-gap, 12px));
+  left: calc(var(--ab-bleed, 16px) * -1);
+  width: auto;
+  max-height: var(--ab-room, 70vh);
+  /* the words inside stay in line with the button */
+  padding: 22px var(--ab-bleed, 16px) 10px;
+  overflow-y: auto;
+  border-width: 1.5px 0 0;
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -12px 24px rgb(23 27 33 / 0.12);
+  font-size: 16px;
+  animation: ab-up 220ms var(--ab-out);
+}
+@keyframes ab-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+.ab[data-up] .ab-title {
+  margin-bottom: 12px;
+  padding-right: 76px;
+  font-size: 22px;
+  line-height: 28px;
+}
+.ab[data-up] .ab-lead {
+  margin: -6px 0 14px;
+}
+.ab[data-up] .ab-close {
+  position: absolute;
+  top: 14px;
+  right: var(--ab-bleed, 16px);
+  width: 64px;
+  height: 44px;
+  font-size: 16px;
+}
+.ab[data-up] .ab-caps {
+  display: none;
+}
+/* what and where on top, who and the two buttons under them */
+.ab[data-up] .ab-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  row-gap: 8px;
+  min-height: 0;
+  padding: 14px 0;
+}
+.ab[data-up] .ab-what {
+  grid-column: 1 / -1;
+}
+.ab[data-up] {
+  --ab-big: 18px;
+  --ab-small: 16px;
+}
+.ab[data-up] .ab-who b {
+  font-size: 16px;
+  line-height: 22px;
+}
+.ab[data-up] .ab-do button {
+  width: 68px;
+  height: 44px;
+  font-size: 16px;
+}
+.ab[data-up] .ab-said {
+  width: 68px;
+  font-size: 16px;
+  line-height: 20px;
+}
+.ab[data-up] .ab-line[data-done] .ab-said {
+  width: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ab,
+  .ab * {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+[data-motion='off'] :is(.ab, .ab *) {
+  animation-duration: 1ms !important;
+  transition-duration: 1ms !important;
+}

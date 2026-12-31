@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Step 4, the software, lab</title><script>/* no hot reload here: a file somebody else saves would begin the story again */ window.WebSocket=class{addEventListener(){}send(){}close(){}}</script>
+<!-- the two screens of Step 4 alone. ?show=stage (both, as in the page) | desk | panel | strip | parts | note, &w=1180 &h=640 = the place it stands in, &at=step4-3-chosen = the moment (all names: FRAME_NAMES in app/PartsPage.tsx), &calm = less motion -->
+<style>#main{min-height:100vh;background:#d9e2cb}.one{margin:0 auto;padding:30px 0}.st{position:relative;height:100vh;min-height:760px;overflow:hidden}.st>div{position:absolute;transition:transform .9s cubic-bezier(.5,0,.15,1),opacity .5s}.st>nav{position:absolute;z-index:9;right:24px;top:20px;display:flex;gap:12px;align-items:center}</style></head>
+<body><main id="main" class="board"></main>
+<script type="module">
+import RefreshRuntime from '/@react-refresh'; RefreshRuntime.injectIntoGlobalHook(window); window.$RefreshReg$=()=>{}; window.$RefreshSig$=()=>(t)=>t; window.__vite_plugin_react_preamble_installed__=true;
+</script>
+<script type="module">
+import {createElement as h,useState} from 'react'; import {createRoot} from 'react-dom/client'; import '@fontsource-variable/hanken-grotesk'; import '/src/ui/kit.css';
+const q=new URLSearchParams(location.search),A=await import('/src/cases/step4/app/index.tsx'),{Seg}=await import('/src/ui/kit.tsx'),show=q.get('show')||'stage',phone=innerWidth<600,w=+(q.get('w')||(phone?390:1180)),H=+(q.get('h')||0),X=await import('/src/cases/step4/app/PartsPage.tsx'),at0=q.get('at')||undefined,first=A.WAY.includes(at0)?at0:undefined; if(at0) X.frame(at0); if(q.has('calm')) document.documentElement.dataset.motion='off'; window.A=A; window.X=X; window.told=[];
+/* window.at('step4-3-chosen') = the page leads */
+function One({C,style}){ const [at,set]=useState(first); window.at=set; return h('div',{className:'one',style:{width:w}},h('div',{style},h(C,{at,onAt:(n)=>window.told.push(n)}))); }
+function Stage(){ const [at,set]=useState(first),s=A.useStep4(),desk=s.side==='desk'||s.letter!=='open'&&s.side!=='panel'; window.at=set; const on=(n)=>window.told.push(n);
+  if(phone){ const big=!desk; return h('div',{className:'st',style:{height:innerHeight}}, h('div',{style:{left:0,right:0,top:120,height:590,opacity:desk?1:0,pointerEvents:desk?'auto':'none'}},h(A.Desk,{at,onAt:on})), h('div',{style:{left:20,right:20,bottom:desk?20:300,height:desk?64:300,transition:'height .5s,bottom .6s'}},h(A.Panel,{at,onAt:on})), s.letter!=='open'&&h('nav',null,h(Seg,{label:'Which side',value:s.side,options:[['panel','Machine'],['desk','Maker']],onChange:A.turnTo}))); }
+  const W=innerWidth,dw=Math.min(1180,W-60),dx=(W-dw)/2,dy=110,line=dy+A.DESK_LINE.l,ph=500,py=line+3-A.PANEL_LINE*ph;
+  return h('div',{className:'st'}, h('div',{style:{left:0,right:0,top:line+.7,height:4.6,background:'#f4b81c'}}),
+    h('div',{style:{left:(W-800)/2,top:py,width:800,height:ph,transform:desk?`translate(${W*.3}px,-60px) scale(.37)`:'none',opacity:desk?0:1,pointerEvents:desk?'none':'auto'}},h(A.Panel,{at,onAt:on})),
+    h('div',{style:{left:dx,top:dy,width:dw,height:640,transform:desk?'none':`translateX(${W-dx-90}px)`,boxShadow:'0 0 0 1.6px #171a14'}},h(A.Desk,{at,onAt:on})),
+    s.letter!=='open'&&h('nav',null,h(Seg,{label:'Which side',value:s.side,options:[['panel','Machine'],['desk','Maker']],onChange:A.turnTo}))); }
+const P=X.default;
+createRoot(document.getElementById('main')).render(show==='stage'?h(Stage):show==='desk'?h(One,{C:A.Desk,style:{height:H||undefined}}):show==='panel'?h(One,{C:A.Panel,style:{height:H||undefined}}):show==='strip'?h(One,{C:A.Panel,style:{height:64}}):show==='note'?h('div',{className:'one',style:{width:350}},h(A.Note,{machine:'C2'})):h(P));
+</script></body></html>

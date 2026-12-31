@@ -1,0 +1,7 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Klartext, the four plans</title></head>
+<body style="margin:0;background:#fbf7ec"><div id="main"></div>
+<script type="module">
+const t0=performance.now(),{plan,PENS,HOLES4}=await import('/src/cases/klartext/plans.ts'); let s='';
+for(let i=0;i<4;i++){const t=performance.now(),d=plan(i);console.log(i,Math.round(performance.now()-t),'ms',Math.round(d.join('').length/1000),'kB');const h=HOLES4[i-1];s+=`<svg viewBox="0 0 1200 660" width="1200" height="660" fill="none" stroke="#14130f" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 0 12px;outline:1px solid #ccc;overflow:hidden">${d.map((p,k)=>p?`<path d="${p}" stroke-width="${PENS[k]}" ${k?'':'opacity=".5"'} ${k>4?'stroke="#f4b81c"':''}/>`:'').join('')}${h?`<rect x="${h[0]}" y="${h[1]}" width="${h[2]}" height="${h[2]*.55}" stroke="red" stroke-width=".6"/>`:''}</svg>`}
+document.getElementById('main').innerHTML=s;
+</script></body></html>

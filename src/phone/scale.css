@@ -1,0 +1,5 @@
+.p-scale { position: relative; } .p-scale-v { text-align: center; font-variant-numeric: tabular-nums; line-height: 1.25; font-size: 16px; } .p-scale-v b { display: block; font-size: 18px; font-weight: 600; } .p-scale-v small { font-size: 16px; opacity: 0.84; }
+.p-scale-x { position: absolute; right: 16px; top: -2px; } .p-scale-r { position: relative; height: 80px; margin-top: 4px; }
+.p-scale-b { height: 80px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; cursor: ew-resize; -webkit-user-select: none; user-select: none; } .p-scale-b::-webkit-scrollbar { display: none; } .board .p-scale-b:focus-visible { outline-offset: -4px; }
+.p-scale-b > svg { display: block; box-sizing: content-box; padding: 8px 50%; overflow: visible; } .p-scale-b path { fill: none; stroke: currentColor; stroke-width: 1.4; opacity: 0.72; }
+.p-scale-r > i { position: absolute; left: 50%; top: 2px; bottom: 2px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--gold); pointer-events: none; }

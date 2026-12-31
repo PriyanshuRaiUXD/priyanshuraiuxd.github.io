@@ -1,8 +1,7 @@
 import { useEffect, useState, type AnchorHTMLAttributes, type MouseEvent } from 'react';
-import { scrollToTarget } from './scroll';
 
-/* A four-route site does not need a routing library. History API, real
-   <a href> links, and the URL scheme of the old site (/case/<slug>) so
+/* A site with four kinds of pages does not need a routing library. History API,
+   real <a href> links, and the addresses of the old site (/case/<slug>), so
    every link that was ever shared still lands. */
 
 export type Route =
@@ -10,21 +9,22 @@ export type Route =
   | { name: 'about' }
   | { name: 'cv' }
   | { name: 'case'; slug: string }
-  | { name: 'full'; slug: string }
+  /** the running part of a project alone in the window, a link one can send: /run/<slug> */
+  | { name: 'run'; slug: string }
   | { name: 'lost' };
 
-const LEGACY: Record<string, string> = { '/about.html': '/about', '/bench': '/#index', '/cv.html': '/cv', '/resume': '/cv' };
+const LEGACY: Record<string, string> = { '/about.html': '/about', '/bench': '/', '/cv.html': '/cv', '/resume': '/cv' };
+/** projects that became another one */
+const MOVED: Record<string, string> = { aitrust: 'foureyes' };
 
 export function parse(pathname: string): Route {
   const path = pathname.replace(/\/index\.html$/, '/').replace(/\/+$/, '') || '/';
   if (path === '/') return { name: 'home' };
   if (path === '/about') return { name: 'about' };
   if (path === '/cv') return { name: 'cv' };
-  const m = /^\/case\/([a-z0-9-]+)$/.exec(path);
-  if (m) return { name: 'case', slug: m[1]! };
-  const f = /^\/case\/([a-z0-9-]+)\/full$/.exec(path);
-  if (f) return { name: 'full', slug: f[1]! };
-  return { name: 'lost' };
+  const r = /^\/run\/([a-z0-9-]+)$/.exec(path); if (r) return { name: 'run', slug: r[1]! };
+  const m = /^\/case\/([a-z0-9-]+)(?:\/full)?$/.exec(path);
+  return m ? { name: 'case', slug: MOVED[m[1]!] ?? m[1]! } : { name: 'lost' };
 }
 
 const EVENT = 'pr:navigate';
@@ -32,8 +32,8 @@ const EVENT = 'pr:navigate';
 export function navigate(to: string) {
   const url = new URL(to, location.href);
   if (url.pathname === location.pathname && url.hash) {
-    history.replaceState(null, '', url);
-    scrollToTarget(url.hash);
+    history.replaceState(history.state, '', url);
+    document.getElementById(url.hash.slice(1))?.scrollIntoView();
     return;
   }
   history.pushState(null, '', url);

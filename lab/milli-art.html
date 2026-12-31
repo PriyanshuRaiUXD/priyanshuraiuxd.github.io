@@ -1,0 +1,322 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Milli, all plates and every movement</title>
+<!-- made by draw/milli/lab3.py from lab.html and move.mjs: change those two, not this file. ?v=<view>&bare&<name>=<number> shows one state alone -->
+<style>
+  body { margin: 0; font: 15px/1.4 'Hanken Grotesk', system-ui, sans-serif; background: #0c1322; color: #f3efe6; } nav { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 16px; background: #0c1322; border-bottom: 1px solid #2a3550; }
+  button { font: inherit; color: inherit; background: #1b2744; border: 1px solid #3a4768; border-radius: 99px; padding: 5px 13px; cursor: pointer; } button[data-on] { background: #f4b81c; color: #111a2e; border-color: #f4b81c; }
+  main { padding: 14px 16px 60px; } .stage { position: relative; display: inline-block; transform-origin: 0 0; outline: 1px solid #2a3550; } canvas { display: block; } .ctl { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin: 10px 0 14px; } label { display: grid; grid-template-columns: auto 200px 52px; gap: 8px; align-items: center; } input { accent-color: #f4b81c; } p { max-width: 74em; margin: 4px 0 10px; color: #cfd3dd; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 14px; } .grid section { background: #111a2e; padding: 10px 12px; border-radius: 8px; } .grid h3 { margin: 0 0 6px; font-size: 16px; } .chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; } .chips button { padding: 2px 9px; font-size: 13px; }
+  body.bare nav, body.bare .ctl, body.bare p, body.bare #plates, body.bare #plates-h { display: none; } body.bare main { padding: 0; } body.bare .stage { outline: 0; }
+</style></head><body><nav id="nav"></nav><main><p id="say"></p><div class="ctl" id="ctl"></div><div class="stage" id="stage"><canvas id="c"></canvas></div><section id="mini-real" style="margin-top:26px"></section><h2 id="plates-h" style="margin-top:40px">Every plate, every part</h2><div class="grid" id="plates"></div></main>
+<script type="module">
+import RefreshRuntime from '/@react-refresh'; RefreshRuntime.injectIntoGlobalHook(window); window.$RefreshReg$ = () => {}; window.$RefreshSig$ = () => (t) => t; window.__vite_plugin_react_preamble_installed__ = true;
+</script>
+<script type="module">
+/* move.mjs : everything that moves on the page of Milli, as plain functions without imports. Copy it into the case folder (or rename it to .ts).
+   It never draws by itself. `L` is a `Loose` of ui/lines.ts (or anything with move(x, y, w) and line(x, y)); a "look" is what `Lines.draw` takes.
+   Lengths in mm where a thing is meant, in css px where the window is meant. y points down on the window, z points up in the scene. */
+
+/* ───────── colours and small helpers ───────── */
+const NIGHT = '#111a2e', HOME = '#1b2744', INK = '#f3efe6', GOLD = '#f4b81c', PAPER = '#f3efe6', NAVY = '#111a2e', SHINE = '#fff3cf';
+const LINE = 5;                                       // the golden line is 5 px thick, wide and phone
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t;
+const step = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+const soft = (t) => { t = clamp(t); return t * t * t * (t * (6 * t - 15) + 10); };             // starts and ends at rest
+const out = (t) => 1 - (1 - clamp(t)) ** 3;
+const table = (P) => (v) => { let i = 1; while (i < P.length - 1 && P[i][0] < v) i++; const [a, r] = P[i - 1], [b, s] = P[i]; return v <= P[0][0] ? P[0][1] : v >= P[P.length - 1][0] ? P[P.length - 1][1] : r + (s - r) * (v - a) / (b - a); };
+/** the parts of a plate as files of their own, so that each one can go from 0 to 1 by itself: prepare(file) then pieces(strokes, give) */
+const parts = (f) => Object.fromEntries(f.g.map((name, i) => [name, { w: f.w, h: f.h, g: [name], s: f.s.filter((k) => k[1] === i).map((k) => [k[0], 0, ...k.slice(2)]) }]));
+
+/* ───────── the cup ───────── */
+const FLOOR = 1.6, FULL = 17, DIST = 232, EYE = 58.5;
+const OUTER = [[0, 12.4], [.5, 12.9], [6, 13.6], [22.6, 15.9], [23.2, 16.5], [28.6, 17], [29, 17.6], [30, 17.6]], INNER = [[0, 11.6], [.4, 12], [6, 12.7], [22.6, 15], [23.2, 15.6], [28.4, 16.2]];
+const rOut = table(OUTER), rIn = (z) => inner(z - FLOOR); const inner = table(INNER);
+const V = [[0, 0]]; for (let i = 1, v = 0; i <= 1420; i++) { const a = inner((i - 1) * .02), b = inner(i * .02); v += Math.PI * (a * a + b * b) / 2 * .02 / 1000; V.push([v, i * .02]); }
+/** how high the syrup stands in the cup, mm above the table. ONE place for this number */
+const height = (() => { const N = Array.from({ length: 171 }, (_, i) => { const ml = i / 10; let j = 1; while (j < V.length - 1 && V[j][0] < ml) j++; const [a, x] = V[j - 1], [b, y] = V[j]; return FLOOR + x + (y - x) * (ml - a) / (b - a); }); return (ml) => { const v = clamp(ml, 0, FULL) * 10, i = Math.min(169, Math.floor(v)); return mix(N[i], N[i + 1], v - i); }; })();
+
+/** where the eye stands: k = px per mm, (x, y) = middle of the cup on the table, e = height of the eye over the table in mm (58.5 = first window, 0 = level with the table) */
+const PLACES = {
+  wide: { pour: { k: 4.8, x: 500, y: 749.3, e: EYE }, side: { k: 13.9, x: 566, y: 752.5, e: 0 }, half: { k: 6.18, x: 424, y: 752.5, e: 0 }, each: 3, dz: .2158, near: [6.5, 11.5] },
+  phone: { pour: { k: 4.8, x: 108, y: 783.3, e: EYE }, side: { k: 8.6, x: 165, y: 700.5, e: 0 }, half: { k: 4.3, x: 96, y: 700.5, e: 0 }, each: 2, dz: .3488, near: [5.5, 8.4] },
+};
+const eye = (a, b, t) => { const u = soft(t); return { k: a.k * (b.k / a.k) ** u, x: mix(a.x, b.x, u), y: mix(a.y, b.y, u), e: mix(a.e, b.e, u) }; };
+const pitch = (c) => Math.atan2(c.e, DIST);
+/** a point of the scene (x to the right, d away from the viewer, z up; mm) on the window */
+const at = (c, x, d, z) => { const b = pitch(c); return [c.x + c.k * x, c.y - c.k * (z * Math.cos(b) + d * Math.sin(b))]; };
+/** depth of a point of the plate `milli-cup` in mm: give this to pieces(). U = 14 units per mm, axis at 280, table at 440 */
+const cupGive = (part) => (px, py) => {
+  const x = (px - 280) / 14, z = (440 - py) / 14, w = (r) => Math.sqrt(Math.max(0, r * r - x * x));
+  if (part === 'back') return w(z > 29.95 ? 17.6 : rOut(z)); if (part === 'backin' || part === 'inside') return w(Math.min(rIn(z), 16.35)); if (part === 'rimin') return -w(16.35);
+  if (part === 'floorb') return w(11.6); if (part === 'floorf') return -w(11.6); if (part === 'edge' || part === 'wall') return 0; return -w(z > 29.95 ? 17.6 : rOut(z));
+};
+/** one look for all parts of the cup. Pens keep their thickness, whatever the distance */
+const cupLook = (c) => { const b = pitch(c), s = c.k / 14, h = s * Math.cos(b); return { m: [s, 0, 0, h, c.x - 280 * s, c.y - 440 * h], shift: [0, -14 * Math.tan(b)], thick: 1 / s }; };
+/** which parts exist how much, from the height of the eye and the scale alone */
+const cupParts = (c) => { const near = step(9, 12.5, c.k), up = step(16, 50, c.e); return { back: 1, backin: 1, inside: up, floorb: 1, floorf: 1, edge: 1, wall: step(6.4, 8.4, c.k), front: 1, rimin: 1, lip: 1, base: 1, tone: 1, cross: up, fine: near }; };
+const CUP_MARKS = ['marks', 'f5', 'f10', 'f15'];     // drawn last; before them the figures once more in the colour of the ground, 6 times as thick (`HALO`)
+const HALO = 6;
+
+/** everything golden in the cup. what = 'body': rings of syrup and its surface, drawn BEFORE the white lines; 'line': the golden line, drawn AFTER them with `over: true`, and before the marks. `reach` 0..1: how far the line runs out of the cup to x0 and x1 */
+function cupGold(L, c, ml, { reach = 0, x0 = -5, x1 = 1445, each = 3, dz = .2158, near = [6.5, 11.5], bend = null, hit = null, what = 'all' } = {}) {
+  const b = pitch(c), H = ml > 0 ? height(ml) : 0, fine = step(near[0], near[1], c.k), X = (r, f) => c.x + c.k * r * Math.sin(f), Y = (r, f, z) => c.y - c.k * (z * Math.cos(b) - r * Math.cos(f) * Math.sin(b)), N = 26, w = .92;
+  if (ml > 0 && what !== 'line') for (let i = 1; ; i++) {
+    const z = FLOOR + i * dz; if (z > H - 1.3 / c.k * (1 + 2 * (b < .01))) break; const main = i % each === 0; if (!main && fine < .02) continue; const r = rIn(z) - .9 / c.k, q = main ? w : Math.max(.12, w * fine);                       /* the lines in between get their thickness while the eye comes near */
+    for (let j = 0; j <= N; j++) { const f = -Math.PI / 2 + Math.PI * j / N; j ? L.line(X(r, f), Y(r, f, z)) : L.move(X(r, f), Y(r, f, z), q); }
+  }
+  if (ml > 0) {
+    const r = rIn(H) - .4 / c.k, flat = r * c.k * Math.sin(b), thick = mix(2.6, LINE, step(6, 0, flat)), yc = Y(0, 0, H);
+    if (flat > 1.2) {                                         // from above the surface is an ellipse: level lines on it, the far edge finer than the near one
+      if (what !== 'line') for (let y = -flat + 2.4; y < flat - 1; y += 3.1) { const h = Math.sqrt(Math.max(0, 1 - (y / flat) ** 2)) * r * c.k; if (h > 6) { const g = c.x + r * c.k * (.24 * y / flat - .42); if (g - c.x + h > 4) L.move(c.x - h + 1, yc + y, .55).line(g, yc + y); L.move(Math.max(g + r * c.k * .09, c.x - h + 1), yc + y, .55).line(c.x + h - 1, yc + y); } }
+      for (const back of what === 'all' ? [1, 0] : what === 'line' ? [0] : [1]) for (let j = 0; j <= N; j++) { const f = -Math.PI / 2 + Math.PI * j / N, y = Y(r, f, H), yy = back ? 2 * yc - y : y; j ? L.line(X(r, f), yy) : L.move(X(r, f), yy, back ? 1.6 : thick); }
+    } else if (what !== 'body') L.move(c.x - r * c.k, yc, thick).line(c.x + r * c.k, yc);
+    if (what === 'body') return yc;
+    if (hit !== null && flat > 1.2) for (const [a, q] of [[.16, 1.5], [.30, 1], [.47, .7]]) for (let j = 0; j <= 18; j++) { const f = Math.PI * 2 * j / 18, x = hit + r * c.k * a * Math.cos(f), y = yc + flat * a * Math.sin(f); j ? L.line(x, y) : L.move(x, y, q); }   /* where the thread arrives */
+    if (reach > 0) { L.move(c.x - r * c.k, yc, LINE).line(mix(c.x - r * c.k, x0, reach), yc); if (!bend) L.move(c.x + r * c.k, yc, LINE).line(mix(c.x + r * c.k, x1, reach), yc); }
+    return yc;
+  }
+  return Y(0, 0, FLOOR);
+}
+/** the solid band of the half millilitre between 5.0 and 5.5 ml (cup) */
+const cupBand = (c) => { const a = height(5), b = height(5.5), p = (r, z) => [c.x + c.k * r, c.y - c.k * z]; return [p(-rIn(b), b), p(rIn(b), b), p(rIn(a), a), p(-rIn(a), a)]; };
+
+/* ───────── the table ───────── */
+/** x = the numbers `x` of milli-table or milli-table-s. Two looks: the top gets flat with the eye, the front does not */
+function tableLook(x, c) {
+  const s = c.k / x.k, v = s * c.e / x.eye, X = c.x - x.cup[0] * s, H = c.y - c.k * c.e, g = (a, b) => step(a, b, v);
+  return { top: { m: [s, 0, 0, v, X, H - x.horizon * v], thick: 1 / s }, front: { m: [s, 0, 0, s, X, H + c.k * x.near * c.e - x.front * s], thick: 1 / s },
+    /* lines are taken away before they touch each other: the finest first. On the front the finer ones come when the eye is near */
+    p: { back: c.e > .4 ? 1 : 0, g1: g(.10, .34), g2: g(.30, .62), g3: g(.55, .86), g4: g(.72, .98), joint: g(.12, .30), lip: 1, face1: 1, face2: step(5.4, 9, c.k) } };
+}
+
+/* ───────── the bottle, the drop, the thread ───────── */
+/** b = the numbers of milli-bottle. The bottle turns round `pivot` (window of the plate); its syrup stays level and keeps its amount */
+const PIVOT = [40, 400];
+const area = (P) => { let s = 0; for (let i = 0; i < P.length; i++) { const [a, b] = P[i], [c, d] = P[(i + 1) % P.length]; s += a * d - c * b; } return Math.abs(s) / 2; };
+const below = (P, y) => { const o = []; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length], a = p[1] >= y, b = q[1] >= y; if (a) o.push(p); if (a !== b) { const t = (y - p[1]) / (q[1] - p[1]); o.push([p[0] + (q[0] - p[0]) * t, y]); } } return o; };
+const across = (P, y) => { const o = []; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; if ((p[1] > y) !== (q[1] > y)) o.push(p[0] + (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1])); } return o.sort((a, b) => a - b); };
+const turned = (P, deg, [dx, dy] = [0, 0]) => { const a = -deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), [x, y] = PIVOT; return P.map(([u, v]) => [x + (u - x) * c - (v - y) * s + dx, y + (u - x) * s + (v - y) * c + dy]); };
+const bottleLook = (deg, [dx, dy] = [0, 0]) => { const a = -deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), [x, y] = PIVOT; return { m: [c, s, -s, c, x - x * c + y * s + dx, y - x * s - y * c + dy] }; };
+/** where the syrup stands in the bottle when it is tipped back by `deg` (0 = pouring) */
+const levels = new Map();
+const levelIn = (b, deg0) => { const deg = Math.round(deg0 * 20) / 20; if (levels.has(deg)) return levels.get(deg); const P = turned(b.inside, deg), want = area(below(b.inside, b.level)); let lo = Math.min(...P.map((p) => p[1])), hi = Math.max(...P.map((p) => p[1])); for (let i = 0; i < 24; i++) { const y = (lo + hi) / 2; if (area(below(P, y)) > want) lo = y; else hi = y; } levels.set(deg, (lo + hi) / 2); return (lo + hi) / 2; };
+/** the syrup in the bottle and the golden line as far as the lip. `drop` = also the way over the lip, down to y = lip + 12. Returns the point where thread or drop begin */
+function bottleGold(L, b, deg = 0, by = [0, 0], { x0 = -5, over = true, what = 'all' } = {}) {
+  const P = turned(b.inside, deg, by), Q = turned(b.label, deg, by), y = (deg ? levelIn(b, deg) : b.level) + by[1], low = Math.max(...P.map((p) => p[1]));
+  if (what !== 'line') for (let v = y + 4.2; v < low - 1.5; v += 2.9) {
+    const a = across(P, v), q = across(Q, v); for (let i = 0; i + 1 < a.length; i += 2) { let [s, e] = [Math.max(x0, a[i] + 2), a[i + 1] - 2]; for (let j = 0; j + 1 < q.length; j += 2) if (q[j] < e && q[j + 1] > s) { if (q[j] - s > 4) L.move(s, v, .92).line(q[j] - 2, v); s = q[j + 1] + 2; } if (e - s > 4) L.move(s, v, .92).line(e, v); }
+  }
+  const [lx, ly] = [b.lip[0] + by[0], b.lip[1] + by[1]], end = [lx + 3.5, ly + 12]; const a = across(P, y); if (what === 'body') return end;
+  if (!over) { L.move(x0, y, LINE).line(a[a.length - 1], y); return [a[a.length - 1], y]; }
+  L.move(x0, y, LINE).line(lx - 26, y); const C = [[lx - 26, y], [lx - 9, y + .6], [lx - 1, y + 4.2], [lx + 3.6, ly - 3], [lx + 4.2, ly + 4], end]; curve(L, C, LINE); return end;
+}
+/** a smooth line through the middle of its points, as the plates do it */
+function curve(L, P, w, first = true) { let a = P[0]; if (first) L.move(a[0], a[1], w); for (let i = 1; i < P.length - 1; i++) { const c = P[i], e = P[i + 1], b = i === P.length - 2 ? e : [(c[0] + e[0]) / 2, (c[1] + e[1]) / 2]; for (let j = 1; j <= 14; j++) { const u = j / 14, v = 1 - u; L.line(v * v * a[0] + 2 * v * u * c[0] + u * u * b[0], v * v * a[1] + 2 * v * u * c[1] + u * u * b[1]); } a = b; } }
+/** the drop that waits: hangs from `from`, body with radius r, `long` px from the lip to its lowest point. swell 0..1 = the one breath when the page arrives (4 %) */
+const DROP = { r: 29, long: 80 };
+function drop(L, [x, y], { r = DROP.r, long = DROP.long, swell = 0 } = {}) { r *= 1 + .04 * swell; const c = y + long - 12 - r; for (let v = y - 8; v < c; v += 1) L.dot(x, v, 2 * mix(LINE / 2, r, ((v - y + 8) / (c - y + 8)) ** 1.35)); L.dot(x, c, 2 * r); return [x, c, r / 31]; }
+/** 0..96 ms after the press: the drop falls with 9.81 m/s2 and draws a thread behind it. k = px per mm. Returns true once it has reached yFloor */
+const FALL = 96;
+function falling(L, [x, y], ms, yFloor, k = 4.8, r = DROP.r) { const s = .5 * 9810 * (ms / 1000) ** 2 * k, u = clamp(ms / FALL), R = mix(r, 3.4, out(u * 1.15)), c = Math.min(yFloor - R, y + DROP.long - 12 - r + s), top = mix(LINE, 4.6, u); for (let v = y; v < c; v += 1.5) { const q = clamp(1 - (c - v) / (R * 2.4)); L.dot(x, v, mix(top, 2 * R, q ** 1.35)); } L.dot(x, c, 2 * R); return y + DROP.long - 12 - r + s + R >= yFloor; }
+/** the thread while it pours, and while it runs out: `flow` 1 = full, 0 = nothing. When it is cut, y0 falls (y + 1/2 g t2 k) */
+function thread(L, [x, y0], y1, flow = 1) { if (y1 <= y0 || flow <= .02) return; const n = 14; for (let i = 0; i <= n; i++) { const u = i / n, w = LINE * (.45 + .55 * flow) * mix(1, .72, u), X = x + .5 * Math.sin(u * 5) * (1 - flow); i ? (L.w = w, L.line(X, mix(y0, y1, u))) : L.move(X, y0, w); } }
+
+/* ───────── the lens ───────── */
+/** n = the numbers of milli-lens. mid = its middle on the window, s = size (1 wide, 84 / 128 phone). Golden lines, the solid band, the surface that climbs the wall a little */
+const lensAt = (c, n) => [c.x + c.k * n.x, c.y - c.k * n.z];
+function lensGold(L, n, ml, mid, s = 1) {
+  const K = n.k * s, R = n.r * s - 2, X = (x) => mid[0] + (x - n.x) * K, Y = (z) => mid[1] - (z - n.z) * K, a = height(5), b = height(5.5), H = height(ml), T = (z) => rIn(z) - .015, wet = (x) => H + .30 * Math.exp((x - T(H)) / .26);
+  const row = (z, w) => { const y = Y(z), h = Math.sqrt(Math.max(0, R * R - (y - mid[1]) ** 2)); let x0 = mid[0] - h, x1 = Math.min(mid[0] + h, X(T(z))); if (z > H) { const q = T(H) + .26 * Math.log((z - H) / .30); x0 = Math.max(x0, X(q)); } if (x1 - x0 > 3) L.move(x0, y, w).line(x1, y); };
+  const at = (y) => n.z - (y - mid[1]) / K; for (let y = Math.round(mid[1] - R) + .5; y < mid[1] + R; y += 4) { const z = at(y); if (z < H + .28 && (z < a - .02 || z > b + .02)) row(z, 1.2); }   /* on whole pixels, so that all lines are equal */
+  for (let y = mid[1] - (Math.min(b, H) - n.z) * K + .5; y < mid[1] - (a - n.z) * K; y++) row(at(y), 1.6);
+  let on = false; for (let i = 0; i <= 60; i++) { const x = mix(n.x - 1.8, T(H + .2), i / 60), p = [X(x), Y(wet(x))]; if (Math.hypot(p[0] - mid[0], p[1] - mid[1]) > R - 2) { on = false; continue; } on ? L.line(...p) : L.move(...p, 7 * s ** .5); on = true; }
+}
+/** the empty place of the half millilitre, for whoever poured less: a dashed outline */
+function lensGap(L, n, mid, s = 1) { const K = n.k * s, R = n.r * s - 2; for (const z of [height(5), height(5.5)]) { const y = mid[1] - (z - n.z) * K, x1 = mid[0] + (rIn(z) - .02 - n.x) * K; for (let x = mid[0] - Math.sqrt(R * R - (y - mid[1]) ** 2) + 3; x < x1 - 3; x += 11) L.move(x, y, 1.5).line(Math.min(x + 6, x1), y); } }
+
+/* ───────── the syringe ───────── */
+/** n = the numbers of a syringe (`x` of milli-syringe, x['10'] of milli-syringes ...). The mark `on` lies exactly at height y of the window; k = px per mm */
+const T0 = 11, WING = 2.1, REST = 4.5;
+const syr = (n, { x, y, k, on = n.max }) => { const z = k / n.k, line = n.tip - n.k * (T0 + on * n.mm); return { n, x, y, k, z, on, Y: (ml) => y - k * n.mm * (ml - on), m: [z, 0, 0, z, x - n.axis * z, y - line * z], line }; };
+/** how far a point of a syringe plate stands towards the viewer (mm): give this to pieces(). Everything else gets 0 */
+const syrGive = (n) => (part) => { const r = { marks: n.ro, figures: n.ro, five: n.ro, rings: n.ro, seal: n.ri * .985 }[part.split('.').pop()] ?? 0; return (px) => { const x = (px - n.axis) / n.k; return r ? Math.sqrt(Math.max(0, r * r - x * x)) : 0; }; };
+/** the look of a part. dy = this part has moved down by so many plate units (rubber, thumb plate). The eye stands at the height of the golden line */
+const syrLook = (S, dy = 0) => ({ m: [S.z, 0, 0, S.z, S.m[4], S.m[5] + dy * S.z], shift: [-S.n.axis / DIST, -(S.line - dy) / DIST], spread: 1 / DIST, thick: 1 / S.z });
+/** the thumb plate stands so far above the wings: true as long as the syringe is nearly empty, then the rod gets its break */
+const shown = (n, ml, most = n.most ?? 8) => { const a = most - REST; return REST + a * (1 - Math.exp(-Math.max(0, ml) * n.mm / a)); };
+const sealBy = (S, ml) => (S.n.ml - ml) * S.n.mm * S.n.k, thumbBy = (S, ml) => (shown(S.n, S.n.ml) - shown(S.n, ml)) * S.n.k;
+/** the syrup up to `ml`: rings that bend a little more the further they are away from the line. from = where it begins (0; larger while it runs out downwards). holes = [[x, y, r]] on the window, for bubbles */
+function syrup(L, S, ml, { gap = 3, w = 1.1, from = -.12, holes = [], y1 = 1e9, tip = true } = {}) {
+  const { n, k } = S, r = n.ri * k - 1.1, N = 14, top = Math.round(S.Y(ml) + 2) + .5, low = Math.min(S.Y(from), y1); let i = 0;
+  for (let y = top; y < low; y += gap, i++) { const sag = (y - S.y) / DIST / k * k, end = y1 < 1e9 ? clamp((low - y) / 60) : 1, cut = end < 1 ? (1 - end) * [.0, .5, .22, .7][i % 4] : 0; let on = false;
+    for (let j = 0; j <= N; j++) { const f = -Math.PI / 2 + Math.PI * j / N, x = S.x + r * Math.sin(f), Y = y + sag * n.ri * Math.cos(f); if (j / N < cut || 1 - j / N < cut || holes.some(([a, b, q]) => Math.hypot(x - a, Y - b) < q)) { on = false; continue; } on ? L.line(x, Y) : L.move(x, Y, w); on = true; } }
+  if (tip && from < .2) for (const u of [-.5, -.17, .17, .5]) L.move(S.x + u * 1.9 * k, S.Y(0) + 1.6 * k, w).line(S.x + u * 1.5 * k, S.Y(0) + (T0 - 1) * k);
+}
+const RODX = [[-1, 1.15], [-.9, .5], [-.78, .5], [-.12, .75], [-.055, .5], [.01, .75], [.075, .75], [.19, .5], [.31, .5], [.43, .5], [.56, .5], [.70, .5], [.82, .75], [.91, .5], [1, 1.7]];
+const FEW = [[-1, .75], [-.55, .5], [.1, .75], [.4, .5], [.7, .5], [1, 1.15]];
+/** the rod for every amount (instead of the part `rod`, `waves`): its lower end goes with the rubber, the discs run out of the break */
+function rod(L, S, ml, most, few = false) {
+  const { n, k } = S, H = (t) => S.y - k * (t - T0 - S.on * n.mm), s1 = T0 + ml * n.mm + n.seal, o = shown(n, ml, most), top = n.len + WING + o, hid = ml * n.mm + REST - o, gap = .72 * clamp(hid / 3), brk = n.len + WING + o / 2, wave = (u) => .55 * clamp(hid / 3) * Math.sin(u * 2.6);
+  for (const [u, w] of few ? FEW : RODX) { const x = S.x + u * n.rod * k; if (s1 < n.len) L.move(x, H(s1 + .15), w).line(x, H(n.len)); const a = Math.max(s1, n.len + WING); if (gap > .05) { L.move(x, H(a), w).line(x, H(brk + wave(u) - gap)); L.move(x, H(brk + wave(u) + gap), w).line(x, H(top)); } else L.move(x, H(a), w).line(x, H(top)); }
+  if (!few) for (let t = s1 + 6; t < n.len - 1.4; t += 9) for (const [d, w] of [[0, .75], [-.8, .5]]) { const sag = (H(t + d) - S.y) / DIST; for (let j = 0; j <= 10; j++) { const f = -Math.PI / 2 + Math.PI * j / 10, x = S.x + n.rod * k * Math.sin(f), y = H(t + d) + sag * n.rod * Math.cos(f); j ? L.line(x, y) : L.move(x, y, w); } }
+  if (gap > .05) for (const g of [-1, 1]) for (let j = 0; j <= 16; j++) { const u = -1 + j / 8, x = S.x + u * n.rod * k, y = H(brk + wave(u) + g * gap); j ? L.line(x, y) : L.move(x, y, .75); }
+}
+/** the order in which a syringe is drawn: syrup (gold) · BODY and the rod · the golden line (`over: true`) · the figures in the colour of the ground, HALO times as thick (`over: true`) · SCALE. So the line runs through the barrel, and the figures stand in front of it */
+const BODY = ['seal', 'line', 'rings', 'tone', 'wings', 'thumb'], SCALE = ['marks', 'figures', 'five'];
+
+/* ───────── the golden line, when it does something ───────── */
+/** from the cup into the syringe (station 3): level on the left, an S between xa and xb, level on the right. y1 follows the syrup */
+function climb(L, x0, y0, xa, xb, y1, x1, w = LINE) { L.move(x0, y0, w).line(xa, y0); for (let i = 1; i <= 64; i++) { const u = i / 64, v = 1 - u; const cx = [xa, xa + (xb - xa) * .56, xa + (xb - xa) * .44, xb], cy = [y0, y0, y1, y1], b = [v * v * v, 3 * v * v * u, 3 * v * u * u, u * u * u]; L.line(b.reduce((s, q, j) => s + q * cx[j], 0), b.reduce((s, q, j) => s + q * cy[j], 0)); } L.line(x1, y1); }
+/** a rounded way through corners: P = [[x, y, radius], ...] */
+function way(L, P, w = LINE, p = 1) {
+  const Q = [[P[0][0], P[0][1]]]; for (let i = 1; i < P.length - 1; i++) { const [x, y, r = 0] = P[i], a = P[i - 1], b = P[i + 1], da = Math.hypot(a[0] - x, a[1] - y), db = Math.hypot(b[0] - x, b[1] - y), s = [x + (a[0] - x) / da * r, y + (a[1] - y) / da * r], e = [x + (b[0] - x) / db * r, y + (b[1] - y) / db * r]; for (let j = 0; j <= 24; j++) { const u = j / 24, v = 1 - u; Q.push([v * v * s[0] + 2 * v * u * x + u * u * e[0], v * v * s[1] + 2 * v * u * y + u * u * e[1]]); } } Q.push([P[P.length - 1][0], P[P.length - 1][1]]);
+  let all = 0; for (let i = 1; i < Q.length; i++) all += Math.hypot(Q[i][0] - Q[i - 1][0], Q[i][1] - Q[i - 1][1]); let left = all * p; L.move(Q[0][0], Q[0][1], w); for (let i = 1; i < Q.length && left > 0; i++) { const d = Math.hypot(Q[i][0] - Q[i - 1][0], Q[i][1] - Q[i - 1][1]), u = Math.min(1, left / (d || 1)); L.line(mix(Q[i - 1][0], Q[i][0], u), mix(Q[i - 1][1], Q[i][1], u)); left -= d; }
+}
+/** the line has broken at xm: this half runs from its fixed end x0 to its loose end. ms since the break, back = how many px the loose end goes back for good (as far as the edge of the thing it was in: 184 in the last window, to the edge of the phone at home). It whips once and comes to rest after 500 ms */
+function sprung(L, x0, xm, y, ms, back = 60, w = LINE) { const t = clamp(ms / 500), s = Math.sign(xm - x0), e = xm - s * back * (1 - Math.exp(-7 * t) * Math.cos(9 * t)), amp = 30 * Math.exp(-4.6 * t) * Math.min(1, t * 9) * (1 - step(.82, 1, t)), n = 40; for (let i = 0; i <= n; i++) { const u = i / n, x = mix(x0, e, u), q = clamp(1 - Math.abs(e - x) / 170); const Y = y + amp * q * q * Math.sin(q * 5.5 - 19 * t); i ? L.line(x, Y) : L.move(x, Y, w); } return e; }
+/** the needle of the bathroom scale. n = numbers of the scale, m = matrix of its plate, kg = what it shows; w 4 on the phone at home, 5 where it is the beginning of the golden line */
+function needle(L, n, m, kg, w = 4, tail = true) { const a = (n.deg0 + n.per * kg) * Math.PI / 180, P = (r) => { const x = n.hub[0] + n.ux * r * Math.sin(a), y = n.hub[1] + n.uy * r * Math.cos(a); return [m[0] * x + m[4], m[3] * y + m[5]]; }; const t = P(n.needle), h = P(tail ? -10 : 0); L.move(h[0], h[1], w).line(t[0], t[1]); return t; }
+/** it swings: 700 ms, once over and back */
+const swing = (from, to, ms, T = 700) => { const t = clamp(ms / T); return t >= 1 ? to : to + (from - to) * Math.exp(-6.2 * t) * Math.cos(8.4 * t) * (1 - t ** 4); };
+/** the golden ring that closes round a thing before the page presses it (300 ms) */
+function ring(L, x, y, w, h, r, p, t = 3) { const P = [[x + w / 2, y], [x + w, y, r], [x + w, y + h, r], [x, y + h, r], [x, y, r], [x + w / 2, y]]; way(L, P, t, p); }
+/** an area in the colour of the ground (or of a screen), made of lines: use it with `over: true` before something that stands in front. r = radius of its corners */
+function sheet(L, x, y, w, h, r = 0, until = 1e9) { for (let v = y + 1.5; v < Math.min(y + h, until); v += 3) { const d = Math.max(0, r - Math.min(v - y, y + h - v)), i = r - Math.sqrt(Math.max(0, r * r - d * d)); L.move(x + i + 2, v, 4.4).line(x + w - i - 2, v); } }
+function disc(L, x, y, r) { L.dot(x, y, 2 * r); }
+/** the body of the felt pen in the colour of the ground, before its lines: it lies in front of the syringe. m = matrix of its plate */
+function penCover(L, n, m) { const z = Math.hypot(m[0], m[1]) * n.k, P = (mm) => { const x = n.tip[0] + mm * n.k, y = n.tip[1]; return [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]; }; L.move(...P(24), 11.4 * z).line(...P(129), 11.4 * z); L.move(...P(8.5), 6 * z).line(...P(20)); L.move(...P(1.5), 2.4 * z).line(...P(6)); }
+/** a tiny syringe lying on its side, its tip to the left (rows of a list): the look of its parts. For `seal` give ml: the rubber stands where the syrup ends */
+const lyingLook = (n, x, y, k = n.k, ml = n.max) => { const z = k / n.k; return { m: [0, z, -z, 0, x + z * n.tip - k * (n.max - ml) * n.mm, y - z * n.axis], thick: 1 / z }; };
+/** its syrup (gold) and, in the colour of the pen, the piece of the rod that comes into the barrel with the rubber */
+function lyingSyrup(L, n, x, y, ml, k = n.k, gap = 3) { for (let v = Math.round(x + k * (T0 + .4)) + .5, e = x + k * (T0 + ml * n.mm); v < e; v += gap) L.move(v, y - n.ri * k + 1, 1.2).line(v, y + n.ri * k - 1); }
+function lyingRod(L, n, x, y, ml, k = n.k) { const a = x + k * (T0 + ml * n.mm + n.seal), b = x + k * (T0 + n.max * n.mm + n.seal); if (b - a > 1) for (const u of [-1, 1]) L.move(a, y + u * n.rod * k, .75).line(b, y + u * n.rod * k); }
+/** the page opens: how much of every plate exists `ms` after its file is there. After 900 ms the first window is finished */
+const opening = (ms) => ({ line: out(ms / 380), bottle: soft(ms / 640), drop: soft((ms - 300) / 260), cup: soft((ms - 60) / 620), word: soft((ms - 520) / 220), table: soft((ms - 160) / 740), phone: soft((ms - 120) / 560), syringe: soft((ms - 220) / 640) });
+
+/* ═════════ the lab itself ═════════ */
+const { prepare } = await import('/src/ui/ink.tsx'), { paint, onto, pieces, Loose, rgb } = await import('/src/ui/lines.ts');
+const NAMES = ['cup', 'bottle', 'table', 'syringe', 'phone', 'bits', 'lens', 'ideas', 'syringe-l', 'scale', 'syringes', 'table-s', 'small', 'powder', 'card', 'pen', 'mini'], F = {}, SETS = {}, T0ms = performance.now();
+await Promise.all(NAMES.map(async (n) => { F[n] = await (await fetch(`/board/plates/milli-${n}.json`)).json(); }));
+const sizeOf = (name, part) => { const x = F.syringes.x, k = part.split('.')[0]; return x[k]; };
+const giveOf = (name, part) => name === 'cup' ? cupGive(part) : name === 'syringe' || name === 'syringe-l' ? syrGive(F[name].x)(part) : name === 'syringes' ? syrGive(sizeOf(name, part))(part) : undefined;
+for (const n of NAMES) { const P = parts(F[n]); SETS[n] = {}; for (const g of F[n].g) { const q = prepare(P[g]); SETS[n][g] = { q, d: pieces(q.s, giveOf(n, g)) }; } }
+/* on a light ground gold and navy can't melt into each other: draw in layers. layer() puts what is there onto the page and starts afresh (the same as one onto() per layer) */
+let G2 = null; const layer = () => { if (!G2) return; const { width: W, height: H } = G2.canvas; G2.setTransform(1, 0, 0, 1, 0, 0); G2.drawImage(L.canvas, 0, 0, W, H, 0, 0, W, H); L.clear(); };
+/* one canvas full of drawing. ink(plate, part, look, how) and gold(fill) / area(fill, colour) are all a view needs */
+const PEN_ = 1.12, GW = devicePixelRatio < 1.5 ? 1.45 : 1.15; let L = null, nr = 0;
+const ink = (n, g, look, { color = INK, p = 1, over = false, thick = 1, alpha } = {}) => { if (p <= 0) return; const s = SETS[n]?.[g]; if (!s) return; const id = `${n}.${g}`; if (!L.has(id)) L.set(id, s.d.data, s.d.n); L.draw(id, { m: look.m, shift: look.shift, spread: look.spread, thick: (look.thick ?? 1) * thick * PEN_, color: rgb(color), p: p >= 1 ? 2 : p, over, alpha }); };
+const pool = []; const free = (fill, color = GOLD, over = false) => { const l = pool[nr] ??= new Loose(), id = `free${nr++}`; l.clear(); const r = fill(l); if (l.n) { L.set(id, l.data, l.n, true); L.draw(id, { m: [1, 0, 0, 1, 0, 0], color: rgb(color), over, least: .1 }); } return r; };
+const cupAll = (c, ml, o = {}, how = {}) => { const k = cupLook(c), P = cupParts(c); if (ml > 0) free((l) => cupGold(l, c, ml, { ...o, what: 'body' })); const all = how.p ?? 1; for (const g in P) ink('cup', g, k, { p: P[g] * all }); if (ml > 0) free((l) => cupGold(l, c, ml, { ...o, what: 'line' }), GOLD, true); how.line?.(); for (const g of CUP_MARKS) { if (ml > 0 && g !== 'marks') ink('cup', g, k, { color: NIGHT, over: true, thick: HALO }); ink('cup', g, k, { p: all }); } };
+const tableAll = (n, c, all = 1) => { const k = tableLook(F[n].x, c); for (const g of ['back', 'g1', 'g2', 'g3', 'g4', 'joint']) ink(n, g, k.top, { p: k.p[g] * all }); for (const g of ['lip', 'face1', 'face2']) ink(n, g, k.front, { p: k.p[g] * all }); };
+/* a whole syringe. ground = colour behind it, pen = colour of the lines, marks = 0..1. Draws syrup and body at once and gives back what comes after the golden line */
+function syringe(S, ml, { plate = 'syringe', pre = '', ground = NIGHT, pen = INK, marks = 1, p = 1, gold = GOLD, rodToo = true, most, holes, y1, thick = 1, wet = true, gap = 3, w = GW, from } = {}) {
+  const on = ground === PAPER, g = (q, o = {}) => ink(plate, pre + q, syrLook(S, q === 'seal' ? sealBy(S, ml) : q === 'thumb' ? thumbBy(S, ml) : 0), { color: pen, p, thick, ...o });
+  if (wet && ml > .02) free((l) => syrup(l, S, ml, { holes, y1, gap, w, from }), gold, ground === HOME); if (on) layer(); if (rodToo && p >= 1) free((l) => rod(l, S, ml, most), pen); else g('rod'); for (const q of BODY) g(q); if (on) layer();
+  return () => { if (marks <= 0) return; const u = Math.min(marks, p); for (const q of ['figures', 'five']) g(q, { color: ground, over: true, thick: HALO * thick, p: u }); if (on) layer(); for (const q of SCALE) g(q, { p: u }); if (on) layer(); };
+}
+const phoneAt = (x, y, k = 1) => ({ m: [k, 0, 0, k, x - 6 * k, y - 6 * k], thick: 1 / k });
+function handset(x, y, k, lit, H, p = 1) { const B = F.phone.x, w = B.box[2] * k, h = B.box[3] * k, b = B.band * k, r = B.radius * k; free((l) => sheet(l, x, y, w + 6 * k, h, r, H + 6), NIGHT, true); if (lit) free((l) => sheet(l, x + b, y + b, w - 2 * b, h - 2 * b, r - b, H + 6), HOME, true); return () => { ink('phone', 'side', phoneAt(x, y, k), { p }); ink('phone', 'phone', phoneAt(x, y, k), { p }); }; }
+const line = (l, x0, x1, y, w = LINE) => l.move(x0, y, w).line(x1, y);
+
+/* ───────── stations 1 to 3: one stage ───────── */
+/* where phone, bottle and syringe stand: wide and narrow */
+const STAGE = { wide: { W: 1440, H: 810, phone: [836, 280, .993], syr: [963.7, 1088.3], off: [0, .5], table: 'table', half: { x: 846, y: 752.5, k: 6.18 } }, phone: { W: 390, H: 844, phone: [212, 314, .993], syr: [339.7, 464.3], off: [-392, 34.5], table: 'table-s', half: { x: 290, y: 700.5, k: 4.3 } } };
+function stage(way, s) {
+  const G = STAGE[way], C = PLACES[way], c = s.half > 0 ? eye(C.side, C.half, s.half) : eye(C.pour, C.side, s.sink), [ox, oy] = G.off, y5 = 468 + oy; const O = s.open < 1 ? opening(s.open * 900) : null; tableAll(G.table, c, O?.table);
+  const by = [ox - 620 * s.leave * s.leave, oy - 150 * s.leave * s.leave], lip = [F.bottle.x.lip[0] + 3.5 + ox, F.bottle.x.lip[1] + 12 + oy], b = bottleLook(s.tip, by), cupY = at(c, 0, 0, s.ml > 0 ? height(s.ml) : FLOOR)[1];
+  const o = { each: C.each, dz: C.dz, near: C.near, x1: G.W + 5, reach: s.half > 0 ? 1 : step(.55, 1, s.sink), bend: s.half > .3, hit: s.thread > 0 ? lip[0] : null };
+  const S3 = syr(F.syringe.x, { x: G.half.x, y: G.half.y - G.half.k * (.6 + T0 + 5 * F.syringe.x.mm), k: G.half.k }), v = s.v * step(.30, 1, s.half), y0 = at(c, 0, 0, height(s.ml))[1], drawn = step(.08, .5, s.half); let scale3 = null;
+  if (s.thread > 0 || (s.press > 0 && s.press < FALL)) free((l) => { if (s.thread > 0) thread(l, [lip[0], lip[1] - 12 + s.cut], cupY, s.flow); else falling(l, [lip[0], lip[1] - 12], s.press, cupY); });
+  if (s.half > 0 && drawn > 0) scale3 = syringe(S3, v, { p: drawn });
+  cupAll(c, s.ml, o, { p: O?.cup, line: () => { if (s.half > .3) free((l) => climb(l, c.x + 14 * c.k, y0, C.half.x + 17 * G.half.k + (way === 'wide' ? 56 : 4), S3.x - S3.n.wing * G.half.k - (way === 'wide' ? 24 : 2), S3.Y(v), G.W + 5), GOLD, true); } }); scale3?.();
+  if (s.leave < 1 && s.half <= 0) { if (!O || O.bottle > .5) free((l) => bottleGold(l, F.bottle.x, s.tip, by, { what: 'body' })); for (const g of F.bottle.g) ink('bottle', g, b, { p: O?.bottle ?? 1 }); if (O && O.line < 1) free((l) => line(l, -5, mix(-5, lip[0] - 30, O.line), y5), GOLD, true); else free((l) => bottleGold(l, F.bottle.x, s.tip, by, { what: 'line', over: s.tip < .8 }), GOLD, true); if (!s.press && s.wait > 0 && (!O || O.drop > .05)) { const g_ = O?.drop ?? 1; const [x, y, z] = free((l) => drop(l, [lip[0], lip[1]], { swell: s.swell, r: DROP.r * mix(.2, 1, g_), long: mix(26, DROP.long, g_) }), GOLD, true), k = { m: [z, 0, 0, z, x - 40 * z, y - 40 * z], thick: 1.1 }; ink('bits', 'shade', k, { color: NIGHT, over: true, p: O?.word ?? 1 }); ink('bits', 'word', k, { color: NIGHT, over: true, p: O?.word ?? s.word, thick: .95 }); ink('bits', 'light', k, { color: SHINE, over: true, thick: 1.2, p: O?.word ?? 1 }); } }
+  if (s.sink < .5 && s.half <= 0) { const dy = 620 * step(0, .5, s.sink), [x, y, k] = G.phone, ph = handset(x, y + dy, k, !O || O.phone > .6, G.H, O?.phone), S = syr(F.syringe.x, { x: G.syr[0], y: y5 + dy, k: 4.8 }), S2 = syr(F.syringe.x, { x: G.syr[1], y: y5 + dy, k: 4.8 }), rest = syringe(S, 5, { ground: HOME, p: O?.syringe ?? 1, wet: !O || O.syringe > .7 }); ink('syringe', 'ghost', syrLook(S2), { p: O?.syringe ?? 1 }); ph(); if (!O || O.line > .6) free((l) => line(l, mix(G.W + 5, x + 13, O ? clamp((O.line - .6) / .4) : 1), G.W + 5, y5 + dy), GOLD, true); rest(); }
+  if (s.lens > 0 && s.half <= 0) { const n = F.lens.x, z = way === 'wide' ? 1 : 84 / 128, mid = lensAt(c, n), k = { m: [z, 0, 0, z, mid[0] - 150 * z, mid[1] - 150 * z], thick: 1 / z }; free((l) => disc(l, mid[0], mid[1], 139 * z * s.lens), NIGHT, true); if (s.lens >= 1) { free((l) => { lensGold(l, n, s.ml, mid, z); }, GOLD); if (s.ml < 5.05) free((l) => lensGap(l, n, mid, z), INK); } ink('lens', 'wall', k, { p: s.lens }); ink('lens', 'rim', k, { p: s.lens }); }
+}
+const REST_ = { sink: 0, half: 0, open: 1, ml: 0, tip: 0, leave: 0, draw: 1, thread: 0, cut: 0, flow: 1, press: 0, wait: 1, swell: 0, word: 1, lens: 0, v: 5 };
+/* the whole way as one film: press, pour, let go, sink, syringe. t in ms */
+const FILM = (t, to = 6.2) => { const s = { ...REST_ }, run = 6.2 / 1.5 * 1000, a = 700, b = a + run, e = b + 1000; if (t > a) { s.press = Math.min(t - a, FALL); s.word = 0; if (t > a + FALL) { s.press = FALL + 1; s.thread = t < b + 420 ? 1 : 0; s.ml = Math.min(to, .4 + (t - a - FALL) / run * (to - .4)); if (t > b) { const q = t - b; s.tip = 9 * soft(q / 420); s.flow = 1 - .8 * step(0, 300, q); s.cut = q > 260 ? .5 * 9810 * ((q - 260) / 1000) ** 2 * 4.8 : 0; s.ml = to - .4 * (1 - step(0, 380, q)); } } } if (t > e) { const q = t - e; s.leave = clamp(q / 420); s.sink = clamp((q - 260) / 900); s.lens = step(1300, 1650, q); s.ml = to; s.thread = 0; } const g = e + 3200; if (t > g) { s.half = clamp((t - g) / 1200); s.ml = mix(to, 5, soft((t - g) / 500)); s.lens = 0; } return s; };
+
+/* ───────── three ideas ───────── */
+const IDEAS = { W: 1440, H: 810, y: 352.5, k: 4.5, one: { syr: 180 }, two: { syr: 548, phone: [640, 208] }, three: { syr: 1314, phone: [1090, 208], scale: [872, 482] }, down: 1410 };
+function ideas(s) {
+  const G = IDEAS, X = F.ideas.x, y = G.y + s.wrong * F.syringe.x.mm * G.k, ml = 5 - s.wrong, pl = ([x, y0]) => ({ m: [1, 0, 0, 1, x - 6, y0 - 8] }), S = (x) => syr(F.syringe.x, { x, y: G.y, k: G.k });
+  for (const p of [G.two.phone, G.three.phone]) { const q = X.little, x = p[0] - 6 + q.axis; free((l) => { for (let v = Math.round(y + 4) + .5; v < G.y + q.mm * 5 * q.k - 1; v += 3) l.move(x - q.ri * q.k + 1, v, 1).line(x + q.ri * q.k - 1, v); }); ink('ideas', 'phone', pl(p)); ink('ideas', 'little', pl(p)); }
+  const A = [syringe(S(G.one.syr), ml, { marks: 0 }), syringe(S(G.two.syr), ml), syringe(S(G.three.syr), ml)], sc = [1, 0, 0, 1, G.three.scale[0] - X.scale.box[0], G.three.scale[1] - X.scale.box[1]]; for (const g of ['s.body', 's.mat', 's.dial']) ink('ideas', g, { m: sc });
+  free((l) => { const p = s.draw, tip = needle(l, X.scale, sc, 15.1, LINE, false), P = [[tip[0], tip[1]], [tip[0] - 22, tip[1] + 4, 14], [856, y0_ + (tip[1] - y0_) * .60, 44], [856, y0_, 38]];
+    way(l, [[-5, y], [330, y]], LINE, p); if (p >= 1) for (const [a, b] of [[343, 362], [375, 387], [400, 405]]) line(l, a, b, y);                      /* one: it goes in and on, nobody stops it */
+    way(l, [[640, y], [446, y, 26], [446, 634, 26], [836, 634, 26], [836, y, 26], [640, y]], LINE, p);                                                /* two: round and round */
+    if (!s.broke && s.wrong < .02) way(l, [...P, [G.down, G.y, 26], [G.down, 815]], LINE, p);                                                         /* three: from the needle to the syringe and on */
+    else { way(l, [...P, [930, y0_]]); s.broke ? sprung(l, 930, 1076, y0_, s.broke, 34) : line(l, 930, 1076, y0_); way(l, [[1104, y], [G.down, y, 26], [G.down, 815]]); } }, GOLD, true); A.forEach((f) => f());
+}
+const y0_ = 352.5;
+function ideasSmall(s) {
+  const X = F.small.x, y0 = [140.5, 420.5, 700.5], ml = 5 - s.wrong, d = s.wrong * X.s.mm * X.s.k, S = [120, 116, 336].map((x, i) => syr(X.s, { x, y: y0[i], k: X.s.k })), at_ = (i) => ({ m: [1, 0, 0, 1, S[i].x - X.s.axis, y0[i] - S[i].line] });
+  const sy = (i) => { free((l) => syrup(l, S[i], ml, { gap: 3, w: 1 })); const k = at_(i); ink('small', 's.seal', { m: [1, 0, 0, 1, k.m[4], k.m[5] + (5 - ml) * X.s.mm * X.s.k] }); free((l) => rod(l, S[i], ml, 8, true), INK); ink('small', 's.thumb', k); ink('small', 's.line', k); };
+  const ph = (i, x) => { const m = [1, 0, 0, 1, x - X.phone[0], y0[i] - X.little.line], a = m[4] + X.little.axis; free((l) => { for (let v = Math.round(y0[i] + d + 3) + .5; v < y0[i] + X.little.mm * 5 * X.little.k - 1; v += 3) l.move(a - X.little.ri * X.little.k + 1, v, 1).line(a + X.little.ri * X.little.k - 1, v); }); ink('small', 'i.phone', { m }); ink('small', 'i.little', { m }); };
+  const sc = [1, 0, 0, 1, 40 - X.scale.box[0], 748 - X.scale.box[1]]; [0, 1, 2].forEach(sy); ph(1, 180); ph(2, 190); for (const g of ['body', 'mat', 'dial']) ink('small', 'i.' + g, { m: sc });
+  free((l) => { const y = y0.map((v) => v + d), t = needle(l, X.scale, sc, 15.1, LINE, false), P = [[...t], [t[0] - 16, t[1] + 3, 9], [20, 760, 26], [20, y0[2], 22]]; way(l, [[12, -5], [12, y[0], 22], [190, y[0]]]); for (const [a, b] of [[202, 217], [228, 237], [248, 252]]) line(l, a, b, y[0]);
+    way(l, [[200, y[1]], [66, y[1], 22], [66, 566, 22], [300, 566, 22], [300, y[1], 22], [200, y[1]]]); if (!s.broke && !d) way(l, [...P, [378, y0[2], 22], [378, 990]]); else { way(l, [...P, [80, y0[2]]]); s.broke ? sprung(l, 80, 180, y0[2], s.broke, 18) : line(l, 80, 180, y0[2]); way(l, [[200, y[2]], [378, y[2], 22], [378, 990]]); } }, GOLD, true); for (const i of [1, 2]) ink('small', 's.marks', at_(i));
+}
+
+/* ───────── the two devices ───────── */
+/* the picture on the phone at home: X0, Y0, k = where the app (390 x 788) stands and how large; line = height of the golden line */
+function homeIn(X0, Y0, z, s) {
+  const x = X0 + 148 * z, x2 = X0 + 298 * z, y = Y0 + 352 * z, k = 5.5 * z, S = syr(F.syringe.x, { x, y, k }), R = syr(F.syringe.x, { x: x2, y, k, on: 5 }), mine = s.mine ?? 5, meet = Math.abs(mine - 5) < .25, yr = meet ? y : y + (5 - mine) * F.syringe.x.mm * k, mid = X0 + 223 * z, w = 390 * z, d = { ground: HOME };
+  if (s.kg < 90 && s.scale > 0) { const n = F.scale.x, q = mix(.34, 1, s.scale) * z, m = [q, 0, 0, q, X0 + 195 * z - n.hub[0] * q, y - 60 * z * s.scale - n.hub[1] * q]; for (const g of F.scale.g) ink('scale', g, { m, thick: 1 / q ** .7 }); free((l) => needle(l, n, m, s.kg, 4 * z), GOLD, true); }
+  if (s.scale > 0) return;
+  const left = s.run ? 5 * (1 - soft(s.run / 700)) : s.ml, bare_ = s.gone > 0; let f = null, f2 = null;
+  if (bare_) ink('syringe', 'outline', syrLook(S)); else { ink('syringe', 'ghost', syrLook(R)); f = syringe(S, left, d); }
+  if (s.run) free((l) => { const a = Math.min(1, s.run / 260), b = clamp((s.run - 520) / 260), y0 = S.Y(0) + T0 * k, y1 = Y0 + 655 * z; if (b < 1) l.move(x, mix(y0, y1, b), 3).line(x, mix(y0, y1, a)); });
+  if (s.own > 0 && !bare_) { const O = syr(F.syringe.x, { x: x2 + (1 - out(s.own)) * 170 * z, y: yr, k, on: mine }); f2 = syringe(O, s.run ? Math.min(mine, left) : mine, d); }
+  free((l) => { if (s.gap) { sprung(l, X0 - s.reach, mid, y, s.gap, s.back ?? 223 * z + 14); sprung(l, X0 + w + s.right, mid, yr, s.gap, s.back ?? 167 * z + 14); } else if (!bare_) { if (meet) line(l, X0 - s.reach, X0 + w + s.right, y); else { line(l, X0 - s.reach, mid, y); line(l, mid, X0 + w + s.right, yr); } } }, GOLD, true); f?.(); f2?.();
+}
+function devices(s) {
+  free((l) => sheet(l, 40, 116, 916, 676, 16), PAPER, true); const size = String(s.size), X = size === '5' ? F.syringe.x : F.syringes.x[size], P = size === '5' ? {} : { plate: 'syringes', pre: size + '.' }, S = syr(X, { x: 592 + 212, y: 420.5, k: 6.35, on: s.ml }), x = 1012, y = 116.5, h = handset(x, y, 1, true, 810), a = 604, b = 956;
+  let f = null; layer(); if (s.ended) { ink('syringe', 'outline', syrLook(S), { color: NAVY }); layer(); } else f = syringe(S, s.ml, { ...P, ground: PAPER, pen: NAVY, gold: '#d99b00' });
+  if (!s.ended) { if (s.set < 1) free((l) => { for (let q = a; q < b; q += 15) line(l, q, Math.min(b, q + 9), 420.5); }, GOLD, true); if (s.set > 0) { free((l) => line(l, a, Math.min(b - 2, mix(a, 1022, s.set)), 420.5, 7), NAVY, true); free((l) => line(l, a, mix(a, 1022, s.set), 420.5), GOLD, true); } }
+  layer(); f?.(); if (s.kg) homeIn(1022, 126.5, .835, { ...s, reach: s.set > 0 && !s.ended ? 66 : 0, right: 94 }); h();
+}
+/* ───────── the page of the lab ───────── */
+const num = (l, a, b, v, st) => ({ l, a, b, v, st: st ?? (b - a) / 200 });
+const VIEWS = {
+  'stage-wide': { say: 'Stations 1 to 3 as one stage, 1440 x 810. "t" is the whole film in ms: wait, press, pour, let go, sink, syringe. Same functions as move.mjs.', w: 1440, h: 810, bg: NIGHT, q: { open: num('page opens', 0, 1, 1), t: num('film', 0, 12500, 0, 10), to: num('poured, ml', 0, 17, 6.2, .1), pull: num('plunger, ml', 0, 5.6, 5, .05) }, draw: (s) => stage('wide', { ...FILM(s.t, s.to), v: s.pull, open: s.open }), film: 12500 },
+  'stage-phone': { say: 'The same stage on a phone, 390 x 844, with its own places.', w: 390, h: 844, bg: NIGHT, q: { open: num('page opens', 0, 1, 1), t: num('film', 0, 12500, 0, 10), to: num('poured, ml', 0, 17, 6.2, .1), pull: num('plunger, ml', 0, 5.6, 5, .05) }, draw: (s) => stage('phone', { ...FILM(s.t, s.to), v: s.pull, open: s.open }), film: 12500 },
+  'ideas-wide': { say: 'Station 4. "wrong" = the dose sinks from 5 to 4 ml in all three at the same moment (500 ms), then the third line breaks (500 ms).', w: 1440, h: 810, bg: NIGHT, q: { draw: num('line drawn', 0, 1, 1), wrong: num('wrong dose', 0, 1, 0), broke: num('broken, ms', 0, 600, 0, 1) }, draw: ideas, play: { wrong: 500, broke: 600 } },
+  'ideas-phone': { say: 'Station 4 on the phone, 390 x 990: small plates of their own.', w: 390, h: 990, bg: NIGHT, q: { wrong: num('wrong dose', 0, 1, 0), broke: num('broken, ms', 0, 600, 0, 1) }, draw: ideasSmall, play: { wrong: 500, broke: 600 } },
+  devices: { say: 'Station 5: the syringe on the light desk, the phone at home. Words and controls are HTML and not drawn here.', w: 1440, h: 810, bg: NIGHT, q: { set: num('line set', 0, 1, 1), kg: num('kg', 0, 80, 15.1, .1), scale: num('scale large', 0, 1, 0), own: num('own syringe', 0, 1, 1), mine: num('own ml', 0, 5.6, 5, .05), ml: num('given, ml', 0, 5, 5, .05), gap: num('broken, ms', 0, 600, 0, 1), gone: num('line gone', 0, 1, 0, 1), run: num('runs out, ms', 0, 900, 0, 1), size: num('size on the desk', 1, 10, 5, 1), ended: num('desk ended', 0, 1, 0, 1) }, draw: (s) => { const z = [1, 3, 5, 10].reduce((a, b) => Math.abs(b - s.size) < Math.abs(a - s.size) ? b : a); devices({ ...s, size: z, ml: s.ml * (z === 5 ? 1 : z / 5) }); } },
+  'devices-phone': { say: 'Station 5 on the phone: one device, 342 px wide, the line at y 461.5 in both. 0 = desk, 1 = home, in between the desk leaves and the line stands still (520 ms).', w: 390, h: 844, bg: NIGHT, q: { home: num('desk to home', 0, 1, 1), own: num('own syringe', 0, 1, 1), mine: num('own ml', 0, 5.6, 5, .05), gap: num('broken, ms', 0, 600, 0, 1), gone: num('line gone', 0, 1, 0, 1) }, play: { home: 520 }, draw: (s) => { const z = .878, dx = -390 * s.home, S = syr(F.syringe.x, { x: 24 + 283 * z + dx, y: 461.5, k: 5.5 * z }); free((l) => { if (s.home < 1) sheet(l, 24 + dx, 152, 342, 692, 16); }, PAPER, true); free((l) => { if (s.home > 0) sheet(l, 414 + dx, 152, 342, 692, 16); }, HOME, true); layer(); let f = null; if (s.home < 1) { f = syringe(S, 5, { ground: PAPER, pen: NAVY, gold: '#d99b00' }); free((l) => line(l, 24 + 186 * z + dx, 366 + dx, 461.5, 7), NAVY, true); free((l) => line(l, 24 + 186 * z + dx, 395, 461.5), GOLD, true); layer(); f(); } if (s.home > 0) homeIn(414 + dx, 152.4, z, { ...s, ml: 5, scale: 0, kg: 15.1, reach: s.home < 1 ? 0 : 29, right: 29 }); } },
+  numbers: { say: 'Station 6, wide: the large syringe without numbers. They come back from the bottom up (450 ms).', w: 1440, h: 608, bg: NIGHT, q: { marks: num('numbers', 0, 1, 1) }, play: { marks: 450 }, draw: (s) => { const S = syr(F['syringe-l'].x, { x: 720, y: 304.5, k: 16, on: 4 }), f = syringe(S, 4, { plate: 'syringe-l', marks: s.marks, rodToo: false, y1: 304 + 304, gap: 4, w: 1.4, thick: 1.15 }); free((l) => line(l, -5, 1445, 304.5), GOLD, true); f(); } },
+  'numbers-phone': { say: 'Station 6 on the phone.', w: 390, h: 760, bg: NIGHT, q: { marks: num('numbers', 0, 1, 1) }, play: { marks: 450 }, draw: (s) => { const S = syr(F['syringe-l'].x, { x: 274, y: 380.5, k: 14, on: 4 }), f = syringe(S, 4, { plate: 'syringe-l', marks: s.marks, rodToo: false, y1: 380 + 266, gap: 4, w: 1.4, thick: 1.05 }); free((l) => line(l, -5, 395, 380.5), GOLD, true); f(); } },
+  end: { say: 'Station 7: the middle of the phone, 1.5 times as large. The step stays 72 px high until somebody answers.', w: 1440, h: 608, bg: NIGHT, q: { gap: num('broken, ms', 0, 600, 0, 1), run: num('runs out, ms', 0, 900, 0, 1), mine: num('own ml', 3, 5, 4, .05) }, play: { gap: 600, run: 900 }, draw: (s) => { free((l) => sheet(l, 427, 160, 585, 330, 26), HOME, true); homeIn(427, 160.5 - 250 * 1.5, 1.5, { mine: s.mine, own: 1, ml: 5, scale: 0, kg: 15, gap: s.gap, run: s.run, back: 184, reach: 432, right: 433 }); free((l) => { sheet(l, -10, -10, 1460, 170); sheet(l, -10, 490, 1460, 130); }, NIGHT, true); } },
+  loops: { say: 'Pictures for the loops: rows of thirty, felt pen and golden line, wrong edge, other brand, bubble, sizes and states, bank card.', w: 1440, h: 1240, bg: NIGHT, q: { mark: num('pen mark', 0, 1, 1), grown: num('half a year later', 0, 1, 0) }, draw: loops },
+  light: { say: 'On the light desk: powder bottle, bank card, sizes.', w: 960, h: 560, bg: PAPER, q: {}, draw: () => { const k = { m: [1, 0, 0, 1, 20, 40] }; free((l) => line(l, 0, 240, 40 + F.powder.x.line, 7), NAVY, true); free((l) => line(l, 0, 240, 40 + F.powder.x.line), GOLD, true); layer(); for (const g of F.powder.g) ink('powder', g, k, { color: NAVY }); for (const g of F.card.g) ink('card', g, { m: [1, 0, 0, 1, 560, 60] }, { color: NAVY }); layer(); const S = syr(F.syringe.x, { x: 380, y: 200.5, k: 5 }), f = syringe(S, 5, { ground: PAPER, pen: NAVY, gold: '#d99b00' }); free((l) => line(l, 290, 470, 200, 7), NAVY, true); free((l) => line(l, 290, 470, 200), GOLD, true); f(); } },
+  mini: { say: 'The small drawing for start page and map, 240 and 116 px.', w: 420, h: 260, bg: NIGHT, q: { p: num('drawn', 0, 1, 1) }, draw: (s) => { for (const [x, y, z] of [[10, 10, 1], [280, 120, .483]]) for (const g of F.mini.g) ink('mini', g, { m: [z, 0, 0, z, x, y] }, { p: s.p }); } },
+};
+function loops(s) {
+  const t = F.small.x.t5, row = (y, right) => { for (let i = 0; i < 30; i++) { const x = 40 + i * 32, S = syr(t, { x, y, k: t.k }), m = [1, 0, 0, 1, x - t.axis, y - S.line], ok = i < right; if (ok) free((l) => syrup(l, S, 5, { gap: 2.4, w: .95, tip: false })); for (const g of ['t5.line', 't5.seal', 't5.rod', 't5.thumb']) ink('small', g, { m }, { alpha: ok ? 1 : .5 }); } free((l) => line(l, -5, 1000, y, 3), GOLD, true); }; [60.5, 200.5, 340.5].forEach((y, i) => row(y, [11, 25, 30][i]));
+  /* a list of the desk, lying; the tiny cup */
+  [['t5', 5], ['t10', 6], ['t3', 2.5], ['t1', .8], ['tb', 5]].forEach(([g, v], i) => { const n = F.small.x[g], x = 40 + i * 150, k = lyingLook(n, x, 440.5); free((l) => lyingSyrup(l, n, x, 440.5, v)); free((l) => lyingRod(l, n, x, 440.5, v), INK); for (const q of ['line', 'seal', 'rod', 'thumb']) ink('small', `${g}.${q}`, q === 'seal' ? lyingLook(n, x, 440.5, n.k, v) : k); }); ink('small', 'c.cup', { m: [1, 0, 0, 1, 830 - F.small.x.cup[0], 460 - F.small.x.cup[1]] });
+  /* felt pen against golden line */
+  const a = syr(F.syringe.x, { x: 1170, y: 150.5, k: 4.5 }), b = syr(F.syringe.x, { x: 1350, y: 150.5, k: 4.5 }), fa = syringe(a, 5), fb = syringe(b, 5); if (!s.grown) free((l) => line(l, 1280, 1420, 150.5), GOLD, true); else free((l) => { sprung(l, 1270, 1350, 150.5, s.grown * 520, 40); sprung(l, 1430, 1350, 150.5, s.grown * 520, 40); }); fa(); fb(); const z = .95; ink('bits', 'mark', { m: [z, 0, 0, z, 1170 - 210 * z, 150 - 40 * z] }, { p: s.mark, thick: 1.2 });
+  const tip = [1170 + mix(24, -24, s.mark), 150], r = 24 * Math.PI / 180, q = .62, m = [-q * Math.cos(r), -q * Math.sin(r), -q * Math.sin(r), q * Math.cos(r)], M = [...m, tip[0] - m[0] * 12 - m[2] * 34, tip[1] - m[1] * 12 - m[3] * 34]; free((l) => penCover(l, F.pen.x, M), NIGHT, true); for (const g of F.pen.g) ink('pen', g, { m: M, thick: 1 / q });
+  /* what can go wrong: right, upper edge, other brand, bubble, last year's */
+  const Y = 640.5; const five = (x, o = {}) => syr(F.syringe.x, { x, y: Y, k: 4.2, ...o }); const n5 = F.syringe.x, set = [];
+  set.push([five(90), 5, {}]); set.push([five(270, { y: Y + n5.seal * 4.2 * .94 }), 5, {}]); const B = F.syringes.x.b, br = syr(B, { x: 450, y: Y + 6.1 * 4.2, k: 4.2, on: 5 }); set.push([br, 5, { plate: 'syringes', pre: 'b.' }]); const bu = five(630), hole = [630 - 9, Y + 15, 10 * .72 + 3]; set.push([bu, 5, { holes: [hole] }]); set.push([five(810, { on: 4 }), 4, {}]);
+  const F_ = set.map(([S, v, o]) => syringe(S, v, o)); free((l) => { for (const [S] of set) line(l, S.x - 74, S.x + 74, Y); }, GOLD, true); F_.forEach((f) => f()); ink('bits', 'bubble', { m: [.62, 0, 0, .62, hole[0] - 130 * .62, hole[1] - 40 * .62], thick: 1.5 });
+  /* sizes, card */
+  ['1', '3', '10'].forEach((g, i) => { const X = F.syringes.x[g], x = [960, 1080, 1250][i], f = syringe(syr(X, { x, y: Y, k: 4.2 }), X.max, { plate: 'syringes', pre: g + '.' }); free((l) => line(l, x - 50, x + 50, Y), GOLD, true); f(); }); for (const g of F.card.g) ink('card', g, { m: [1, 0, 0, 1, 40, 980] }); free((l) => way(l, [[388, 984], [388, 1200]], 4), GOLD, true);
+  /* all states */
+  [['empty', 0, {}, 0], ['line', 0, {}, 1], ['filled', 5, {}, 1], ['less', 4, {}, 1], ['more', 5.6, {}, 1], ['wrong', 5, { plate: 'syringes', pre: 'b.' }, 1], ['ended', 0, null, 0]].forEach(([n, v, o, g], i) => { const at_ = { x: 500 + i * 130, y: 1010.5, k: 2.9 }, S = syr(n === 'wrong' ? F.syringes.x.b : F.syringe.x, at_); if (n === 'wrong') ink('syringe', 'ghost', syrLook(syr(F.syringe.x, at_))); if (!o) return ink('syringe', 'outline', syrLook(S)); const f = syringe(S, v, { ...o, thick: .9 }); if (g) free((l) => line(l, S.x - 52, S.x + 52, 1010.5, 4), GOLD, true); f(); });
+}
+const $ = (i) => document.getElementById(i), Q = new URLSearchParams(location.search), cv = $('c'); let name = Q.get('v') || 'stage-wide', st = {}, raf = 0; const bare = Q.has('bare'), dpr = +(Q.get('dpr') || Math.min(2, devicePixelRatio || 1)); if (bare) document.body.classList.add('bare');
+function show(state) { if (state) st = { ...st, ...state }; const V = VIEWS[name], s = {}; for (const k in V.q) s[k] = +(st[k] ?? V.q[k].v); if (cv.width !== V.w * dpr || cv.height !== V.h * dpr) { cv.width = V.w * dpr; cv.height = V.h * dpr; cv.style.width = V.w + 'px'; cv.style.height = V.h + 'px'; } $('stage').style.background = V.bg; const t = performance.now(); G2 = cv.getContext('2d'); G2.setTransform(1, 0, 0, 1, 0, 0); G2.clearRect(0, 0, cv.width, cv.height); onto(G2, (l) => { L = l; nr = 0; V.draw(s); }); G2 = null; return performance.now() - t; }
+function open(n) { name = n; if (!bare) st = {}; const V = VIEWS[n]; $('say').textContent = V.say; const c = $('ctl'); c.textContent = ''; for (const b of $('nav').children) b.toggleAttribute('data-on', b.textContent === n); const I = {}; for (const k in V.q) { const q = V.q[k], l = document.createElement('label'), i = document.createElement('input'), o = document.createElement('output'); Object.assign(i, { type: 'range', min: q.a, max: q.b, step: q.st, value: st[k] ?? q.v }); o.textContent = i.value; i.oninput = () => { cancelAnimationFrame(raf); o.textContent = i.value; show({ [k]: +i.value }); }; l.append(q.l, i, o); c.append(l); I[k] = [i, o]; }
+  const go = (T, f) => { const b = document.createElement('button'); b.textContent = 'Play'; b.onclick = () => { cancelAnimationFrame(raf); const t0 = performance.now(), w = () => { const t = performance.now() - t0, s = f(Math.min(t, T)); for (const k in s) { I[k][0].value = s[k]; I[k][1].textContent = Math.round(s[k] * 100) / 100; } show(s); if (t < T) raf = requestAnimationFrame(w); }; w(); }; c.append(b); };
+  if (V.film) go(V.film, (t) => ({ t })); if (V.play) { const K = Object.entries(V.play), T = K.reduce((a, [, d]) => a + d + 250, 0); go(T, (t) => { const s = {}; for (const [k, d] of K) { const u = clamp(t / d); s[k] = V.q[k].b * (k === 'broke' || k === 'gap' || k === 'run' ? u : soft(u)); t -= d + 250; } return s; }); } show(); }
+for (const n in VIEWS) { const b = document.createElement('button'); b.textContent = n; b.onclick = () => open(n); $('nav').append(b); } for (const [k, v] of Q) if (!['v', 'bare', 'dpr'].includes(k)) st[k] = +v; open(name);
+if (!bare) for (const n of NAMES) { const f = F[n], s = document.createElement('section'), h = document.createElement('h3'), c = document.createElement('div'), k = document.createElement('canvas'), off = new Set(), z = Math.min(1, 396 / f.w, 520 / f.h); h.textContent = `milli-${n} · ${f.w} x ${f.h} · ${f.s.length} strokes`; c.className = 'chips'; k.width = f.w * z * 2; k.height = f.h * z * 2; k.style.width = f.w * z + 'px';
+  const d = () => paint(k, (l) => { L = l; nr = 0; const e = devicePixelRatio >= 2 ? 1 : 2; for (const g of f.g) if (!off.has(g)) ink(n, g, { m: [z * e, 0, 0, z * e, 0, 0], thick: 1 / Math.max(z, .5) }); }); for (const g of f.g) { const b = document.createElement('button'); b.textContent = g; b.toggleAttribute('data-on', true); b.onclick = () => { off.has(g) ? off.delete(g) : off.add(g); b.toggleAttribute('data-on', !off.has(g)); d(); }; c.append(b); } s.append(h, c, k); $('plates').append(s); d(); }
+if (!bare || Q.has('mini')) { const { createElement: h, useState } = await import('react'), { createRoot } = await import('react-dom/client'), { Mini } = await import('/src/cases/milli/Mini.tsx'); await import('/src/ui/kit.css'); const App = () => { const [d, set] = useState(true); return h('div', { style: { display: 'flex', gap: 24, alignItems: 'end' } }, [240, 160, 116].map((w) => h('div', { key: w, style: { width: w, color: INK, background: NIGHT, borderBottom: '5px solid #f4b81c' } }, h(Mini, { done: d }))), h('button', { onClick: () => { set(false); setTimeout(() => set(true), 700); } }, 'Mini.tsx: draw it again')); }; createRoot($('mini-real')).render(h(App)); if (bare) $('stage').style.display = 'none'; await new Promise((r) => setTimeout(r, 1900)); }
+const first = async () => { const N = ['cup', 'bottle', 'bits', 'syringe', 'phone', 'table'], t = performance.now(), f = await Promise.all(N.map(async (n) => (await fetch(`/board/plates/milli-${n}.json`, { cache: 'no-store' })).json())), a = performance.now(); f.forEach((x, i) => { const P = parts(x); for (const g of x.g) pieces(prepare(P[g]).s, giveOf(N[i], g)); }); const b = performance.now(); show({ t: 0 }); return { fetch: a - t, prepare: b - a, draw: performance.now() - b }; };
+window.milli = { first, show, VIEWS, open }; document.body.dataset.ready = Math.round(performance.now() - T0ms);
+</script></body></html>

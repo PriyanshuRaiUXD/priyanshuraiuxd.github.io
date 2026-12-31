@@ -1,0 +1,8 @@
+/* the stage: the drawn device with the pictures of a story, and Figma behind them. The page says how high it is (--dev-h) */
+.f-stage { --dev-h: min(720px, calc(100svh - 200px)); position: relative; display: grid; justify-items: center; }
+.f-stage[data-kind='screen'], .f-stage[data-kind='tablet'] { --dev-h: min(calc(100svh - 330px), calc((100vw - 2 * var(--pad, 24px) - 60px) * var(--ph) / var(--pw))); }
+.f-now { animation: f-now 240ms ease both; } @keyframes f-now { from { opacity: 0; } }
+.f-use { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 18px; min-height: 48px; margin-top: 26px; font-size: 16px; line-height: 1.4; color: var(--soft); }
+.f-use .k-btn[disabled] { opacity: 1; background: transparent; color: inherit; } .board .f-use :is(a, .k-link) { min-height: 28px; color: var(--ink); } [data-tone='dark'] .f-use, .board [data-tone='dark'] .f-use :is(a, .k-link) { color: #fff; }
+[data-phone] .f-stage { --dev-h: calc(min(62vw, 268px) * var(--ph) / var(--pw)); } [data-phone] .f-stage:not([data-kind='phone']) { --dev-h: calc((100vw - 60px) * var(--ph) / var(--pw)); } [data-phone] .f-use { flex-direction: column; }
+@media (prefers-reduced-motion: reduce) { .f-now { animation: none; } } [data-motion='off'] .f-now { animation: none; }

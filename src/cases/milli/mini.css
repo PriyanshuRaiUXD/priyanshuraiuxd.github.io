@@ -1,0 +1,8 @@
+.mi-mini { position: relative; width: 100%; aspect-ratio: 1; }
+.mi-mini > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--gold); stroke-linecap: round; pointer-events: none; }
+.mi-line { stroke-width: 5; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 620ms cubic-bezier(0.4, 0, 0.2, 1) 240ms; }
+.mi-rows { stroke-width: 1.7; opacity: 0; transition: opacity 400ms ease 700ms; }
+/* the drop grows out of the end of the line once the line has arrived */
+.mi-drop { fill: var(--gold); stroke: none; transform: scale(0); transform-origin: 149.5px 72px; transition: transform 460ms cubic-bezier(0.3, 1.25, 0.5, 1) 820ms; }
+.mi-mini[data-on] .mi-line { stroke-dashoffset: 0; } .mi-mini[data-on] .mi-rows { opacity: 1; } .mi-mini[data-on] .mi-drop { transform: none; }
+@media (prefers-reduced-motion: reduce) { .mi-line, .mi-rows, .mi-drop { transition: none; } }

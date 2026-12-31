@@ -1,0 +1,27 @@
+/* ═══ THE BOARD IN A SMALL WINDOW ═══════════════════════════════════════════
+   The artboard is scaled to the window, so on 760 px a text of 18 px arrives
+   with 9.5. Here only the type grows: --type is the size of the artboard that
+   arrives as 13 px on the glass (the engine sets it). Drawings stay as they are.
+   `data-small` = the window is narrow and has free height above and below the
+   artboard: the words may move into it. */
+.b-zoom :is(.b-p, .b-me p, .wn-b-said p, .b-dot-l) { font-size: max(18px, var(--type)); } .board .b-zoom .b-me .b-lead { font-size: max(21px, calc(var(--type) * 1.1)); }
+.b-zoom :is(.wn-b-all, .z-cap, .b-two small), .board .b-zoom .me-soft, .board .b-zoom .k-btn { font-size: max(17px, var(--type)); }
+.board .b-zoom .b-door > .k-h { font-size: max(22px, calc(var(--type) * 1.06)); } .b-zoom .b-hello-s { font-size: max(25px, calc(var(--type) * 1.2)); }
+.board .b-zoom :is(.me-ask-t, .me-b-w, .k-btn[data-size='s']), .b-zoom .k-lock[data-size='s'] b { font-size: max(16px, var(--type)); }
+.b-zoom .k-lock b { font-size: max(19px, var(--type)); } .b-zoom .k-lock small { font-size: max(15px, var(--type)); }
+.b-zoom :is(.z-own, .fe-own, .sgb-own, .z-cap small) { font-size: max(14px, var(--type)); }
+
+/* the doors: smaller drawings give the words more room, the names stand without their logos, the words of the first screen move up into the free height */
+[data-small] .b-zoom .b-door { --big: 250px !important; } [data-small] .b-zoom .b-door .k-lock > i { display: none; } [data-small] .b-zoom .b-door:not([data-far]) > .k-lock small { white-space: normal; }
+[data-small] .b-zoom .b-hello-h { translate: 0 calc((18px - var(--type)) * 17); } [data-small] .b-zoom .b-hello-s { translate: 0 calc((18px - var(--type)) * 16.2); } [data-small] .b-zoom .b-hello-p { translate: 0 calc((18px - var(--type)) * 14); }
+/* logo and name above the question instead of beside it, the small print below the way in instead of beside it */
+[data-small] .b-stop > .k-lock { translate: 0 calc(-40px - var(--type) * 2.2); white-space: nowrap; } [data-small] .b-stop > .sgb-own { left: 700px; width: 652px; translate: 0 calc(-40px - var(--type) * 2.2); }
+[data-small] .b-stop > :is(.z-own, .fe-own) { left: 700px; top: 760px; width: 652px; text-wrap: balance; }
+[data-small] .b-stop > :is(.fe-top, .z-top, .sgb-top, .wn-b-top) { translate: 0 calc((18px - var(--type)) * 1.1); }
+/* the person: both columns begin higher, and wider */
+[data-small] .b-stop > .b-me-h { translate: 0 calc((18px - var(--type)) * 13); } [data-small] .b-stop > .b-me { width: 610px; translate: 0 calc((18px - var(--type)) * 13); } [data-small] .b-stop > div:has(> .me-ask), [data-small] .b-stop > div:has(.me-ask-q) { translate: 0 calc((18px - var(--type)) * 13); }
+[data-small] .b-stop > .me-b-w span { display: block; }
+/* a tall window sees over the edge of a screen: the words of the neighbours only come with the camera */
+[data-small] .b-stage .b-stop { opacity: 0; transition: opacity 240ms ease; } [data-small] .b-stage .b-stop:is([data-now], .b-dot[data-live]) { opacity: 1; }
+/* the bar needs the whole width: the switch for less motion stands above it */
+@media (max-width: 860px) { .b-corner { right: 12px; bottom: 72px; } }

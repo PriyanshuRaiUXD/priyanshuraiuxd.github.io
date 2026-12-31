@@ -1,0 +1,69 @@
+/* ═══ SHARED BY THE BOARD AND THE PROJECTS ══════════════════════════════════
+   Quiet on purpose: a light serif for the few big sentences, one grotesque for
+   everything else, ink on paper, and one golden line. */
+/* the names must not begin with the word serif: the build takes the quotes away, and then the browser throws the font away */
+@font-face { font-family: 'Display Serif'; src: url('/board/fonts/serif-display.woff2') format('woff2'); font-weight: 350; font-display: swap; }
+@font-face { font-family: 'Text Serif'; src: url('/board/fonts/serif-text.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+:root {
+  --ink: #17181b; --ink-2: #55595f; --paper: #f6f6f4; --gold: #f4b81c; --red: #c8402f;
+  --out: cubic-bezier(0.23, 1, 0.32, 1); --io: cubic-bezier(0.77, 0, 0.175, 1);
+  --text: 'Hanken Grotesk Variable', 'Hanken Grotesk', system-ui, sans-serif;
+  /* the big sentences: change these three lines and the whole site follows */
+  --serif: 'Display Serif', 'Source Serif 4', Georgia, serif; --h-weight: 350; --h-track: -0.022em;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+body { margin: 0; }
+.board { position: relative; color: var(--ink); background: var(--paper); font-family: var(--text); font-weight: 440; font-size: 17px; line-height: 1.5; overflow-x: clip; }
+:where(.board) :where(h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote) { margin: 0; padding: 0; font-size: inherit; font-weight: inherit; list-style: none; }
+:where(.board) :where(a) { color: inherit; text-decoration: none; }
+:where(.board) :where(button) { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: inherit; }
+:where(.board) :where(img, svg, canvas, video) { display: block; max-width: none; }
+:where(.board) :where(input, textarea) { font: inherit; color: inherit; margin: 0; }
+.board :focus-visible { outline: 2px solid var(--focus, #17181b); outline-offset: 3px; border-radius: 6px; }
+.board [data-tone='dark'] { --focus: var(--gold); } .board [data-tone='light'] { --focus: #17181b; }
+.board h1:focus { outline: none; }
+.board ::selection { background: #fbe3a0; color: var(--ink); }
+
+.board .k-h { font-family: var(--serif); font-weight: var(--h-weight); letter-spacing: var(--h-track); line-height: 1.12; text-wrap: balance; }
+
+/* ── logo and name ──────────────────────────────────────────────────────── */
+.k-lock { display: inline-flex; align-items: center; gap: 13px; text-align: left; } .k-lock > i { width: 48px; height: 48px; flex: none; display: block; } .k-lock b { display: block; font-size: 19px; font-weight: 600; line-height: 1.2; letter-spacing: -0.012em; } .k-lock small { display: block; margin-top: 2px; font-size: 15px; line-height: 1.3; opacity: 0.8; }
+.k-lock[data-size='s'] { gap: 9px; } .k-lock[data-size='s'] > i { width: 24px; height: 24px; } .k-lock[data-size='s'] b { font-size: 16px; } .k-lock[data-size='l'] > i { width: 60px; height: 60px; } .k-lock[data-size='l'] b { font-size: 24px; }
+
+/* ── solid = press, a ring = the second choice ─────────────────────────── */
+.board .k-btn { --b: var(--ink); --t: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 0.6em; min-height: 48px; padding: 0 24px; border-radius: 999px; background: var(--b); color: var(--t); font-size: 17px; font-weight: 560; line-height: 1.1; letter-spacing: -0.004em; white-space: nowrap; transition: transform 160ms var(--out), background-color 160ms ease, box-shadow 160ms ease; }
+.board [data-tone='dark'] .k-btn, .board .k-btn[data-tone='dark'] { --b: #fff; --t: var(--ink); }
+.board [data-tone='light'] .k-btn { --b: var(--ink); --t: #fff; }
+.board .k-btn[data-size='l'] { min-height: 54px; padding: 0 28px; font-size: 18px; } .board .k-btn[data-size='s'] { min-height: 42px; padding: 0 18px; font-size: 16px; }
+.board .k-btn[data-quiet] { background: transparent; color: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 62%, transparent); }
+.k-btn svg { width: 1.05em; height: 1.05em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.k-btn:active:not([disabled]) { transform: scale(0.975); } .k-btn[disabled] { opacity: 0.38; cursor: default; }
+@media (hover: hover) { .board .k-btn:not([disabled], [data-quiet]):hover { background: color-mix(in srgb, var(--b) 84%, #808080); } .board .k-btn[data-quiet]:not([disabled]):hover { background: color-mix(in srgb, currentColor 12%, transparent); box-shadow: inset 0 0 0 1px currentColor; } }
+/* ── six dots = drag ────────────────────────────────────────────────────── */
+.k-grip { display: inline-block; width: 14px; height: 22px; flex: none; background: radial-gradient(circle, currentColor 1.4px, transparent 1.8px) 0 0 / 7px 7.4px; }
+[data-drag-me] { cursor: grab; touch-action: none; } [data-drag-me]:active { cursor: grabbing; }
+/* ── underline = another place ──────────────────────────────────────────── */
+.board .k-link { font-weight: 520; text-decoration: underline; text-underline-offset: 0.26em; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 34%, transparent); transition: text-decoration-color 160ms ease; }
+@media (hover: hover) { .board .k-link:hover { text-decoration-color: currentColor; } }
+/* ── one of a few ───────────────────────────────────────────────────────── */
+.k-seg { display: inline-flex; padding: 4px; border-radius: 999px; background: rgb(22 24 29 / 0.1); }
+.board .k-seg button { min-height: 38px; padding: 0 17px; border-radius: 999px; font-size: 16px; font-weight: 540; transition: background-color 160ms ease, color 160ms ease; }
+.k-seg button[aria-pressed='true'] { background: var(--ink); color: #fff; }
+[data-tone='dark'] .k-seg { background: rgb(255 255 255 / 0.13); } [data-tone='dark'] .k-seg button[aria-pressed='true'] { background: #fff; color: var(--ink); }
+@media (hover: hover) { .k-seg button[aria-pressed='false']:hover { background: rgb(128 128 128 / 0.24); } }
+.k-term b { font-weight: 680; } .k-term small { font-size: 0.86em; font-weight: 450; opacity: 0.78; margin-left: 0.45em; }
+.k-num { font-variant-numeric: tabular-nums; font-style: normal; }
+
+.k-stroke { overflow: visible; pointer-events: none; }
+.k-stroke path { fill: none; stroke: var(--red); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1.1; stroke-dashoffset: 1.05; transition: stroke-dashoffset 160ms var(--out); }
+.k-stroke[data-on] path { stroke-dashoffset: 0; transition-duration: 420ms; }
+.k-stroke[data-tint='green'] path { stroke: currentColor; } .k-stroke[data-tint='ink'] path { stroke: var(--ink); } .k-stroke[data-tint='yellow'] path { stroke: var(--gold); }
+.k-late { display: block; width: 100%; aspect-ratio: 1; }
+.k-hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) { .board *, .board *::before, .board *::after, .b-flight * { transition-duration: 1ms !important; transition-delay: 0ms !important; animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; } }
+[data-motion='off'] :is(.board *, .board *::before, .board *::after) { transition-duration: 1ms !important; transition-delay: 0ms !important; animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; }
+
+/* ── on the phone: 44 px for every thumb, nothing below 16 px ───────────── */
+.board[data-phone] .k-seg button { min-height: 44px; } .board[data-phone] .k-btn[data-size='s'] { min-height: 46px; font-size: 17px; } .board[data-phone] .k-lock small { font-size: 16px; } .board[data-phone] :is(button, a, [role='slider']) { touch-action: manipulation; } .board[data-phone] .p-scale-b { touch-action: pan-x pan-y; }

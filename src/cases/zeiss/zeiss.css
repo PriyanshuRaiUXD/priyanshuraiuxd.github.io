@@ -1,0 +1,32 @@
+@import './board.css';
+@import './viewer.css';
+@import './turn.css';
+
+/* ── what I had wrong: version 7 ───────────────────────────────────────── */
+.z-seven .t-way { margin: 0 calc(var(--pad) * -1) 14px; } .z-seven .c-h, .z-seven .c-lead { margin-inline: auto; text-align: center; } .c-case .z-seven { padding-bottom: calc(var(--gap) / 4); } .z-seven .c-h { max-width: 24em; } .z-seven .c-lead { max-width: 34em; margin-top: 0.8em; text-wrap: balance; }
+.s-app { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: clamp(1240px, 82vw, 1640px); margin: clamp(48px, 8svh, 84px) auto 0; } .s-say { text-align: center; } .board .s-say.k-h { font-size: clamp(25px, 2.2vw, 40px); color: #fff; margin: 0 0 6px; }
+.s-in { display: grid; grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.6fr) minmax(0, 0.6fr); gap: 14px 26px; align-items: center; }
+.s-ear { order: 1; display: grid; justify-items: center; gap: 10px; cursor: pointer; -webkit-tap-highlight-color: transparent; } .s-chart { order: 2; } .s-ear[data-i='1'] { order: 3; } .s-ear .k-btn b { font-weight: 800; } .s-ear .z-drum { transition: color 200ms ease, scale 200ms var(--out); } .s-ear[data-ill] .z-drum { color: var(--gold); } .board .s-ear .k-btn[aria-pressed='true'] { box-shadow: 0 0 0 3px #12110f, 0 0 0 5.5px #fff; } .board .s-ear[data-ill] .k-btn { box-shadow: 0 0 0 3px #12110f, 0 0 0 5.5px var(--gold); }
+/* the drawing of an ear is its button, too: both answer to the mouse as one */
+.s-ear:active .z-drum { scale: 0.985; } @media (hover: hover) { .s-ear:hover .z-drum { scale: 1.02; } .board .s-ear:hover .k-btn { background: color-mix(in srgb, var(--b) 84%, #808080); } }
+/* with a mouse the lines themselves can be pressed. A finger moves the sound */
+.s-chart { position: relative; height: clamp(210px, 100svh - 480px, 520px); cursor: pointer; touch-action: pan-y; border-radius: 6px; background: #0b0a09; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.13); -webkit-tap-highlight-color: transparent; } .s-line { animation: s-in 420ms ease both; } .v-line { stroke-dasharray: none; } .s-line .v-line { stroke-dasharray: 1 1; animation: s-line 700ms var(--io) both; } @keyframes s-line { from { stroke-dashoffset: 1; } } @keyframes s-in { from { opacity: 0; } } .s-line path { transition: stroke-width 200ms ease; }
+.s-own { text-align: center; } /* a low window: between the two ears, where the chart leaves room */ @media (min-width: 1100px) and (max-height: 760px) { .s-own { margin-top: -26px; } }
+.s-note { font-size: 15px; line-height: 1.3; text-align: center; color: var(--soft); }
+/* the answer stands where the question stood */
+.s-say[data-told] span { animation: s-in 260ms ease both; }
+@media (min-width: 1600px) { .s-chart :is(.v-lab, .v-lab text) { font-size: 17px; } .s-note { font-size: 18px; } }
+@media (max-width: 819px) { .s-in { grid-template-columns: 1fr 1fr; gap: 14px; } .s-chart { grid-column: 1 / -1; order: 1; height: 290px; } .s-ear, .s-ear[data-i='1'] { order: 2; } }
+
+/* ── what nobody has measured: two open rows, as low as they can be ─────── */
+.c-case .z-measure { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 24px clamp(32px, 5vw, 90px); align-items: center; padding-block: calc(var(--gap) / 3); scroll-margin-top: max(0px, calc(90px - var(--gap) / 3)); color: #f3efe6; } .z-measure p { margin-top: 12px; color: var(--soft); max-width: 28em; text-wrap: balance; } .z-m-box { min-width: 0; } .z-m-box > svg { display: block; overflow: visible; }
+.z-m-t text { font: 440 17px var(--text); fill: rgb(243 239 230 / 0.8); } .z-m-t .z-m-q { font: 350 40px var(--serif); fill: #f3efe6; } .z-m-t .z-m-you text { fill: var(--gold); font-weight: 600; }
+@media (max-width: 819px) { .c-case .z-measure { grid-template-columns: minmax(0, 1fr); } }
+
+/* zooming out: below the first sentence, as long as the screen is large */ .c-heights li .z-own { margin-top: 8px; text-wrap: wrap; }
+/* zooming out, a little shorter than the kit makes it */
+.p-zeiss .c-heights { height: 240svh; }
+
+/* ═══ ON THE PHONE ══════════════════════════════════════════════════════════ */
+[data-phone] .s-app { gap: 0; margin: 40px calc(var(--pad) * -1) 0; } [data-phone] .s-say span { display: block; } .board[data-phone] .s-say.k-h { text-align: left; padding: 0 var(--pad); margin: 0; font-size: 26px; line-height: 1.15; } [data-phone] .s-in { grid-template-columns: 1fr 1fr; gap: 0; } [data-phone] .s-chart { order: 1; height: clamp(190px, 100svh - 450px, 262px); margin: 14px 10px 0; } [data-phone] .s-ear, [data-phone] .s-ear[data-i='1'] { order: 2; margin-top: 10px; gap: 4px; } [data-phone] .s-ear .z-drum { width: 88%; } [data-phone] .s-note { order: 3; grid-column: 1 / -1; font-size: 16px; margin-top: 12px; } [data-phone] .s-own { margin-top: 6px; } .board[data-phone] .s-say[data-told] span + span { font: 460 18px/30px var(--text); letter-spacing: 0; }
+[data-phone] .c-case .z-measure { padding-block: 44px; gap: 20px; } [data-phone] .z-m-box { margin-right: -14px; }
