@@ -75,8 +75,9 @@ for (const [path, title, description] of routes) {
   writeFileSync(join(dir, 'index.html'), give(path, page(path, title, description)));
 }
 for (const [from, to] of MOVED) { const dir = join(dist, ...from.split('/').filter(Boolean)); mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, 'index.html'), readFileSync(join(dist, ...to.split('/').filter(Boolean), 'index.html'), 'utf8')); }
-/* GitHub Pages answers /about with about.html, if there is one: it has to be the page itself */
-writeFileSync(join(dist, 'about.html'), readFileSync(join(dist, 'about', 'index.html'), 'utf8'));
+/* GitHub Pages answers /about with about.html, if there is one. Without it, it sends /cv on to /cv/, while the page and the site map say /cv: two answers to
+   "which address counts?". So every page also stands as a file of its own, and its address answers directly */
+for (const [path] of routes) { const at = join(dist, ...path.split('/').filter(Boolean)); writeFileSync(`${at}.html`, readFileSync(join(at, 'index.html'), 'utf8')); }
 /* every project of the list has a page of its own, with its own name and words */
 for (const slug of named) {
   const f = join(dist, 'case', slug, 'index.html'), w = PROJECTS.find(([s]) => s === slug), h = existsSync(f) ? readFileSync(f, 'utf8') : '';
