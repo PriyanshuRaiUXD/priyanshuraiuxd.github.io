@@ -35,7 +35,7 @@ export default function About({ from }: { from: string | null }) {
   /* the camera has moved into the laptop: from here on the real part stands where its small picture was */
   const arrive = (v: boolean, over: boolean) => { go.current = v; const d = low.current?.dataset; if (!d) return; if (v || over) { d.on = ''; setFull(true); } else delete d.on; if (over) d.over = ''; else delete d.over; };
   return (
-    <Shell page="about" title="About · Priyanshu Rai" from={from} parts={PARTS}>
+    <Shell page="about" title="About Priyanshu Rai, UX designer in Siegen, Germany" from={from} parts={PARTS}>
       <header id="start" className="me-cover">
         <div><h1 tabIndex={-1} className="k-h">I moved from Pune to Siegen to study how people use software.</h1><p>I’m Priyanshu Rai, a UX designer for complex software. I have been in Germany since 2023.</p><p className="me-cover-l"><a className="k-link" href="#do">What I can do for your team</a><Link className="k-link" href="/cv">CV</Link></p></div>
         <div className="me-cover-s"><Strip wide={phone ? [395, 965] : undefined} />{!phone && <i className="me-cursor" aria-hidden="true" />}</div>

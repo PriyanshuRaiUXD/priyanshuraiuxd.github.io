@@ -11,6 +11,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { card, PLAIN, plain } from './plain.mjs';
 
 const dist = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 const SITE = 'https://www.priyanshuux.com';
@@ -44,9 +45,9 @@ const page = (path, title, description) => html
   .replace(/(<meta property="og:image:alt" content=")[^"]*(")/, `$1${esc(picture(path) === 'home' ? 'The first screen of the portfolio' : `The first screen of the page: ${title}`)}$2`);
 
 const routes = [
-  ['/about', `About · ${ME}`, `From Pune to Siegen and Munich in one drawing: what ${ME} can do for a team, and what is still open.`],
-  ['/cv', `CV · ${ME}`, `Curriculum vitae of ${ME}, UX designer. Master’s student in Human-Computer Interaction, Universität Siegen.`],
-  ...PROJECTS.map(([slug, name, line]) => [`/case/${slug}`, `${name} · ${ME}`, line]),
+  ['/about', `About ${ME}, UX designer in Siegen, Germany`, `From Pune to Siegen and Munich in one drawing: what ${ME} can do for a team, and what is still open.`],
+  ['/cv', `CV of ${ME}, UX designer`, `Curriculum vitae of ${ME}, UX designer. Master’s student in Human-Computer Interaction, Universität Siegen.`],
+  ...PROJECTS.map(([slug, name, line]) => [`/case/${slug}`, `${name}, UX case study · ${ME}`, line]),
   ...RUNS.map((r) => [r.path, `${r.title} · ${ME}`, r.line]),
 ];
 
@@ -63,7 +64,9 @@ const ahead = (path) => {
   const both = wide.filter((f) => slim.includes(f)), only = (l) => l.filter((f) => !both.includes(f));
   return `${FONTS}\n    <script>(function(d){${JSON.stringify(both)}.concat(matchMedia(${JSON.stringify(ASK)}).matches?${JSON.stringify(only(slim))}:${JSON.stringify(only(wide))}).forEach(function(f){var e=d.createElement("link");if(/css$/.test(f)){e.rel="preload";e.as="style"}else e.rel="modulepreload";e.crossOrigin="";e.href=f;d.head.appendChild(e)})})(document)</script>`;
 };
-const give = (path, h) => h.replace('<meta name="theme-color"', () => `${ahead(path)}\n    <meta name="theme-color"`);
+/** the words of the page in the page itself, and its card for machines */
+const say = (path, h) => { const get = (r) => r.exec(h)?.[1] ?? '', c = HIDDEN.has(path) ? '' : card(path, get(/<title>([^<]*)</).replace(/&amp;/g, '&'), get(/name="description" content="([^"]*)"/).replace(/&quot;/g, '"').replace(/&amp;/g, '&'), get(/og:image" content="([^"]*)"/)); return h.replace('<div id="root"></div>', () => `<div id="root">${plain(path)}</div>`).replace('</head>', () => `${c ? `  ${c}\n  ` : ''}</head>`); };
+const give = (path, h) => say(path, h.replace('<meta name="theme-color"', () => `${ahead(path)}\n    <meta name="theme-color"`));
 writeFileSync(join(dist, 'index.html'), give('/', html));
 
 for (const [path, title, description] of routes) {
@@ -77,11 +80,12 @@ writeFileSync(join(dist, 'about.html'), readFileSync(join(dist, 'about', 'index.
 /* every project of the list has a page of its own, with its own name and words */
 for (const slug of named) {
   const f = join(dist, 'case', slug, 'index.html'), w = PROJECTS.find(([s]) => s === slug), h = existsSync(f) ? readFileSync(f, 'utf8') : '';
-  if (!w || !w[1] || !h.includes(`<title>${esc(`${w[1]} · ${ME}`)}</title>`) || !h.includes(`content="${esc(w[2])}"`) || /undefined/.test(w[2])) throw new Error(`postbuild: ${slug} stands in worlds.ts but has no page of its own`);
+  if (!w || !w[1] || !h.includes(`<title>${esc(`${w[1]}, UX case study · ${ME}`)}</title>`) || !h.includes(`content="${esc(w[2])}"`) || /undefined/.test(w[2])) throw new Error(`postbuild: ${slug} stands in worlds.ts but has no page of its own`);
 }
 /* what a search engine may know: never a hidden project */
+for (const [path] of routes) if (!HIDDEN.has(path) && !PLAIN[path]) throw new Error(`postbuild: ${path} has no words in scripts/plain.mjs`);
 const open = ['/', ...routes.map(([path]) => path).filter((path) => !HIDDEN.has(path))];
-writeFileSync(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${open.map((path) => `  <url><loc>${SITE}${path}</loc></url>`).join('\n')}\n</urlset>\n`);
-writeFileSync(join(dist, '404.html'), html.replace('<head>', '<head>\n    <meta name="robots" content="noindex" />'));
+writeFileSync(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${open.map((path) => `  <url><loc>${SITE}${path}</loc><lastmod>${PLAIN[path].changed}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+writeFileSync(join(dist, '404.html'), say('/404', html).replace('<head>', '<head>\n    <meta name="robots" content="noindex" />'));
 rmSync(join(dist, '.vite'), { recursive: true, force: true });
 console.log(`postbuild: ${routes.length} route pages (${HIDDEN.size} of them hidden), sitemap.xml and 404.html written`);

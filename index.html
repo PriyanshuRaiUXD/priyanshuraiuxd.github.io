@@ -18,16 +18,13 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="The first screen of the portfolio: a short introduction, and the projects as engravings standing on a golden line" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script>document.documentElement.dataset.js = ''</script>
+    <style>[data-js] .plain{display:none}.plain{max-width:42rem;margin:0 auto;padding:32px 20px;font:17px/1.6 system-ui,sans-serif;color:#121212}</style>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
+    <!-- scripts/postbuild.mjs puts the words of the page in here (scripts/plain.mjs), for whoever has no JavaScript. The app takes their place -->
     <div id="root"></div>
-    <noscript>
-      <p style="font:16px/1.6 system-ui;color:#121212;background:#fdfdfb;padding:32px">
-        Priyanshu Rai, UX designer for complex software. This site needs JavaScript for its drawings and prototypes.
-        The CV works without it: <a href="/Priyanshu-Rai-CV.pdf">CV as PDF</a>. Contact: priyanshurai5432@gmail.com
-      </p>
-    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

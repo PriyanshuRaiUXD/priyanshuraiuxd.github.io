@@ -80,7 +80,7 @@ export default function Phone({ slug }: { slug: string | null }) {
 
   /* ── a project ── */
   const w = worldOf(shown);
-  useEffect(() => { document.title = w ? `${w.name} · Priyanshu Rai` : 'Priyanshu Rai · UX designer for complex software'; }, [w]);
+  useEffect(() => { document.title = w ? `${w.name}, UX case study · Priyanshu Rai` : 'Priyanshu Rai · UX designer for complex software'; }, [w]);
   const open = useCallback((to: string, el?: Element | null) => { if (busy.current) return; from.current = (el as HTMLElement | null) ?? null; if (to === slug) { window.scrollTo({ top: 0 }); return; } note({ y: scrollY }); navigate(`/case/${to}`); }, [slug]);
   const home = useCallback((stop?: string) => { if (busy.current) return; target.current = stop ?? null; if (mem().board) history.back(); else navigate('/'); }, []);
   useEffect(() => {

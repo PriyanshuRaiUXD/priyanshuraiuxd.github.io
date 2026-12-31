@@ -18,7 +18,7 @@ import './cv.css';
    the PDF column by column would else lose which dates belong to which job. On
    the screen the dates stand in a column of their own, by the style sheet. */
 type Lang = 'en' | 'de';
-const W = { looking: { en: 'Looking for', de: 'Ich suche' }, work: { en: 'Experience', de: 'Erfahrung' }, edu: { en: 'Education', de: 'Ausbildung' }, projects: { en: 'Projects', de: 'Projekte' }, skills: { en: 'Skills', de: 'Kompetenzen' }, langs: { en: 'Languages', de: 'Sprachen' }, pdf: { en: 'Download as PDF', de: 'Als PDF laden' }, print: { en: 'Print', de: 'Drucken' }, place: { en: 'Siegen, Germany', de: 'Siegen, Deutschland' }, today: { en: 'today', de: 'heute' }, title: { en: 'CV · Priyanshu Rai', de: 'Lebenslauf · Priyanshu Rai' }, choose: { en: 'Language of the CV', de: 'Sprache des Lebenslaufs' } } satisfies Record<string, L>;
+const W = { looking: { en: 'Looking for', de: 'Ich suche' }, work: { en: 'Experience', de: 'Erfahrung' }, edu: { en: 'Education', de: 'Ausbildung' }, projects: { en: 'Projects', de: 'Projekte' }, skills: { en: 'Skills', de: 'Kompetenzen' }, langs: { en: 'Languages', de: 'Sprachen' }, pdf: { en: 'Download as PDF', de: 'Als PDF laden' }, print: { en: 'Print', de: 'Drucken' }, place: { en: 'Siegen, Germany', de: 'Siegen, Deutschland' }, today: { en: 'today', de: 'heute' }, title: { en: 'CV of Priyanshu Rai, UX designer', de: 'Lebenslauf von Priyanshu Rai, UX Designer' }, choose: { en: 'Language of the CV', de: 'Sprache des Lebenslaufs' } } satisfies Record<string, L>;
 interface Mini { w: number; h: number; thin: string; line: string; crown: [number, number] }
 const first = (): Lang => (new URLSearchParams(location.search).get('lang') === 'de' ? 'de' : 'en');
 

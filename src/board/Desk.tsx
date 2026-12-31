@@ -56,7 +56,7 @@ export default function Desk({ slug }: { slug: string | null }) {
 
   /* ── a project ── */
   const w = worldOf(shown);
-  useEffect(() => { document.title = w ? `${w.name} · Priyanshu Rai` : 'Priyanshu Rai · UX designer for complex software'; }, [w]);
+  useEffect(() => { document.title = w ? `${w.name}, UX case study · Priyanshu Rai` : 'Priyanshu Rai · UX designer for complex software'; }, [w]);
   useEffect(() => { if (!shown) return; let t = 0; const f = () => { window.clearTimeout(t); t = window.setTimeout(() => { if (!busy.current) note({ y: scrollY }); }, 200); }; window.addEventListener('scroll', f, { passive: true }); return () => { window.clearTimeout(t); window.removeEventListener('scroll', f); }; }, [shown]);
 
   const open = useCallback((to: string, el?: Element | null) => {
