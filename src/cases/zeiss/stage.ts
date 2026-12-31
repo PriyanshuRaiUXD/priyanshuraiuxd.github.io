@@ -40,8 +40,8 @@ export interface Geo {
 export function fit(W: number, H: number, words: number, o: { phone: boolean; pad: number; low?: number; row?: number; extra?: number; /** the row with the parts of the page lies at the lower edge (narrow windows with a mouse) */ bar?: boolean }): Geo {
   const put = (sheet: Sheet, slim: boolean, ax: number, ay: number, z: number) => { const b = inner(sheet.lay[6]!('scan', 'move').scan, slim); return { sheet, slim, ax, ay, z, scan: [ax + b[0] * z, ay + b[1] * z, b[2] * z, b[3] * z] as Geo['scan'] }; };
   if (o.phone) {
-    const low = o.low!, row = o.row ?? 56, z = W / 390, tip = low - 92, S = Math.min(W * 0.62, Math.max(120, (tip - words) / 0.87)), cx = W / 2 - TIP[0] * S, cy = tip - TIP[1] * S;
-    const from = row + 58, room = (low - from - 22) / z, h = Math.round(clamp(room, 284, 500)), s = put(phoneSheet(h), true, 0, from + Math.max(0, (room - h) * z * 0.4), z);
+    const low = o.low!, row = o.row ?? 56, /* on a low phone the screen gets a little smaller, so that it ends above "sound 122" */ z = Math.min(W / 390, Math.max(W / 390 * 0.8, (low - row - 58 - 22) / 284)), tip = low - 92, S = Math.min(W * 0.62, Math.max(120, (tip - words) / 0.87)), cx = W / 2 - TIP[0] * S, cy = tip - TIP[1] * S;
+    const from = row + 58, room = (low - from - 22) / z, h = Math.round(clamp(room, 284, 500)), s = put(phoneSheet(h), true, (W - 390 * z) / 2, from + Math.max(0, (room - h) * z * 0.4), z);
     return { W, H, phone: true, cx, cy, S, R: 0, low, name: [24, low - 36], spot: [cx - 0.42 * S, cy + 0.16 * S], ...s, strip: [0, low, W], gap: s.ay + h * z + 11 };
   }
   const foot = o.bar ? 72 : H < 500 ? 12 : 24, wall = H - foot, R = Math.max(90, Math.min((wall - words - 64) / (1 + 0.77 * TIP[1]), W / 2 - (W < 1200 && W > 900 ? 225 : 128))), S = 0.77 * R, sunk = wall - TIP[1] * S, /* a window that is higher than wide: the drum comes up to the words */ cy = sunk - Math.max(0, sunk - R - words - 64) * 0.62, cx = W / 2, a = 0.61, far = R + 132;
@@ -75,7 +75,7 @@ const BIG = 1.3;
 export const COUNT = { w: 134, h: 66 };
 export interface At { x: number; y: number; k: number }
 /** its middle and its size in the first window: on the drum, beside the hammer */
-const countOn = (g: Geo): At => ({ x: g.cx + g.S * (g.phone ? 0.56 : 0.6), y: g.cy - g.S * (g.phone ? 0.22 : 0.17), k: clamp(g.S / 300, 0.42, 1.3) });
+const countOn = (g: Geo): At => ({ x: g.cx + g.S * (g.phone ? 0.56 : 0.6), y: g.cy - g.S * (g.phone ? 0.22 : 0.17) + /* a low phone shows only the lower half of the drum: the counter comes down to it */ (g.phone && g.H <= 600 ? 67 : 0), k: clamp(g.S / 300, 0.42, 1.3) });
 /** and in the screen: in the dark corner of the picture above the skin. Px from the corner of the screen */
 export function countIn(g: Geo, main: View, side: Side): At {
   const b = inner(g.sheet.lay[6]!(main, 'move').scan, g.slim), big = main === 'scan', f = big ? 0.2 : g.slim ? 0.38 : 0.2, k = big ? (g.slim ? 0.62 : 0.84) : g.slim ? 0.42 : 0.54, /* a narrow pane has its plain name in a second row (viewer.css) */ row = !big && g.slim ? 20 : 0;

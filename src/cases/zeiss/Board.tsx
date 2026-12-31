@@ -29,7 +29,7 @@ export default function EntBoard() {
   useEffect(() => { if (done) bend(rise(1.1)); }, [done, bend]);
   return (
     <>
-      <Lockup w={w} line="UX internship, Munich, 2024" {...at(88, 88)} />
+      <Lockup w={w} line="UX internship, Munich, 2024" className="z-lock-b" {...at(88, 88)} />
       <div className="z-top" {...at(320, 118, 800)}>
         <h2 className="k-h b-q">{!done ? 'One ear has a problem. Which one?' : pick === ILL ? 'Yes, the left one.' : 'It was the left one.'}</h2>
         <p className="b-p">{pick === null ? 'In a photo they look the same.' : !done ? <>Playing 320 sounds into both ears. <b ref={num} className="k-num">1</b></> : 'There is fluid behind it. A photo can look normal, so the doctor has to see the eardrum move.'}</p>

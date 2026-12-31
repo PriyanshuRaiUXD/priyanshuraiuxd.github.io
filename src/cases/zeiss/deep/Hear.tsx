@@ -166,7 +166,7 @@ export function Hear() {
   });
   useEffect(() => () => { void sound.current?.ac.close(); sound.current = null; }, []);
   useEffect(() => { const o = sound.current; if (o && !on) o.g.gain.setTargetAtTime(0, o.ac.currentTime, 0.05); }, [on]);
-  const hear = () => { const v = !loud; setLoud(v); if (v && !sound.current) { const ac = new AudioContext(), osc = ac.createOscillator(), g = ac.createGain(); g.gain.value = 0; osc.connect(g).connect(ac.destination); osc.start(); sound.current = { ac, osc, g }; } void sound.current?.ac.resume(); };
+  const hear = () => { if (!('AudioContext' in window)) return; const v = !loud; setLoud(v); if (v && !sound.current) { const ac = new AudioContext(), osc = ac.createOscillator(), g = ac.createGain(); g.gain.value = 0; osc.connect(g).connect(ac.destination); osc.start(); sound.current = { ac, osc, g }; } void sound.current?.ac.resume(); };
   const tune = (v: number) => turn(1 + clamp(v) * (TONES - 1)), drag = useDrag<HTMLDivElement>((x) => tune(x)), key = (e: KeyboardEvent) => { const q = { ArrowRight: 0.02, ArrowUp: 0.02, ArrowLeft: -0.02, ArrowDown: -0.02 }[e.key]; if (q) { e.preventDefault(); tune((toneNow() - 1) / (TONES - 1) + q); } };
   const T: [ReactNode, ReactNode][] = [
     [<>This is how you hear.</>, <>Sound is air that moves. The ear canal leads it to the eardrum.</>],

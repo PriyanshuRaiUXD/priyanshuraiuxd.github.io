@@ -98,8 +98,8 @@ type ChartProps = { tone: number; side: Side; fluid: boolean; set: (t: number) =
 const Read = ({ x, y, w, children }: { x: number; y: number; w: number; children: string }) => <text className="v-read" x={x > w - 96 ? x - 11 : x + 11} y={y - 10} textAnchor={x > w - 96 ? 'end' : 'start'}>{children}</text>;
 export const MovePane = memo(function MovePane({ tone, side, fluid, set, plain }: ChartProps) {
   const [box, w, h] = useBox<HTMLDivElement>(), p = pads(w, h), W = w - p.l - p.r, H = h - p.t - p.b, drag = useToneDrag(set, p.l, p.r), e = earOf(side, fluid), f = frac(tone), v = nano(f, e), x = p.l + f * W, y = p.t + H - level(v) * H;
-  /* the reading stands above the line, also where the line climbs beside the dot */
-  const over = Math.min(y, ...[14, 26, 38, 50, 62].map((d) => p.t + H - level(nano(Math.max(0, Math.min(1, f + ((x > w - 96 ? -d : d) / (W || 1)))), e)) * H + 3));
+  /* the reading stands above the line, also where the line climbs beside the dot. In a low chart on a phone two lines of words are in the way there: then it stands below the line */
+  const near = [14, 26, 38, 50, 62].map((d) => p.t + H - level(nano(Math.max(0, Math.min(1, f + ((x > w - 96 ? -d : d) / (W || 1)))), e)) * H), top = Math.min(y, ...near.map((q) => q + 3)), over = W < 440 && H < 130 && top < p.t + 18 ? Math.max(y, ...near) + 32 : top;
   return (
     <div ref={box} className="v-fill v-chart" {...drag}>{w > 0 && <svg width={w} height={h} aria-hidden="true">
       <MoveBody key={`${side}${fluid}`} side={side} fluid={fluid} w={w} h={h} plain={plain} />

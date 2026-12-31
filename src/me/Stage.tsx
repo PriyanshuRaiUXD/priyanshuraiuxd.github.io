@@ -19,8 +19,8 @@ const S0 = AT.siegen[0], M0 = AT.munich[0], B0 = AT.bridge[0], N = AT.now, HOUSE
 const desk = (x: number, y: number): P2 => [N[0] + x * N[2], N[1] + y * N[2]], SCREEN = desk(600, 348.5);
 /* where the camera stands: at this share of the scroll, over this point of the world, so large. Between two keys it travels */
 const KEYS: [number, Cam][] = [
-  [0, { x: 600, y: 398, z: 1 }], [0.115, { x: 640, y: 398, z: 1 }], [0.165, { x: 1500, y: 300, z: 0.92 }], [0.23, { x: 2350, y: 292, z: 0.92 }], [0.3, { x: S0 + 510, y: 352, z: 1 }], [0.335, { x: S0 + 520, y: 352, z: 1 }], [0.4, { x: HOUSE[0] + 20, y: HOUSE[1] - 12, z: 1.62 }], [0.515, { x: HOUSE[0] + 20, y: HOUSE[1] - 12, z: 1.62 }],
-  [0.565, { x: B0 + 480, y: 440, z: 0.96 }], [0.63, { x: M0 + 560, y: 396, z: 1 }], [0.745, { x: M0 + 640, y: 396, z: 1 }], [0.8, { x: S0 + 330, y: 372, z: 1.06 }], [0.885, { x: S0 + 350, y: 372, z: 1.06 }], [0.94, { x: desk(600, 0)[0], y: desk(0, 398)[1], z: 0.415 }], [0.964, { x: desk(600, 0)[0], y: desk(0, 398)[1], z: 0.42 }],
+  [0, { x: 600, y: 398, z: 1 }], [0.115, { x: 640, y: 398, z: 1 }], [0.165, { x: 1500, y: 300, z: 0.92 }], [0.23, { x: 2350, y: 292, z: 0.92 }], [0.3, { x: S0 + 510, y: 344, z: 0.96 }], [0.335, { x: S0 + 520, y: 344, z: 0.96 }], [0.4, { x: HOUSE[0] + 20, y: HOUSE[1] - 12, z: 1.62 }], [0.515, { x: HOUSE[0] + 20, y: HOUSE[1] - 12, z: 1.62 }],
+  [0.565, { x: B0 + 480, y: 440, z: 0.96 }], [0.63, { x: M0 + 560, y: 396, z: 1 }], [0.745, { x: M0 + 640, y: 396, z: 1 }], [0.8, { x: S0 + 330, y: 344, z: 0.96 }], [0.885, { x: S0 + 350, y: 344, z: 0.96 }], [0.94, { x: desk(600, 0)[0], y: desk(0, 398)[1], z: 0.415 }], [0.964, { x: desk(600, 0)[0], y: desk(0, 398)[1], z: 0.42 }],
 ];
 const KEYS_P: [number, Cam][] = [
   [0, { x: 330, y: 420, z: 0.86 }], [0.115, { x: 820, y: 420, z: 0.86 }], [0.165, { x: 1500, y: 250, z: 0.72 }], [0.23, { x: 2350, y: 260, z: 0.72 }], [0.3, { x: S0 + 366, y: 330, z: 0.8 }], [0.335, { x: S0 + 380, y: 330, z: 0.8 }], [0.4, { x: HOUSE[0] - 5, y: HOUSE[1] - 40, z: 1.02 }], [0.515, { x: HOUSE[0] - 5, y: HOUSE[1] - 40, z: 1.02 }],
@@ -51,8 +51,8 @@ const TAGS: Tag[] = [
 
 export function Stage({ full, onFull, onArrive }: { /** the screen is no longer empty */ full: boolean; onFull: () => void; /** the camera is all the way in. `over`: without motion the next part simply comes from below */ onArrive: (v: boolean, over: boolean) => void }) {
   const phone = usePhone(), ph = useRef(phone); ph.current = phone;
-  const canvas = useRef<HTMLCanvasElement>(null), stage = useRef<HTMLDivElement | null>(null), km = useRef<HTMLSpanElement>(null), pic = useRef<HTMLParagraphElement>(null), tags = useRef<HTMLOListElement>(null), ghost = useRef<HTMLDivElement>(null), told = useRef({ full: false, on: null as boolean | null }), gl = useRef<Lines | null>(null), [step, setStep] = useState(0), [see, on] = useVisible<HTMLDivElement>(0.02);
-  const st = useRef({ t: 0, want: 0, into: 0, wantInto: 0, W: 0, H: 0, S: 1, yc: 0, key: '', fade: {} as Partial<Record<Name, number>>, w: { x: {}, way: null, plate: {}, part: {} } as World, gold: new Loose(), thin: new Loose() });
+  const canvas = useRef<HTMLCanvasElement>(null), stage = useRef<HTMLDivElement | null>(null), km = useRef<HTMLSpanElement>(null), pic = useRef<HTMLParagraphElement>(null), tags = useRef<HTMLOListElement>(null), ghost = useRef<HTMLDivElement>(null), told = useRef({ full: false, on: null as boolean | null }), gl = useRef<Lines | null>(null), words = useRef<HTMLDivElement>(null), [step, setStep] = useState(0), [see, on] = useVisible<HTMLDivElement>(0.02);
+  const st = useRef({ t: 0, want: 0, into: 0, wantInto: 0, W: 0, H: 0, S: 1, yc: 0, foot: 0, key: '', fade: {} as Partial<Record<Name, number>>, w: { x: {}, way: null, plate: {}, part: {} } as World, gold: new Loose(), thin: new Loose() });
   const sec = useSticky<HTMLElement>((raw, into) => { const t = warp(raw * LONG, 0), s = st.current, there = raw > 0.9988, slow = calmMotion(); let k = 0; STEP.forEach((v, i) => { if (t >= v) k = i; }); s.want = slow ? STILL[k]! : t; s.wantInto = into; setStep(k); if (stage.current) stage.current.dataset.end = t > 0.969 && !slow ? '1' : '';
     if (there && !slow && s.gold) s.t = Math.max(s.t, 0.9999); if (t > 0.955 && !told.current.full) { told.current.full = true; onFull(); } if (there !== told.current.on) { told.current.on = there; if (there && !slow && ghost.current) ghost.current.style.visibility = 'hidden'; else s.key = ''; onArrive(there, slow); } });
 
@@ -60,11 +60,16 @@ export function Stage({ full, onFull, onArrive }: { /** the screen is no longer 
   useEffect(() => {
     let go = true; const L = (gl.current = Lines.on(canvas.current!)); if (!L) return;
     void (async () => { for (const n of ['pune', 'siegen', 'munich', 'sky', 'plane', 'bridge', 'now'] as Name[]) { if (!go) return; try { await bring(n, st.current.w, L); st.current.key = ''; } catch { /* the others still come */ } await new Promise((r) => setTimeout(r, 30)); } })();
+    /* once the letters are there the words may be taller than before */
+    void document.fonts.ready.then(() => { st.current.W = 0; });
     return () => { go = false; gl.current?.end(); gl.current = null; };
   }, []);
   const size = () => {
     const s = st.current, el = stage.current!, W = el.clientWidth, H = el.clientHeight; if (W === s.W && H === s.H) return; s.W = W; s.H = H; s.key = ''; gl.current!.size(W, H, Math.min(2, devicePixelRatio || 1));
-    if (ph.current) { s.S = W / 390; s.yc = (268 + H - 20) / 2; return; } const top = H < 500 ? 162 : Math.min(214, H * 0.275), room = H - top - 18; s.yc = top + room / 2; s.S = Math.min(room / 572, (W * 0.96) / 1420);
+    /* the picture gets what the words leave over: the longest chapter is measured, never guessed, and below stays a line for the counter */
+    const box = words.current!, low = [...box.children].reduce((v, c) => Math.max(v, (c as HTMLElement).offsetHeight), 0) + box.offsetTop; el.style.setProperty('--low', `${low}px`);
+    if (ph.current) { const top = Math.max(268, low + 14), room = H - top - 26; s.S = Math.min(W / 390, Math.max(0.5, room / 400)); s.yc = top + room / 2; return; } /* in a narrow window the bar of the page lies below: the picture ends above it */
+    const bar = document.querySelector('.b-bar-in')?.getBoundingClientRect(); s.foot = bar && bar.height > 0 && bar.top > H / 2 ? H - bar.top + 2 : 0; const top = low + 16, room = Math.max(90, H - top - 42 - s.foot); s.yc = top + room / 2; s.S = Math.min(room / 572, (W * 0.96) / 1420);
   };
 
   useLoop(on, (_, dt) => {
@@ -107,7 +112,7 @@ export function Stage({ full, onFull, onArrive }: { /** the screen is no longer 
       const m1 = smooth(0.648, 0.668, t) * (1 - smooth(0.748, 0.765, t)); if (m1 > 0) {
         const q = s.thin.clear(), rx = (n: number) => M0 - 60 + (n / TONES) * 1300, f = clamp((t - 0.655) / 0.09), n = 1 + f * (TONES - 1), X = rx(n); for (let i2 = 1; i2 <= TONES; i2++) { const l = i2 % 10 ? 9 : 17; q.move(rx(i2), 664, 0.75).line(rx(i2), 664 + l); } L.set('rule', q.data, q.n, true); L.draw('rule', { m: world, color: INK, alpha: m1, over: true });
         let i2 = 0; const ri = w.x.munich!.ridge!; while (i2 < ri.length - 2 && ri[i2 + 1]![0] + M0 < X) i2++; const a2 = ri[i2]!, b2 = ri[i2 + 1]!, y = mix(a2[1], b2[1], clamp((X - M0 - a2[0]) / (b2[0] - a2[0]))) + AT.munich[1], o = at(X, y), e = at(X, 686), v = g.clear(); v.move(o[0], o[1], 1.6).line(e[0], e[1]).dot(o[0], o[1], 13).dot(o[0], o[1], 13); L.set('needle', v.data, v.n, true); L.draw('needle', { m: [1, 0, 0, 1, 0, 0], color: GOLD, alpha: m1, over: true });
-        if (pic.current) { pic.current.style.opacity = m1.toFixed(2); pic.current.style.transform = `translate(${clamp(e[0], 76, W - 84).toFixed(1)}px,${(e[1] + 4).toFixed(1)}px) translate(-50%,0)`; const v2 = `picture ${Math.round(n)} of ${TONES}`; if (pic.current.textContent !== v2) pic.current.textContent = v2; }
+        if (pic.current) { pic.current.style.opacity = m1.toFixed(2); pic.current.style.transform = `translate(${clamp(e[0], 76, W - 84).toFixed(1)}px,${Math.min(e[1] + 4, H - 36 - s.foot).toFixed(1)}px) translate(-50%,0)`; const v2 = `picture ${Math.round(n)} of ${TONES}`; if (pic.current.textContent !== v2) pic.current.textContent = v2; }
       } else if (pic.current) pic.current.style.opacity = '0';
       /* evening in Siegen: one window after the other lights up */
       const li = clamp((t - 0.795) / 0.075); if (li > 0 && w.x.siegen?.wins) { const q = g.clear(), all = (ph.current && w.x.siegen.winsP) || w.x.siegen.wins; all.forEach((v, n) => { const f = smooth(0, 1, li * 6 - ((n * 17) % 50) / 10); if (f <= 0) return; const o = inWorld('siegen', [v[0], v[1]]), wd = Math.min(v[2], v[3]) * 0.92, hh = (v[3] - wd) / 2; q.move(o[0], o[1] - hh - 0.1, wd * f).line(o[0], o[1] + hh + 0.1); }); L.set('lit', q.data, q.n, true); L.draw('lit', { m: world, color: GOLD, alpha: town, over: true }); }
@@ -136,7 +141,7 @@ export function Stage({ full, onFull, onArrive }: { /** the screen is no longer 
     <section ref={sec} id="way" className="me-way">
       <div ref={(n) => { stage.current = n; see.current = n; }} className="me-stage">
         <div className="me-stage-c" role="img" aria-label="One long engraving with a golden line running through it: a palace gate, a rickshaw and rain in Pune, an aeroplane, the crowned church tower and half-timbered houses of Siegen, a valley bridge, the two towers of Munich in front of the Alps, and a table with an open, empty laptop."><canvas ref={canvas} /></div>
-        <div className="me-words">{T.map(([a, b], i) => <div key={i} data-on={i === step ? '' : undefined} onFocus={() => { if (i !== step) show(i); }}><h2 className="k-h">{a}</h2><p>{b}</p></div>)}</div>
+        <div ref={words} className="me-words">{T.map(([a, b], i) => <div key={i} data-on={i === step ? '' : undefined} onFocus={() => { if (i !== step) show(i); }}><h2 className="k-h">{a}</h2><p>{b}</p></div>)}</div>
         <div ref={ghost} className="me-ghost" data-full={full ? '' : undefined} aria-hidden="true" inert><div className="me-sec me-do"><Do on={full} ghost /></div></div>
         <ol ref={tags} className="me-tags" aria-hidden="true">{TAGS.map((q, i) => <li key={i} data-a={q.a}><b>{q.t}</b>{q.p && <span>{q.p}</span>}</li>)}</ol>
         <p ref={pic} className="me-pic k-num" aria-hidden="true" />

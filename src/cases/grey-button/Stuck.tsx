@@ -120,7 +120,7 @@ function Options({ on, now, onPick, inert, onFocus }: { on: readonly boolean[]; 
 /** the words of a place stand above it. While the camera is still on its way they never leave the window at the side */
 function say(g: DesksGeo, i: number, cam: Cam, phone: boolean, W: number): CSSProperties {
   /* on the phone they begin at the left edge of the page, as all its words do */
-  const edge = phone ? 24 : 16, width = phone ? W - 2 * edge : LONGEST, x = phone ? edge : Math.max(edge, Math.min(W - width - edge, g.say[i]![0]! * cam.z + cam.x));
+  const edge = phone ? 24 : 16, width = phone ? W - 2 * edge : W < 1000 ? W * (i === 2 ? 0.27 : 0.205) : LONGEST, x = phone ? edge : Math.max(edge, Math.min(W - width - edge, g.say[i]![0]! * cam.z + cam.x));
   return { width: phone ? width : undefined, transform: `translate3d(${x.toFixed(1)}px, ${(g.say[i]![1]! * cam.z + cam.y).toFixed(1)}px, 0) translateY(-100%)` };
 }
 

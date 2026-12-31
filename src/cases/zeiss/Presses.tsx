@@ -26,13 +26,15 @@ export function usePresses(live: boolean, /** everything has been seen: the stag
 export type Presses = ReturnType<typeof usePresses>;
 
 export const SAY = {
-  six: ['This is my sixth prototype.', 'Doctors were asked after each one.'], fluid: ['There is fluid behind this eardrum.', 'It hardly moves at any sound'], drops: ', so the line drops', left: 'Press the left ear.',
+  six: ['This is my sixth prototype.', 'Doctors were asked each time.'], fluid: ['There is fluid behind this eardrum.', 'It hardly moves at any sound'], drops: ', so the line drops', left: 'Press the left ear.',
 } as const;
 /** what the visitor is told right now. The ear with fluid hardly moves, whatever sound one turns to: that has to be said, or the picture looks broken */
 const words = (p: Presses, phone?: boolean) => (p.side === 'L' ? [SAY.fluid[0], `${SAY.fluid[1]}${phone ? '' : SAY.drops}.`] : SAY.six);
 export const told = (p: Presses) => words(p).join(' ');
 /** the one sentence above the screen: what version 6 begins with, or what the other ear shows. On the phone always in the same row */
 export const Line = ({ p, phone }: { p: Presses; phone?: boolean }) => <h2 key={p.side} className="k-h" data-long={p.side === 'L' ? '' : undefined}>{words(p, phone).map((s) => <span key={s}>{s} </span>)}</h2>;
+/** The sentence stands in one line above the screen and is never cut by the header: as wide as the screen, or, above a narrow screen, as wide as the window lets it. Only when that is too small to read does it take two lines. `long` = its width in letters' sizes (measured: 31.5 and 21.8) */
+const above = (g: Geo, long: boolean): CSSProperties => { const own = g.sheet.W * g.z, room = Math.max(own, g.W - g.ax - 24), em = long ? 31.8 : 22.1, one = own / em >= 20 ? own / em : room / em >= 20 ? Math.min(25, room / em) : 22; return { width: 'max-content', maxWidth: room, '--fit': `${one.toFixed(2)}px` } as CSSProperties; };
 export const Row = forwardRef<HTMLDivElement, { p: Presses }>(function Row({ p }, ref) { return <div ref={ref} className="z-row"><Line p={p} phone /></div>; });
 
 /* ── the number of the picture ─────────────────────────────────────────── */
@@ -54,8 +56,8 @@ export function Over({ g, p, tone, on, soon, app }: { g: Geo; p: Presses; tone: 
     const f = () => { const o = six.getBoundingClientRect(), r = seg.lastElementChild!.getBoundingClientRect(), s = seg.getBoundingClientRect(); setSw([r.left - o.left, r.top - o.top, r.width, r.height, s.left - o.left, s.right - o.left]); }; f(); const ro = new ResizeObserver(f); ro.observe(seg); return () => ro.disconnect();
   }, [g, phone, on]);
   useLayoutEffect(() => write(num.current, figures(tone)), [tone, on]);
-  if (!on) return soon && !phone ? <div className="z-over"><div className="z-above"><Line p={p} /></div></div> : null;
-  const W = S.W * z, hx = strip ? (strip[0] + strip[2] * f) * z : g.W / 2, gy = g.gap - g.ay, r = 12, n = sideName(g), c = countIn(g, p.main, p.side), b = inner(S.lay[6]!(p.main, 'move').move, slim), q = pads(b[2], b[3]);
+  if (!on) return soon && !phone ? <div className="z-over"><div className="z-above" style={above(g, p.side === 'L')}><Line p={p} /></div></div> : null;
+  const W = S.W * z, hx = strip ? (strip[0] + strip[2] * f) * z : g.W / 2 - g.ax, gy = g.gap - g.ay, r = 12, n = sideName(g), c = countIn(g, p.main, p.side), b = inner(S.lay[6]!(p.main, 'move').move, slim), q = pads(b[2], b[3]);
   const base = phone ? `M${F(hx)} ${F(g.low - g.ay)}V${F(gy - 9)}` : `M${F(-g.ax - 20)} ${F(gy)}H${F(hx)}V${F(gy + 3)}`;
   /* the control reaches up into the chart when that is the large one, there is its sound */
   const stem = p.main === 'move' && !slim ? `M${F((b[0] + q.l + f * (b[2] - q.l - q.r)) * z)} ${F(gy)}V${F((b[1] + b[3] - q.b) * z)}` : null;
@@ -71,7 +73,7 @@ export function Over({ g, p, tone, on, soon, app }: { g: Geo; p: Presses; tone: 
       {p.main === 'move' && p.rise && !calmMotion() && <Rise g={g} side={p.side} at={[b[0] * z, b[1] * z, b[2], b[3], z]} app={app} />}
       <Count ref={num} t={tone} tied className="z-count-in" style={{ left: c.x - COUNT.w / 2, top: c.y - COUNT.h / 2, scale: c.k.toFixed(3) }} />
       {p.main === 'scan' && p.side === 'R' && <p className="z-name z-still" style={{ left: n.x, top: n.y }}><SideWords /></p>}
-      {!phone && <div className="z-above"><Line p={p} /></div>}
+      {!phone && <div className="z-above" style={above(g, p.side === 'L')}><Line p={p} /></div>}
       {p.ask && sw && <p className="z-gold z-beside" style={{ ...(slim ? { left: sw[5] + 14 } : { right: W - sw[4] + 14 }), top: sw[1] + sw[3] / 2 }}>{SAY.left}</p>}
     </div>
   );
