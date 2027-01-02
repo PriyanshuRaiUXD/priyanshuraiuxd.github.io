@@ -9,7 +9,7 @@ export const PROFILE = {
     de: 'Ich suche eine UX-Stelle in Deutschland: jetzt bis zu 20 Stunden pro Woche, Vollzeit ab Juni 2027',
   } as L,
   email: 'priyanshurai5432@gmail.com',
-  linkedin: 'https://www.linkedin.com/in/priyanshurai-4531001a0/',
+  linkedin: 'https://www.linkedin.com/in/priyanshu-rai-4531001a0/',
 };
 
 /** the work of these months: this one quiet line and nothing more, wherever it stands (first screen, strip, "All projects", About) */
